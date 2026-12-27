@@ -503,14 +503,12 @@ struct TrendsView: View {
                         // the pip fill and the count-up value agree (both on the same scale).
                         let display = UnitFormatter.effortValue(v, scale: effortScale)
                         let maxV = UnitFormatter.effortValue(100, scale: effortScale)
-                        // On the 0–21 WHOOP scale Effort reads to one decimal (e.g. "9.0"); on the 0–100
-                        // scale it's a whole number — match `effortScaleMax` so the count-up format agrees.
-                        let oneDecimal = effortScale == .whoop
                         // The vessel fills off the stored 0–100 internal scale (v), so it agrees with the
                         // Charge/Rest vessels regardless of the displayed Effort unit.
                         pipScoreRow(label: "Effort", value: display, range: 0...maxV,
                                     tint: StrandPalette.effortColor, frac: v / 100,
-                                    format: { oneDecimal ? String(format: "%.1f", $0) : "\(Int($0.rounded()))" })
+                                    // `display` is already rescaled; one decimal, as `effortDisplay`.
+                                    format: ChangeDirection.oneDecimal)
                     }
                     if let v = restAvg {
                         pipScoreRow(label: "Rest", value: v, range: 0...100,

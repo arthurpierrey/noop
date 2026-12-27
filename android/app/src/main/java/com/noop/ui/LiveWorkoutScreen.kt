@@ -339,10 +339,8 @@ private fun EffortGauge(liveStrain: Double, effortScale: EffortScale) {
         Overline("Effort building", color = Palette.effortColor)
         CountUpText(
             value = value,
-            format = { v ->
-                if (effortScale == EffortScale.WHOOP) String.format(java.util.Locale.US, "%.1f", v)
-                else v.toInt().toString()
-            },
+            // `value` is already on the chosen scale; one decimal, as effortDisplay.
+            format = { v -> String.format(java.util.Locale.US, "%.1f", v) },
             style = NoopType.number(56f),
             color = Palette.textPrimary,
         )

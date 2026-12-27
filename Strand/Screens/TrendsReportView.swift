@@ -400,13 +400,12 @@ struct TrendsReportPage: View {
     ///
     /// Both the value and its unit go through `RangeReportEngine` (#1637) — the same conversion the
     /// headline sentences above use — so the exported page cannot print a unit the app disagrees
-    /// with. Effort gains a decimal once rescaled to the 0–21 axis, where a whole number would throw
-    /// away most of the resolution the 0–100 value carried.
+    /// with. Effort always carries one decimal, the app-wide Effort precision.
     func valueText(_ v: Double, _ metric: ReportMetric) -> String {
         let unit = RangeReportEngine.displayUnit(metric, units: units)
         let shown = RangeReportEngine.displayValue(v, metric: metric, units: units)
-        let oneDecimal = metric.usesOneDecimal
-            || (metric == .strain && units.effortFactor != 1.0)
+        // Effort carries one decimal on both axes, as it does everywhere else in the app.
+        let oneDecimal = metric.usesOneDecimal || metric == .strain
         // Workouts is a fractional rate in the AVG read-out but a whole count at min/max; one
         // decimal keeps the averaged cadence honest (e.g. "0.4 /day") without faking precision.
         var num = oneDecimal ? round1Text(shown) : "\(Int(shown.rounded()))"

@@ -191,17 +191,16 @@ internal object TrendsReportFormat {
      *
      * Both the value and its unit go through [RangeReportEngine] (#1637) — the same conversion the
      * headline sentences use — so the exported page cannot print a unit the app disagrees with.
-     * Effort gains a decimal once rescaled to the 0–21 axis, where a whole number would throw away
-     * most of the resolution the 0–100 value carried.
+     * Effort always carries one decimal, the app-wide Effort precision.
      */
     fun valueText(v: Double, metric: ReportMetric, units: ReportDisplayUnits): String {
         val unit = RangeReportEngine.displayUnit(metric, units)
         val shown = RangeReportEngine.displayValue(v, metric, units)
-        val oneDecimal = metric.usesOneDecimal ||
-            (metric == ReportMetric.STRAIN && units.effortFactor != 1.0)
+        // Effort carries one decimal on both axes, as it does everywhere else in the app.
+        val oneDecimal = metric.usesOneDecimal || metric == ReportMetric.STRAIN
         // The whole-number branch keeps `roundToInt` (ties toward +∞) where Swift rounds away from
         // zero. The two agree for every NON-NEGATIVE input, and this branch only ever serves
-        // Recovery / HRV / Resting HR / Effort — all non-negative by construction — so it cannot
+        // Recovery / HRV / Resting HR — all non-negative by construction — so it cannot
         // diverge today. A signed whole-number metric would break that: give it one decimal, or
         // round it away from zero the way [round1] does.
         var num = if (oneDecimal) round1(shown) else "${shown.roundToInt()}"
