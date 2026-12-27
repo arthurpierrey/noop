@@ -3660,17 +3660,18 @@ struct TodayView: View {
             // found rather than why. Mirrors the Android HeartRateTrendCard empty branch.
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 SectionHeader("Heart Rate", overline: "\(selectedDayOverline)")
-                ChartCard(
-                    title: "Beats per minute",
-                    subtitle: hrEmptyTitle,
-                    trailing: nil,
-                    tint: StrandPalette.metricRose
-                ) {
-                    Text(hrEmptyDetail)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .multilineTextAlignment(.center)
+                // A card sized to its two lines: a chart-height one would be mostly blank.
+                NoopCard(tint: StrandPalette.metricRose) {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                        Text(hrEmptyTitle)
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        Text(hrEmptyDetail)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

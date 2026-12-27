@@ -1362,21 +1362,35 @@ struct LiquidTodayView: View {
             // #430 parity: the grid honours the Key-Metrics editor (selection + order, all ten metrics)
             // instead of a hard-coded six — the bespoke Sleep-hours ktile gives way to the shared REST
             // score tile, aligning the liquid grid with the classic macOS grid and Android.
-            LazyVGrid(
-                columns: Array(
-                    repeating: GridItem(.flexible(), spacing: NoopMetrics.gap),
-                    count: 2
-                ),
-                spacing: NoopMetrics.gap
-            ) {
-                ForEach(enabledKeyMetrics) { metric in
-                    ktileFor(metric, hrv: hrv, rhr: rhr)
+            // No day row and no series from any source: one line and the way out, not a grid of dashes.
+            if dataLoaded && repo.days.isEmpty && kSparks.values.allSatisfy(\.isEmpty) {
+                card {
+                    Text("No data yet. Import a file or connect your strap.")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                NavigationLink(value: TabRoute.dataSources) {
+                    LiquidFullWidthNavigationAction("Data Sources")
+                }
+                .buttonStyle(LiquidPressStyle())
+            } else {
+                LazyVGrid(
+                    columns: Array(
+                        repeating: GridItem(.flexible(), spacing: NoopMetrics.gap),
+                        count: 2
+                    ),
+                    spacing: NoopMetrics.gap
+                ) {
+                    ForEach(enabledKeyMetrics) { metric in
+                        ktileFor(metric, hrv: hrv, rhr: rhr)
+                    }
+                }
+                NavigationLink(value: TabRoute.metricExplorer) {
+                    LiquidFullWidthNavigationAction("Show all metrics")
+                }
+                .buttonStyle(LiquidPressStyle())
             }
-            NavigationLink(value: TabRoute.metricExplorer) {
-                LiquidFullWidthNavigationAction("Show all metrics")
-            }
-            .buttonStyle(LiquidPressStyle())
         }
     }
 
@@ -2541,9 +2555,12 @@ private struct LiquidLiveHR: View {
                         .animation(.easeOut(duration: 0.25), value: hr)
                 }
             }
-            Text(subtitle)
-                .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textTertiary)
+            // With nothing to draw, the one line below says why; a subtitle would repeat it.
+            if series.count >= 2 {
+                Text(subtitle)
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
             if series.count >= 2 {
                 ZStack {
                     LiquidHeartRateGrid()
@@ -2585,7 +2602,6 @@ private struct LiquidLiveHR: View {
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 24)
             }
         }
         .onAppear { if samples.isEmpty, let hr = live.heartRate, hr > 0 { samples = [Double(hr)] } }
