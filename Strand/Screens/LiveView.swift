@@ -372,31 +372,37 @@ struct LiveView: View {
     }
 
     private var sessionActions: some View {
-        HStack(spacing: NoopMetrics.rowSpacing) {
-            // All three routed through the unified button system: a filled primary for the lead
-            // action, secondary surfaces for the supporting two — sentence-case, single line, 48pt.
-            NoopButton("Start workout", systemImage: "figure.run", kind: .primary) {
-                showStartSport = true
-            }
-            .disabled(!activeConnection)
-            .help("Track a workout manually. Records heart rate and effort until you end it.")
-
-            NoopButton("Refresh", systemImage: "arrow.clockwise", kind: .secondary) {
-                model.getBattery()
-            }
-            .disabled(!activeConnection)
-            .help("Refresh strap battery and connection state.")
-
-            // Manual HRV snapshot (#127) — a still, seated 60s R-R reading. Needs the live R-R
-            // stream, so it's gated on a bonded connection just like the workout/refresh actions.
-            NoopButton("HRV reading", systemImage: "waveform.path.ecg", kind: .secondary) {
-                showHRVSnapshot = true
-            }
-            .disabled(!activeConnection)
-            .help(activeConnection
-                  ? "Take a 60-second seated HRV reading from the live R-R stream."
-                  : "Connect your strap first. The reading needs the live R-R stream.")
+        // Three labels share one row only while each stays whole; otherwise they stack.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: NoopMetrics.rowSpacing) { sessionActionButtons }
+            VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) { sessionActionButtons }
         }
+    }
+
+    @ViewBuilder private var sessionActionButtons: some View {
+        // All three routed through the unified button system: a filled primary for the lead
+        // action, secondary surfaces for the supporting two — sentence-case, single line, 48pt.
+        NoopButton("Start workout", systemImage: "figure.run", kind: .primary) {
+            showStartSport = true
+        }
+        .disabled(!activeConnection)
+        .help("Track a workout manually. Records heart rate and effort until you end it.")
+
+        NoopButton("Refresh", systemImage: "arrow.clockwise", kind: .secondary) {
+            model.getBattery()
+        }
+        .disabled(!activeConnection)
+        .help("Refresh strap battery and connection state.")
+
+        // Manual HRV snapshot (#127) — a still, seated 60s R-R reading. Needs the live R-R
+        // stream, so it's gated on a bonded connection just like the workout/refresh actions.
+        NoopButton("HRV reading", systemImage: "waveform.path.ecg", kind: .secondary) {
+            showHRVSnapshot = true
+        }
+        .disabled(!activeConnection)
+        .help(activeConnection
+              ? "Take a 60-second seated HRV reading from the live R-R stream."
+              : "Connect your strap first. The reading needs the live R-R stream.")
     }
 
     private func activeWorkoutCard(_ w: AppModel.ActiveWorkout) -> some View {
@@ -670,12 +676,11 @@ struct LiveView: View {
         // primary action takes a full-width row and the two secondary actions share the row beneath;
         // macOS keeps the single three-up row, where the window is always wide enough. (#175)
         #if os(iOS)
+        // One per row: two share a phone's width only by cutting the longer label.
         VStack(spacing: NoopMetrics.rowSpacing) {
             scanButton
-            HStack(spacing: NoopMetrics.rowSpacing) {
-                buzzButton
-                disconnectButton
-            }
+            buzzButton
+            disconnectButton
         }
         #else
         HStack(spacing: NoopMetrics.rowSpacing) {
@@ -1238,6 +1243,7 @@ private struct ActiveWorkoutLive: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title.uppercased()).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.8)
             Text(value).font(StrandFont.number(17))
                 .foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
         }
