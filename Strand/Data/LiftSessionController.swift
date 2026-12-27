@@ -97,6 +97,8 @@ final class LiftSessionController: ObservableObject {
     /// The running rest's warning and end, and the end they were set for — see `scheduleRestTimers`.
     private var restTimers: [Task<Void, Never>] = []
     private var scheduledRestEnd: Int?
+    /// What was last handed to `restAlert`.
+    private var announcedRest: RestAlert?
 
     /// Fires the strap buzz. Injected so the controller has no opinion about BLE and stays testable.
     private let buzz: (UInt8) -> Void
@@ -480,7 +482,10 @@ final class LiftSessionController: ObservableObject {
     }
 
     /// Hand the running rest over again, after its notification was switched on or off mid-rest.
-    func refreshRestAlert() { restAlert(runningRestAlert) }
+    func refreshRestAlert() {
+        announcedRest = runningRestAlert
+        restAlert(announcedRest)
+    }
 
     private var runningRestAlert: RestAlert? {
         guard let engine, case .resting(_, let endsAt) = engine.stage,
@@ -796,12 +801,14 @@ final class LiftSessionController: ObservableObject {
 
     /// Re-arm the rest's timers when the rest changed — a new rest, a rest undone or cut short, no rest.
     private func scheduleRestTimers() {
+        // Before the check on the end: two rests can end at the same second, and what comes next can change
+        // while one runs.
+        if runningRestAlert != announcedRest { refreshRestAlert() }
         let endsAt: Int? = { if case .resting(_, let end) = engine?.stage { return end }; return nil }()
         guard endsAt != scheduledRestEnd else { return }
         scheduledRestEnd = endsAt
         restTimers.forEach { $0.cancel() }
         restTimers = []
-        refreshRestAlert()
         guard let endsAt else { return }
         let times = Self.restEventTimes(endsAt: endsAt, now: Self.unixNow)
         restTimers.append(after(times.warning) { $0.fireRestWarningIfDue() })
