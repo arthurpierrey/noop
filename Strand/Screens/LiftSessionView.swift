@@ -137,7 +137,8 @@ struct LiftSessionView: View {
                 // Follow the session down the sheet, but only when it moves on its own — scrolling
                 // back to read an earlier exercise must not be yanked away from.
                 guard let slot else { return }
-                withAnimation { proxy.scrollTo(slot.exerciseIndex, anchor: .top) }
+                // A superset is followed from its first exercise, so alternating does not move the sheet.
+                withAnimation { proxy.scrollTo(engine.supersetGroup(of: slot.exerciseIndex).lowerBound, anchor: .top) }
             }
             .onChange(of: scrollTarget) { target in
                 guard let target else { return }
@@ -220,9 +221,15 @@ struct LiftSessionView: View {
     // MARK: - One exercise, with all its sets
 
     private func exerciseCard(_ engine: LiftSessionEngine, index: Int, item: LiftPlanItem) -> some View {
-        NoopCard {
+        let superset = engine.supersetGroup(of: index)
+        return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 VStack(alignment: .leading, spacing: 2) {
+                    if superset.count > 1 {
+                        Label("Superset \(index - superset.lowerBound + 1)/\(superset.count)", systemImage: "link")
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.effortColor)
+                    }
                     Text(item.exercise)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)

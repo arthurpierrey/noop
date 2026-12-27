@@ -48,6 +48,8 @@ struct LiftPlanItem: Equatable {
     /// Added while the session ran (`LiftSessionEngine.addExercise`), so the program has no line for it
     /// yet; finishing offers to add one.
     var addedInSession: Bool
+    /// Done as a superset with the line after it: the session alternates between them (`supersetGroup`).
+    var supersetWithNext: Bool
 
     /// Rest used when a program line does not specify one. Two minutes sits in the middle of the
     /// range the hypertrophy literature uses for compound work, and is only a starting value: what
@@ -65,7 +67,8 @@ struct LiftPlanItem: Equatable {
          targetWeightKg: Double? = nil,
          note: String? = nil,
          programItemId: String? = nil,
-         addedInSession: Bool = false) {
+         addedInSession: Bool = false,
+         supersetWithNext: Bool = false) {
         self.exercise = exercise
         self.primaryMuscle = primaryMuscle
         self.secondaryMuscles = secondaryMuscles
@@ -78,6 +81,7 @@ struct LiftPlanItem: Equatable {
         self.note = note
         self.programItemId = programItemId
         self.addedInSession = addedInSession
+        self.supersetWithNext = supersetWithNext
     }
 }
 
@@ -211,6 +215,16 @@ struct LiftSessionEngine: Equatable {
         allSlots.first { !isCompleted($0) }
     }
 
+    /// The lines done together with this one, in order: the run of lines joined by `supersetWithNext`. Just
+    /// the line itself when it is in no superset.
+    func supersetGroup(of index: Int) -> ClosedRange<Int> {
+        guard plan.indices.contains(index) else { return index...index }
+        var first = index, last = index
+        while first > 0, plan[first - 1].supersetWithNext { first -= 1 }
+        while last < plan.count - 1, plan[last].supersetWithNext { last += 1 }
+        return first...last
+    }
+
     /// Where the session goes after finishing `slot`: the next uncompleted set of the SAME exercise,
     /// and only once that exercise is finished, the first uncompleted slot in plan order.
     ///
@@ -224,8 +238,20 @@ struct LiftSessionEngine: Equatable {
     /// Staying on the current exercise until it is finished is also simply what lifting is: you do
     /// your sets on the machine you are standing at. The skipped exercise is not forgotten — it is
     /// still pending, and it is what you get once the current one is done.
+    ///
+    /// In a superset the next set is the next exercise's instead, round and round until the group is done;
+    /// an exercise with fewer sets simply drops out. Each rest is still the finished line's own.
     func slotAfter(_ slot: LiftSlot) -> LiftSlot? {
-        slots(forExercise: slot.exerciseIndex).first { !isCompleted($0) } ?? nextPendingSlot
+        next(after: slot) { !isCompleted($0) }
+    }
+
+    private func next(after slot: LiftSlot, where isPending: (LiftSlot) -> Bool) -> LiftSlot? {
+        let group = supersetGroup(of: slot.exerciseIndex)
+        let round = Array(group.filter { $0 > slot.exerciseIndex }) + Array(group.filter { $0 <= slot.exerciseIndex })
+        for exercise in round {
+            if let pending = slots(forExercise: exercise).first(where: isPending) { return pending }
+        }
+        return allSlots.first(where: isPending)
     }
 
     /// The set the session is heading to after the current one — what the minimised bar and the Lock
@@ -238,8 +264,7 @@ struct LiftSessionEngine: Equatable {
         case .warmup:
             return nextPendingSlot
         case .working(let slot), .resting(let slot, _):
-            return slots(forExercise: slot.exerciseIndex).first { !isCompleted($0) && $0 != slot }
-                ?? allSlots.first { !isCompleted($0) && $0 != slot }
+            return next(after: slot) { !isCompleted($0) && $0 != slot }
         case .finished:
             return nil
         }
@@ -474,6 +499,8 @@ struct LiftSessionEngine: Equatable {
         pushHistory()
         var line = item
         line.targetSets = 1
+        // The added line is on its own: a link left on the last line would have nothing to point at until now.
+        if let last = plan.indices.last { plan[last].supersetWithNext = false }
         plan.append(line)
         return true
     }
