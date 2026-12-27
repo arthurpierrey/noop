@@ -40,8 +40,8 @@ final class TrendsReportValueTextTests: XCTestCase {
     }
 
     func testEffortRowFollowsTheChosenAxis() {
-        // Native 0–100: a whole number, no unit — unchanged from before the fix.
-        XCTAssertEqual(page(celsius).valueText(59.0, .strain), "59")
+        // Native 0–100: one decimal like every other Effort read-out, no unit.
+        XCTAssertEqual(page(celsius).valueText(59.0, .strain), "59.0")
         // WHOOP 0–21: rescaled, one decimal, and the denominator named.
         XCTAssertEqual(page(whoopAxis).valueText(59.0, .strain), "12.4 / 21")
         XCTAssertEqual(page(whoopAxis).valueText(100.0, .strain), "21.0 / 21")

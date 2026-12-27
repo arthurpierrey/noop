@@ -58,7 +58,7 @@ struct SleepDebtLedgerCard: View {
                         Divider().overlay(StrandPalette.hairline)
                         ChartFooter([
                             ("Balance", debtSigned(ledger.balanceMin)),
-                            ("Per-night need", durationText(ledger.needMin)),
+                            ("Per-night need", Self.durationText(ledger.needMin)),
                             ("Nights", "\(ledger.nightCount)"),
                         ])
                     }
@@ -110,7 +110,7 @@ struct SleepDebtLedgerCard: View {
     /// once, matching the final reading. Final-value identical to `debtHeadline(_:)`.
     private func debtHeadline(forMagnitudeMin m: Double, ledger: SleepDebtLedger) -> String {
         if m < SleepDebt.onTargetBandMin { return String(localized: "On target") }
-        return "≈\(durationText(m))"
+        return "≈\(Self.durationText(m))"
     }
 
     /// Short tag under/beside the headline: DEBT / ON TARGET.
@@ -128,7 +128,7 @@ struct SleepDebtLedgerCard: View {
         if ledger.magnitudeMin < SleepDebt.onTargetBandMin {
             return String(localized: "You've effectively met your current sleep need across \(span).")
         }
-        let mag = durationText(ledger.magnitudeMin)
+        let mag = Self.durationText(ledger.magnitudeMin)
         if ledger.isDebt {
             return String(localized: "Add about \(mag) to your base sleep target tonight. Meeting that complete sleep need clears the displayed debt; recent shortfalls carry forward at a reduced weight.")
         }
@@ -148,13 +148,13 @@ struct SleepDebtLedgerCard: View {
     /// Signed "+1h 20m" / "−2h 10m" / "0m" balance string.
     private func debtSigned(_ minutes: Double) -> String {
         if abs(minutes) < 1 { return String(localized: "0m") }
-        let sign = minutes >= 0 ? "+" : "−"
-        return "\(sign)\(durationText(abs(minutes)))"
+        let sign = ChangeDirection(minutes, format: ChangeDirection.wholeNumber).sign
+        return "\(sign)\(Self.durationText(abs(minutes)))"
     }
 
     /// Minutes → "Xm" / "Yh Zm" (verbatim of `SleepView.durationText`). Kept local to the card so it
     /// renders identically whether hosted in Today or shown in the Sleep tab.
-    private func durationText(_ minutes: Double) -> String {
+    nonisolated static func durationText(_ minutes: Double) -> String {
         let m = Swift.max(0, Int(minutes.rounded()))
         if m < 60 { return String(localized: "\(m)m") }
         return String(localized: "\(m / 60)h \(m % 60)m")

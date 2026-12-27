@@ -717,7 +717,7 @@ private fun EffortHero(
     // either display scale. The count-up number below tracks the user's chosen scale.
     val fraction = (avgStrain / 100.0).coerceIn(0.0, 1.0)
     val shownEffort = UnitFormatter.effortValue(avgStrain, effortScale)
-    val totalTimeH = rows.mapNotNull { it.durationS }.sum() / 3600.0
+    val totalTimeS = rows.mapNotNull { it.durationS }.sum()
     val modal = groups.firstOrNull()
 
     // The liquid hero CARD: a translucent near-black that floats over the day-of-sky so the vessel + white
@@ -773,7 +773,7 @@ private fun EffortHero(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
                     HeroStat("Sessions", "${rows.size}", Palette.effortColor, Modifier.weight(1f))
-                    HeroStat("Active", oneDecimal(totalTimeH) + "h", Palette.textPrimary, Modifier.weight(1f))
+                    HeroStat("Active", durationLabel(totalTimeS), Palette.textPrimary, Modifier.weight(1f))
                 }
                 Text(
                     if (modal != null) "Mostly ${WorkoutEditing.displaySport(modal.sport)} (${effectiveRange.caption})."
@@ -942,7 +942,7 @@ private fun SummarySection(
     // them. Read here so a change recomposes the tiles. Display-only — nothing stored changes.
     val unitSystem = UnitPrefs.distanceSystem(LocalContext.current)
     val totalCount = rows.size
-    val totalTimeH = rows.mapNotNull { it.durationS }.sum() / 3600.0
+    val totalTimeS = rows.mapNotNull { it.durationS }.sum()
     val totalKcal = rows.mapNotNull { it.energyKcal }.sum()
     // Only POSITIVE distances count as "has distance" (a strap-detected sport with no GPS/manual
     // distance is null; an explicit 0 is not a real distance) — matches the per-row distance label. When
@@ -965,7 +965,7 @@ private fun SummarySection(
             StatTile(
                 modifier = m,
                 label = uiString(R.string.l10n_workouts_screen_total_time_8ce2e6c3),
-                value = oneDecimal(totalTimeH) + "h",
+                value = durationLabel(totalTimeS),
                 caption = "active",
                 accent = Palette.textPrimary,
             )
@@ -1063,7 +1063,7 @@ private fun SportCard(g: SportGroup, zones: ZoneSummary?) {
             // Identical 4-up stat strip for every card.
             Row(modifier = Modifier.fillMaxWidth()) {
                 MiniStat("Sessions", "${g.count}", Modifier.weight(1f))
-                MiniStat("Time", oneDecimal(g.totalTimeH) + "h", Modifier.weight(1f))
+                MiniStat("Time", durationLabel(g.totalTimeS), Modifier.weight(1f))
                 MiniStat("Kcal", grouped(g.totalKcal), Modifier.weight(1f), tint = Palette.metricAmber)
                 MiniStat("Avg/sess", "${g.avgTimePerSessionMin.roundToInt()}m", Modifier.weight(1f))
             }
@@ -2469,7 +2469,6 @@ private data class SportGroup(
     val totalTimeS: Double,
     val totalKcal: Double,
 ) {
-    val totalTimeH: Double get() = totalTimeS / 3600.0
     val avgTimePerSessionMin: Double get() = if (count > 0) (totalTimeS / count) / 60.0 else 0.0
 }
 

@@ -211,12 +211,12 @@ struct TrendsView: View {
     /// THIS metric (`higherIsBetter`); neutral when direction has no valence or the change is flat.
     @ViewBuilder
     private func changeChip(_ pts: [TrendPoint], higherIsBetter: Bool?, fmt: @escaping (Double) -> String) -> some View {
-        if let d = periodChange(pts), abs(d) > 0.0001 {
-            let sign = d >= 0 ? "+" : "−"
-            let deltaText = "\(sign)\(fmt(abs(d)))"
+        if let d = periodChange(pts) {
+            let direction = ChangeDirection(d, format: fmt)
+            let deltaText = "\(direction.sign)\(fmt(direction == .unchanged ? 0 : abs(d)))"
             let color: Color = {
-                guard let better = higherIsBetter else { return StrandPalette.textTertiary }
-                return (d > 0) == better ? StrandPalette.statusPositive : StrandPalette.metricRose
+                guard let better = higherIsBetter, direction != .unchanged else { return StrandPalette.textTertiary }
+                return (direction == .up) == better ? StrandPalette.statusPositive : StrandPalette.metricRose
             }()
             VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 // Match the neighbouring ChartFooter columns so the delta is self-describing instead
@@ -503,14 +503,12 @@ struct TrendsView: View {
                         // the pip fill and the count-up value agree (both on the same scale).
                         let display = UnitFormatter.effortValue(v, scale: effortScale)
                         let maxV = UnitFormatter.effortValue(100, scale: effortScale)
-                        // On the 0–21 WHOOP scale Effort reads to one decimal (e.g. "9.0"); on the 0–100
-                        // scale it's a whole number — match `effortScaleMax` so the count-up format agrees.
-                        let oneDecimal = effortScale == .whoop
                         // The vessel fills off the stored 0–100 internal scale (v), so it agrees with the
                         // Charge/Rest vessels regardless of the displayed Effort unit.
                         pipScoreRow(label: "Effort", value: display, range: 0...maxV,
                                     tint: StrandPalette.effortColor, frac: v / 100,
-                                    format: { oneDecimal ? String(format: "%.1f", $0) : "\(Int($0.rounded()))" })
+                                    // `display` is already rescaled; one decimal, as `effortDisplay`.
+                                    format: ChangeDirection.oneDecimal)
                     }
                     if let v = restAvg {
                         pipScoreRow(label: "Rest", value: v, range: 0...100,

@@ -751,19 +751,19 @@ struct WorkoutsView: View {
     private func effortHero(rows: [WorkoutRow], effectiveRange: Range, groups: [SportGroup]) -> some View {
         let strains = rows.compactMap(\.strain)
         let avgStrain = strains.isEmpty ? 0 : strains.reduce(0, +) / Double(strains.count)
-        let totalTimeH = rows.compactMap(\.durationS).reduce(0, +) / 3600.0
+        let totalTimeS = rows.compactMap(\.durationS).reduce(0, +)
         NoopCard(padding: 20, tint: StrandPalette.effortColor) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 24) {
                     effortHeroGauge(avgStrain: avgStrain, hasData: !strains.isEmpty)
                     effortHeroStats(rows: rows, effectiveRange: effectiveRange,
-                                    groups: groups, totalTimeH: totalTimeH)
+                                    groups: groups, totalTimeS: totalTimeS)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 VStack(alignment: .center, spacing: 16) {
                     effortHeroGauge(avgStrain: avgStrain, hasData: !strains.isEmpty)
                     effortHeroStats(rows: rows, effectiveRange: effectiveRange,
-                                    groups: groups, totalTimeH: totalTimeH)
+                                    groups: groups, totalTimeS: totalTimeS)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -835,7 +835,7 @@ struct WorkoutsView: View {
 
     @ViewBuilder
     private func effortHeroStats(rows: [WorkoutRow], effectiveRange: Range,
-                                 groups: [SportGroup], totalTimeH: Double) -> some View {
+                                 groups: [SportGroup], totalTimeS: Double) -> some View {
         let modal = modalSport(from: groups)
         VStack(alignment: .leading, spacing: 12) {
             Text("Effort this \(effectiveRange.heroWord)")
@@ -844,7 +844,7 @@ struct WorkoutsView: View {
             HStack(spacing: NoopMetrics.gap) {
                 heroCountStat(String(localized: "Sessions"), value: Double(rows.count),
                               format: { "\(Int($0.rounded()))" }, tint: StrandPalette.effortColor)
-                heroStat(String(localized: "Active"), String(localized: "\(oneDecimal(totalTimeH))h"), tint: StrandPalette.textPrimary)
+                heroStat(String(localized: "Active"), durationLabel(totalTimeS), tint: StrandPalette.textPrimary)
                 heroStat(String(localized: "Top sport"), modal.count > 0 ? "\(modal.count)×" : "—",
                          tint: StrandPalette.effortBright)
             }
@@ -1006,7 +1006,7 @@ struct WorkoutsView: View {
 
     private func summarySection(rows: [WorkoutRow], effectiveRange: Range, groups: [SportGroup]) -> some View {
         let totalCount = rows.count
-        let totalTimeH = rows.compactMap(\.durationS).reduce(0, +) / 3600.0
+        let totalTimeS = rows.compactMap(\.durationS).reduce(0, +)
         let totalKcal = rows.compactMap(\.energyKcal).reduce(0, +)
         // Only POSITIVE distances count as "has distance" (a strap-detected sport with no GPS/manual
         // distance is nil, and an explicit 0 is not a real distance) — matches `distanceLabel`'s `m > 0`
@@ -1022,7 +1022,7 @@ struct WorkoutsView: View {
                      caption: effectiveRange.caption,
                      accent: StrandPalette.effortColor)
             StatTile(label: "Total Time",
-                     value: String(localized: "\(oneDecimal(totalTimeH))h"),
+                     value: durationLabel(totalTimeS),
                      caption: String(localized: "active"),
                      accent: StrandPalette.textPrimary)
             StatTile(label: "Total Calories",
@@ -1085,7 +1085,7 @@ struct WorkoutsView: View {
                 // Identical 4-up stat strip for every card.
                 HStack(spacing: 0) {
                     miniStat(String(localized: "SESSIONS"), "\(g.count)")
-                    miniStat(String(localized: "TIME"), String(localized: "\(oneDecimal(g.totalTimeH))h"))
+                    miniStat(String(localized: "TIME"), durationLabel(g.totalTimeS))
                     miniStat(String(localized: "KCAL"), grouped(g.totalKcal), tint: StrandPalette.metricAmber)
                     miniStat(String(localized: "AVG/SESS"), String(localized: "\(Int(g.avgTimePerSessionMin.rounded()))m"))
                 }
@@ -1704,7 +1704,6 @@ struct WorkoutsView: View {
         let totalTimeS: Double
         let totalKcal: Double
         var id: String { sport }
-        var totalTimeH: Double { totalTimeS / 3600.0 }
         var avgTimePerSessionMin: Double { count > 0 ? (totalTimeS / Double(count)) / 60.0 : 0 }
     }
 

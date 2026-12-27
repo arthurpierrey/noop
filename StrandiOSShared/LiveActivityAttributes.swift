@@ -13,12 +13,17 @@ public struct NOOPActivityAttributes: ActivityAttributes {
         // Effort / strain on NOOP's 0–100 axis (#446) — one more stat in the Dynamic Island expanded
         // region. OPTIONAL with a nil default so an activity started by an older build still decodes.
         public var effort: Int?
+        // Effort pre-formatted by the app on the chosen scale; the extension cannot read that setting.
+        // Optional for the same decoding reason.
+        public var effortDisplay: String?
 
-        public init(bpm: Int?, recovery: Int?, bonded: Bool, effort: Int? = nil) {
+        public init(bpm: Int?, recovery: Int?, bonded: Bool, effort: Int? = nil,
+                    effortDisplay: String? = nil) {
             self.bpm = bpm
             self.recovery = recovery
             self.bonded = bonded
             self.effort = effort
+            self.effortDisplay = effortDisplay
         }
     }
 

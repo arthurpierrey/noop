@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -265,10 +264,11 @@ private fun MetricRow(s: WeeklyMetricSummary, effortScale: EffortScale) {
 @Composable
 private fun DeltaChip(s: WeeklyMetricSummary) {
     val tone = chipTone(s)
-    val arrow: ImageVector = when {
-        s.wowDelta > 0 -> Icons.Filled.ArrowUpward
-        s.wowDelta < 0 -> Icons.Filled.ArrowDownward
-        else -> Icons.Filled.Remove
+    // An unchanged week draws no glyph: a dash beside the figure reads as a minus sign.
+    val arrow: ImageVector? = when (digestDirection(s)) {
+        1 -> Icons.Filled.ArrowUpward
+        -1 -> Icons.Filled.ArrowDownward
+        else -> null
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -278,7 +278,7 @@ private fun DeltaChip(s: WeeklyMetricSummary) {
             .padding(horizontal = 8.dp, vertical = 3.dp)
             .clearAndSetSemantics { },
     ) {
-        Icon(arrow, contentDescription = null, tint = tone, modifier = Modifier.size(10.dp))
+        if (arrow != null) Icon(arrow, contentDescription = null, tint = tone, modifier = Modifier.size(10.dp))
         Text(deltaText(s), style = NoopType.captionNumber, color = tone)
     }
 }
@@ -307,8 +307,13 @@ internal fun meanText(s: WeeklyMetricSummary, effortScale: EffortScale): String 
     return if (s.metric.unit.isEmpty()) "$v" else "$v ${s.metric.unit}"
 }
 
+/** A real sub-1% move keeps its direction; only no move at all (within floating-point noise) is 0. */
+internal fun digestDirection(s: WeeklyMetricSummary): Int =
+    changeSign(s.wowDelta) { if (it < 1e-9) "0" else "<1" }
+
 internal fun deltaText(s: WeeklyMetricSummary): String {
     if (s.weekOverWeek.current.n == 0 || s.weekOverWeek.previous.n == 0) return "new"
+    if (digestDirection(s) == 0) return "0%"
     val pct = s.weekOverWeek.pctChange
     // Sub-1% (or unpercentable) moves read "<1%", matching Swift. The old fallback printed the raw
     // points delta: a bare "0.1", and for Effort a stored 0-100 figure the scale toggle never saw.
@@ -322,7 +327,7 @@ internal fun deltaText(s: WeeklyMetricSummary): String {
  * the 4.2.10 fix for #463) keeps its arrow + % but stays grey regardless of direction.
  */
 private fun chipTone(s: WeeklyMetricSummary): Color = when {
-    s.isRoughComparison -> Palette.textTertiary
+    s.isRoughComparison || digestDirection(s) == 0 -> Palette.textTertiary
     s.wowGoodness == 1 -> Palette.statusPositive
     s.wowGoodness == -1 -> Palette.statusCritical
     else -> Palette.textTertiary
@@ -343,10 +348,10 @@ private fun rowAccessibility(s: WeeklyMetricSummary, effortScale: EffortScale): 
     if (s.weekOverWeek.current.n == 0 || s.weekOverWeek.previous.n == 0) {
         return "${s.metric.label}: $mean this week, no comparison."
     }
-    val dir = if (s.wowDelta > 0) "up" else if (s.wowDelta < 0) "down" else "unchanged"
+    val dir = when (digestDirection(s)) { 1 -> "up"; -1 -> "down"; else -> "unchanged" }
     // A rough comparison drops the verdict framing too, so VoiceOver/TalkBack matches the neutral chip.
     val frame = when {
-        s.isRoughComparison -> ""
+        s.isRoughComparison || digestDirection(s) == 0 -> ""
         s.wowGoodness == 1 -> ", a good sign"
         s.wowGoodness == -1 -> ", worth a look"
         else -> ""

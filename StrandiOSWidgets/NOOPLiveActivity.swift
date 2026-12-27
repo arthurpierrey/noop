@@ -34,7 +34,7 @@ struct NOOPLiveActivity: Widget {
                         bannerStat(label: "Charge", value: "\(r)%")
                     }
                     if let e = context.state.effort {
-                        bannerStat(label: "Effort", value: "\(e)")
+                        bannerStat(label: "Effort", value: context.state.effortDisplay ?? "\(e)")
                     }
                 }
             }
@@ -54,7 +54,7 @@ struct NOOPLiveActivity: Widget {
                             statColumn(label: "Charge", value: "\(r)%")
                         }
                         if let e = context.state.effort {
-                            statColumn(label: "Effort", value: "\(e)")
+                            statColumn(label: "Effort", value: context.state.effortDisplay ?? "\(e)")
                         }
                     }
                 }

@@ -3134,7 +3134,8 @@ private fun ScoreHeroRow(
                             tint = Palette.effortTint((strain ?: 0.0) / 100.0),
                             diameter = ring,
                             showsValue = strain != null,
-                            format = { if (effortScale == EffortScale.WHOOP) String.format(Locale.getDefault(), "%.1f", it) else it.toInt().toString() },
+                            // One decimal on both axes, the precision effortDisplay gives the tiles.
+                            format = { String.format(Locale.getDefault(), "%.1f", it) },
                             animated = heroVesselsAnimated,
                             onTap = effortRingTap,
                             targetRange = targetFraction,

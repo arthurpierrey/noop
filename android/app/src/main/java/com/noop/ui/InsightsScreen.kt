@@ -662,7 +662,9 @@ private fun ActivityCostCard(cost: com.noop.analytics.ActivityCost) {
         else -> Palette.chargeColor
     }
     val solid = cost.confidence == com.noop.analytics.ScoreConfidence.SOLID
-    val pointsLabel = (if (cost.delta >= 0) "−" else "+") + abs(cost.delta).roundToInt()
+    // A positive cost is a drop, so the printed sign is the delta's inverse.
+    val costDirection = changeSign(-cost.delta) { "${it.roundToInt()}" }
+    val pointsLabel = when (costDirection) { 1 -> "+"; -1 -> "−"; else -> "" } + abs(cost.delta).roundToInt()
 
     NoopCard(tint = accent) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -770,13 +772,22 @@ private fun BehaviourSection(
     }
 }
 
+/** Which days a behaviour effect compared: the journal day against the outcome [lag] days later. */
+internal fun effectComparisonLabelRes(lag: Int): Int = when (lag) {
+    0 -> R.string.insights_compared_same_day
+    1 -> R.string.insights_compared_following_day
+    else -> R.string.insights_compared_two_days_later
+}
+
 /** One behaviour-effect card: sentence + with/without StatTiles + significance pill. */
 @Composable
 private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
     // Sign-aware tint: did this behaviour move the outcome the GOOD way?
+    // Direction of the figure the chip prints.
+    val direction = changeSign(e.delta) { String.format(Locale.US, "%.1f", it) }
     val movedGood: Boolean? = when {
-        e.delta == 0.0 -> null
-        else -> (e.delta > 0) == outcome.higherIsBetter
+        direction == 0 -> null
+        else -> (direction > 0) == outcome.higherIsBetter
     }
     val tone: StrandTone = when (movedGood) {
         null -> StrandTone.Neutral
@@ -784,7 +795,7 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
         false -> if (e.significant) StrandTone.Critical else StrandTone.Warning
     }
     val tintColor = tone.color
-    val arrow = if (e.delta > 0) "↑" else if (e.delta < 0) "↓" else "→"
+    val arrow = when (direction) { 1 -> "↑"; -1 -> "↓"; else -> "→" }
     val deltaText = "$arrow ${String.format(Locale.US, "%.1f", abs(e.delta))}"
     val sentence = effectSentence(e, outcome)
 
@@ -826,6 +837,14 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
 
             // Plain-English sentence.
             Text(sentence, style = NoopType.body, color = Palette.textSecondary)
+
+            // This ranking pairs a journal day with that same day's outcome; "What moves you" also looks
+            // at later days, so each card names its own comparison.
+            Text(
+                stringResource(effectComparisonLabelRes(0)),
+                style = NoopType.footnote,
+                color = Palette.textTertiary,
+            )
 
             // With / without means as uniform StatTiles.
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -1382,7 +1401,7 @@ private fun experimentReading(s: ExperimentSnapshot): String {
         ?: return "Collect a few logged intervention days before reading the effect. " +
             "Baseline and imported metrics stay in place."
     val absStr = formatExperimentDelta(abs(delta), s.outcome, includeSign = false)
-    if (abs(delta) < 0.05) {
+    if (changeSign(delta) { "${it.roundToInt()}" } == 0) {
         return "${s.outcome.outcomeName} is flat against baseline on logged intervention days."
     }
     val movedGood = if (s.outcome.higherIsBetter) delta > 0 else delta < 0
@@ -1392,14 +1411,15 @@ private fun experimentReading(s: ExperimentSnapshot): String {
 
 private fun experimentDeltaColor(s: ExperimentSnapshot): Color {
     val delta = s.delta
-    if (delta == null || abs(delta) < 0.05) return Palette.textTertiary
+    if (delta == null || changeSign(delta) { "${it.roundToInt()}" } == 0) return Palette.textTertiary
     val movedGood = if (s.outcome.higherIsBetter) delta > 0 else delta < 0
     return if (movedGood) Palette.statusPositive else Palette.statusCritical
 }
 
 private fun formatExperimentDelta(delta: Double?, outcome: Outcome, includeSign: Boolean = true): String {
     if (delta == null) return "—"
-    val prefix = if (!includeSign) "" else if (delta > 0) "+" else if (delta < 0) "−" else ""
+    val direction = changeSign(delta) { "${it.roundToInt()}" }
+    val prefix = if (!includeSign) "" else if (direction > 0) "+" else if (direction < 0) "−" else ""
     val v = abs(delta).roundToInt()
     return when (outcome) {
         Outcome.Recovery, Outcome.Sleep -> "$prefix$v%"

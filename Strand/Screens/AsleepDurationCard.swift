@@ -56,7 +56,7 @@ struct AsleepDurationCard: View {
             ChartCard(
                 title: "Hours asleep",
                 subtitle: String(localized: "Per night, trailing 30 days"),
-                trailing: avg.map { String(localized: "\(String(format: "%.1f", $0)) h avg") },
+                trailing: avg.map { String(localized: "avg \(Self.hoursText($0))") },
                 height: NoopMetrics.chartHeight,
                 tint: StrandPalette.restColor,
                 chart: {
@@ -66,7 +66,7 @@ struct AsleepDurationCard: View {
                                    valueRange: Self.trendRange(pts),
                                    showsBars: true,
                                    height: NoopMetrics.chartHeight,
-                                   valueFormat: { String(format: "%.1f h", $0) },
+                                   valueFormat: { Self.hoursText($0) },
                                    accessibilityLabel: String(localized: "Hours asleep trend"))
                     } else {
                         Self.sparsePlaceholder
@@ -75,9 +75,9 @@ struct AsleepDurationCard: View {
                 footer: {
                     HStack {
                         ChartFooter([
-                            ("Avg",    avg.map { String(format: "%.1f h", $0) } ?? "—"),
-                            ("Min",    pts.map(\.value).min().map { String(format: "%.1f h", $0) } ?? "—"),
-                            ("Max",    pts.map(\.value).max().map { String(format: "%.1f h", $0) } ?? "—"),
+                            ("Avg",    avg.map(Self.hoursText) ?? "—"),
+                            ("Min",    pts.map(\.value).min().map(Self.hoursText) ?? "—"),
+                            ("Max",    pts.map(\.value).max().map(Self.hoursText) ?? "—"),
                             ("Nights", "\(pts.count)"),
                         ])
                         durationTrendStat(pts)
@@ -85,6 +85,11 @@ struct AsleepDurationCard: View {
                 }
             )
         }
+    }
+
+    /// The card plots hours; its read-outs use the same h/m form as the other sleep cards.
+    private nonisolated static func hoursText(_ hours: Double) -> String {
+        SleepDebtLedgerCard.durationText(hours * 60)
     }
 
     /// A padded value range so the line isn't flat against the axis (verbatim of `SleepView.trendRange`).
@@ -119,8 +124,8 @@ struct AsleepDurationCard: View {
     private func durationTrendStat(_ points: [TrendPoint]) -> some View {
         let delta = Self.durationTrendChange(points)
         let deltaText = delta.map {
-            let sign = $0 >= 0 ? "+" : "−"
-            return "\(sign)\(String(format: "%.1f h", abs($0)))"
+            let direction = ChangeDirection($0, format: Self.hoursText)
+            return direction.sign + Self.hoursText(direction == .unchanged ? 0 : abs($0))
         }
         VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
             Text("Trend")

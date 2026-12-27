@@ -2891,4 +2891,7 @@
     <string name="raw_diag_ecg_probe_running">A capture may still be running on this strap. The verdict goes to the strap log.</string>
     <string name="today_customize_live_session_availability">Appears today when Live Sessions is enabled in Settings or a session is active.</string>
     <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Today your way, heart rate any app can read, and Italian</string>
+    <string name="insights_compared_same_day">Compared on the same day</string>
+    <string name="insights_compared_following_day">Compared on the following day</string>
+    <string name="insights_compared_two_days_later">Compared two days later</string>
 </resources>

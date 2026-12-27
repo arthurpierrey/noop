@@ -334,7 +334,9 @@ struct TrendsReportPage: View {
     @ViewBuilder
     private func trendChip(_ stat: MetricRangeStat) -> some View {
         let d = stat.halfDelta
-        if stat.trend == .flat || abs(d) < 0.05 {
+        let shown = abs(RangeReportEngine.displayValue(d, metric: stat.metric, units: units))
+        // The rescaled magnitude can round to zero (0–21 Effort) even when the stored delta does not.
+        if stat.trend == .flat || abs(d) < 0.05 || ChangeDirection(shown, format: round1Text) == .unchanged {
             TrendChip(text: String(localized: "steady"), color: StrandPalette.textTertiary)
         } else {
             let up = d > 0
@@ -343,7 +345,6 @@ struct TrendsReportPage: View {
                 ? (up == stat.metric.higherIsBetter ? StrandPalette.statusPositive : StrandPalette.metricRose)
                 : StrandPalette.textTertiary
             let sign = up ? "+" : "−"
-            let shown = abs(RangeReportEngine.displayValue(d, metric: stat.metric, units: units))
             TrendChip(text: "\(sign)\(round1Text(shown))", color: color)
         }
     }
@@ -399,13 +400,12 @@ struct TrendsReportPage: View {
     ///
     /// Both the value and its unit go through `RangeReportEngine` (#1637) — the same conversion the
     /// headline sentences above use — so the exported page cannot print a unit the app disagrees
-    /// with. Effort gains a decimal once rescaled to the 0–21 axis, where a whole number would throw
-    /// away most of the resolution the 0–100 value carried.
+    /// with. Effort always carries one decimal, the app-wide Effort precision.
     func valueText(_ v: Double, _ metric: ReportMetric) -> String {
         let unit = RangeReportEngine.displayUnit(metric, units: units)
         let shown = RangeReportEngine.displayValue(v, metric: metric, units: units)
-        let oneDecimal = metric.usesOneDecimal
-            || (metric == .strain && units.effortFactor != 1.0)
+        // Effort carries one decimal on both axes, as it does everywhere else in the app.
+        let oneDecimal = metric.usesOneDecimal || metric == .strain
         // Workouts is a fractional rate in the AVG read-out but a whole count at min/max; one
         // decimal keeps the averaged cadence honest (e.g. "0.4 /day") without faking precision.
         var num = oneDecimal ? round1Text(shown) : "\(Int(shown.rounded()))"

@@ -51,8 +51,8 @@ struct StagesVsTypicalCard: View {
         let deltaText: String = {
             guard let typical, typical > 0 else { return "" }
             let diff = last - typical
-            let sign = diff >= 0 ? "+" : "−"
-            return String(localized: "\(sign)\(durationText(abs(diff))) vs typ")
+            let direction = ChangeDirection(diff, format: durationText)
+            return String(localized: "\(direction.sign)\(durationText(direction == .unchanged ? 0 : abs(diff))) vs typ")
         }()
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -72,7 +72,9 @@ struct StagesVsTypicalCard: View {
                 if !deltaText.isEmpty {
                     Text(deltaText)
                         .font(StrandFont.footnote)
-                        .foregroundStyle(last >= (typical ?? last) ? StrandPalette.statusPositive : StrandPalette.statusWarning)
+                        .foregroundStyle(ChangeDirection(last - (typical ?? last), format: durationText) == .unchanged
+                            ? StrandPalette.textTertiary
+                            : (last > (typical ?? last) ? StrandPalette.statusPositive : StrandPalette.statusWarning))
                 }
             }
             GeometryReader { geo in

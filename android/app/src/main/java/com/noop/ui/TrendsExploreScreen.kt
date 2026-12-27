@@ -791,9 +791,13 @@ private fun StatRow(
     val pctChange = if (hasDelta && prevStat.mean != 0.0) {
         ((s.mean - prevStat.mean) / abs(prevStat.mean)) * 100.0
     } else null
+    val percent: (Double) -> String = { String.format(Locale.US, "%.1f", it) }
+    // Neutral when either printed figure, the difference or the percentage, rounds to nothing.
+    val shownFlat = hasDelta && (changeSign(delta) { metric.format(it) } == 0 ||
+        pctChange?.let { changeSign(it, percent) == 0 } == true)
     val deltaColor: Color = run {
         val better = metric.higherIsBetter
-        if (!hasDelta || delta == 0.0 || better == null) Palette.textTertiary
+        if (!hasDelta || shownFlat || better == null) Palette.textTertiary
         else if ((delta > 0) == better) Palette.statusPositive else Palette.statusCritical
     }
     val deltaCaption = when {
@@ -835,7 +839,9 @@ private fun StatRow(
                 value = deltaText,
                 caption = deltaCaption,
                 accent = Palette.textPrimary,
-                delta = pctChange?.let { "${if (it >= 0) "+" else ""}${String.format(Locale.US, "%.1f", it)}%" },
+                delta = pctChange?.let {
+                    when (changeSign(it, percent)) { 1 -> "+" + percent(it); -1 -> percent(it); else -> percent(0.0) } + "%"
+                },
                 deltaColor = deltaColor,
             )
             StatTile(
@@ -866,8 +872,9 @@ private fun previousWindow(
 }
 
 private fun signed(metric: MetricSpec, delta: Double): String {
-    val sign = if (delta >= 0) "+" else "−"
-    return sign + metric.format(abs(delta))
+    val direction = changeSign(delta) { metric.format(it) }
+    val sign = when (direction) { 1 -> "+"; -1 -> "−"; else -> "" }
+    return sign + metric.format(if (direction == 0) 0.0 else abs(delta))
 }
 
 private fun rangeCaption(

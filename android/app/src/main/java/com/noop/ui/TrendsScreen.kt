@@ -500,15 +500,15 @@ private fun WeekInReviewCard(
             }
             if (effortAvg != null) {
                 // Effort is stored 0–100 but reads on the user's chosen scale: convert the displayed
-                // number AND the bar position so the pip fill and the count-up value agree. On WHOOP's
-                // 0–21 scale Effort reads to one decimal; on 0–100 it's a whole number.
+                // number AND the bar position so the pip fill and the count-up value agree. Effort reads to one
+                // decimal on both scales.
                 val display = UnitFormatter.effortValue(effortAvg, effortScale)
                 val maxV = UnitFormatter.effortValue(100.0, effortScale)
-                val oneDecimal = effortScale == EffortScale.WHOOP
                 PipScoreRow(
                     label = stringResource(R.string.trends_effort), value = display, range = 0f..maxV.toFloat(),
                     tint = Palette.effortColor,
-                    format = { if (oneDecimal) String.format(Locale.US, "%.1f", it) else "${it.roundToInt()}" },
+                    // `display` is already rescaled; one decimal, as effortDisplay.
+                    format = { String.format(Locale.US, "%.1f", it) },
                 )
             }
             if (restAvg != null) {
@@ -801,12 +801,13 @@ private fun HeadlineVessel(value: Double, tint: Color) {
 /** A TrendChip for a window's period change , green/rose by whether the move is good for THIS metric. */
 @Composable
 private fun ChangeChip(change: Double?, higherIsBetter: Boolean?, fmt: (Double) -> String) {
-    if (change == null || kotlin.math.abs(change) <= 0.0001) return
-    val sign = if (change >= 0) "+" else "−"
-    val deltaText = uiString(R.string.l10n_trends_screen_sign_fmt_kotlin_math_abs_change_9ad2f71e, sign, fmt(kotlin.math.abs(change)))
-    val color = when (higherIsBetter) {
-        null -> Palette.textTertiary
-        else -> if ((change > 0) == higherIsBetter) Palette.statusPositive else Palette.metricRose
+    if (change == null) return
+    val direction = changeSign(change, fmt)
+    val sign = when (direction) { 1 -> "+"; -1 -> "−"; else -> "" }
+    val deltaText = uiString(R.string.l10n_trends_screen_sign_fmt_kotlin_math_abs_change_9ad2f71e, sign, fmt(if (direction == 0) 0.0 else kotlin.math.abs(change)))
+    val color = when {
+        higherIsBetter == null || direction == 0 -> Palette.textTertiary
+        else -> if ((direction > 0) == higherIsBetter) Palette.statusPositive else Palette.metricRose
     }
     // Parity with iOS #967 (fix(trends): label change indicators): a "Trend" overline above the delta chip
     // so it reads as a labeled statistic beside the ChartFooter columns instead of an unlabeled pill at the

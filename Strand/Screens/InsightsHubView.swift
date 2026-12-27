@@ -92,7 +92,10 @@ struct InsightsHubView: View {
     private func moverCard(_ r: RankedEffect) -> some View {
         let e = r.effect
         // Sign-aware tint: did this behaviour move the outcome the GOOD way?
-        let movedGood: Bool? = e.delta == 0 ? nil : ((e.delta > 0) == outcome.higherIsBetter)
+        // Direction of the figure the chip prints (the percentage when there is one).
+        let direction = e.pctChange.map { ChangeDirection($0, format: ChangeDirection.wholeNumber) }
+            ?? ChangeDirection(e.delta, format: ChangeDirection.oneDecimal)
+        let movedGood: Bool? = direction == .unchanged ? nil : ((direction == .up) == outcome.higherIsBetter)
         let tint: StrandTone = {
             guard let good = movedGood else { return .neutral }
             if e.significant { return good ? .positive : .critical }
@@ -100,14 +103,14 @@ struct InsightsHubView: View {
         }()
         let tintColor = toneColor(tint)
         let deltaText: String = {
-            let arrow = e.delta > 0 ? "↑" : (e.delta < 0 ? "↓" : "→")
+            let arrow = direction.arrow
             if let pct = e.pctChange { return "\(arrow) \(Int(abs(pct).rounded()))%" }
             return "\(arrow) \(String(format: "%.1f", abs(e.delta)))"
         }()
 
         return NoopCard(tint: outcome.domain.color) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                // Header: behaviour name + lead/lag chip + confidence pill.
+                // Header: behaviour name + confidence pill.
                 HStack(alignment: .firstTextBaseline) {
                     HStack(spacing: 8) {
                         Circle().fill(tintColor).frame(width: 8, height: 8)
@@ -117,7 +120,6 @@ struct InsightsHubView: View {
                             .lineLimit(1)
                     }
                     Spacer(minLength: 8)
-                    StatePill(LocalizedStringKey(r.leadLagText), tone: .accent, showsDot: false)
                     ScoreStatePill(Self.scoreState(r.confidence))
                 }
 
@@ -126,6 +128,11 @@ struct InsightsHubView: View {
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+
+                // Which days this row compared; the ranker picks the strongest lag per behaviour.
+                Text(EffectComparison.label(lag: r.lag))
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
 
                 // With / without means as uniform StatTiles.
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
@@ -160,6 +167,7 @@ struct InsightsHubView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(EffectComparison.label(lag: r.lag)))
         // One whole-string key; the args are complete sentences, never concatenated tails.
         .accessibilityLabel(String(localized: "\(r.sentence()) Cohen's d \(String(format: "%.2f", e.cohensD)). \(Self.scoreState(r.confidence).accessibilityWord)"))
     }
@@ -395,7 +403,7 @@ private struct DoseResponseCardView: View {
     private func signed(_ v: Double, suffix: String) -> String {
         let mag = abs(v)
         let rounded = (mag * 10).rounded() / 10
-        let sign = v < 0 ? "−" : (v > 0 ? "+" : "")
+        let sign = rounded == 0 ? "" : (v < 0 ? "−" : "+")
         // Show whole numbers without a trailing .0 for the small Charge magnitudes.
         let body = rounded == rounded.rounded() ? "\(Int(rounded))" : String(format: "%.1f", rounded)
         return "\(sign)\(body)\(suffix)"
