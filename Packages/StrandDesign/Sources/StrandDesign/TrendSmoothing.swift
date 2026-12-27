@@ -1,3 +1,5 @@
+#if !os(watchOS)
+// `TrendPoint` belongs to `TrendChart`, which the watch does not build.
 import Foundation
 
 /// The rolling mean a long-window `TrendChart` leads with, so a season of daily readings reads as a shape
@@ -53,3 +55,4 @@ public enum TrendSmoothing {
         Int((to.timeIntervalSince(from) / 86_400).rounded())
     }
 }
+#endif

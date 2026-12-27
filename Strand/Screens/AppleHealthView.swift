@@ -528,29 +528,15 @@ struct AppleHealthView: View {
                           fmt: @escaping (Double) -> String) -> some View {
         let rows = resolvedWindow(key)
         let values = rows.map(\.value)
-        let value: String
-        let caption: String?
-        if values.isEmpty {
-            value = "—"
-            caption = nil
-        } else {
-            switch aggregate {
-            case .latest:
-                let v = values.last ?? 0
-                value = unit.isEmpty ? fmt(v) : "\(fmt(v)) \(unit)"
-                caption = rows.last.flatMap { date($0.day) }.map { String(localized: "as of \(Self.asOfFormatter.string(from: $0))") }
-            case .mean:
-                let m = mean(values) ?? 0
-                value = unit.isEmpty ? fmt(m) : "\(fmt(m)) \(unit)"
-                caption = String(localized: "avg · \(values.count)d")
-            }
-        }
+        let hero = aggregate == .latest ? values.last : mean(values)
         // A metric that was never recorded has no tile: the chart list below says so in one line.
-        if !values.isEmpty {
+        if let hero {
             StatTile(
                 label: label,
-                value: value,
-                caption: caption,
+                value: unit.isEmpty ? fmt(hero) : "\(fmt(hero)) \(unit)",
+                caption: aggregate == .latest
+                    ? rows.last.flatMap { date($0.day) }.map { String(localized: "as of \(Self.asOfFormatter.string(from: $0))") }
+                    : String(localized: "avg · \(values.count)d"),
                 accent: accent,
                 sparkline: values.count > 1 ? sparkValues(values) : nil,
                 sparkColor: accent
