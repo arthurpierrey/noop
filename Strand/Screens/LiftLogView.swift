@@ -26,6 +26,7 @@ struct LiftLogView: View {
     /// The program being created or edited (nil = the editor is closed).
     @State private var editing: ProgramEditTarget?
     @State private var importing = false
+    @State private var showingProgress = false
     /// The live session, owned at the app root so it survives this screen going away.
     @EnvironmentObject private var session: LiftSessionController
     /// Recent finished sessions, newest first.
@@ -67,6 +68,7 @@ struct LiftLogView: View {
         .sheet(isPresented: $importing) {
             LiftProgramImportSheet { await load() }
         }
+        .sheet(isPresented: $showingProgress) { LiftProgressSheet() }
         .sheet(item: $viewing) { target in
             LiftSessionDetailSheet(session: target.session) { await load() }
         }
@@ -369,6 +371,11 @@ struct LiftLogView: View {
     private var historySection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Sessions", overline: "Recent")
+            if !history.isEmpty {
+                NoopButton("Progress per exercise", systemImage: "chart.line.uptrend.xyaxis", kind: .secondary) {
+                    showingProgress = true
+                }
+            }
             if history.isEmpty {
                 NoopCard {
                     Text("Finished sessions land here, with every set you logged.")
