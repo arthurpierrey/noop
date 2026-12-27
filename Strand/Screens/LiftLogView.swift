@@ -39,6 +39,7 @@ struct LiftLogView: View {
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
 
     @AppStorage(LiftSessionPrefs.oneTapKey) private var oneTap = false
+    @AppStorage(LiftSessionPrefs.restAlertKey) private var restAlert = false
 
     var body: some View {
         ScreenScaffold(
@@ -57,6 +58,7 @@ struct LiftLogView: View {
         // Also on a saved session: the session sheet lives above this screen and cannot tell it
         // directly, and a save does not always bump `refreshSeq`.
         .task(id: "\(repo.refreshSeq)-\(session.savedSessions)") { await load() }
+        .asksForRestAlerts($restAlert, session: session)
         .sheet(item: $editing) { target in
             LiftProgramEditorSheet(program: target.program) {
                 await load()
@@ -203,6 +205,10 @@ struct LiftLogView: View {
                     optionRow("One tap per set",
                               "Tap once when a set is done and its rest starts. Without it, each set takes a tap to start and a tap to finish, which also times the set and the rest.",
                               isOn: $oneTap)
+                    Divider().overlay(StrandPalette.hairline)
+                    optionRow("Notify when a rest ends",
+                              "A notification with sound on this device, even when it is locked.",
+                              isOn: $restAlert)
                 }
             }
         }
@@ -419,6 +425,36 @@ struct LiftLogView: View {
                                                       fromTs: now - 7 * 86_400,
                                                       toTs: now).fractional) ?? [:]
         loaded = true
+    }
+}
+
+extension View {
+    /// Switching rest notifications on asks for permission, and says so when it is refused instead of leaving
+    /// a switch on that does nothing. Either way the running rest is told.
+    func asksForRestAlerts(_ isOn: Binding<Bool>, session: LiftSessionController) -> some View {
+        modifier(RestAlertPermission(isOn: isOn, session: session))
+    }
+}
+
+private struct RestAlertPermission: ViewModifier {
+    @Binding var isOn: Bool
+    let session: LiftSessionController
+    @State private var refused = false
+
+    func body(content: Content) -> some View {
+        content
+            // The single-argument form on purpose: the two-argument one needs macOS 14.
+            .onChange(of: isOn) { on in
+                guard on else { return session.refreshRestAlert() }
+                LiftRestNotifier.requestAuthorization { granted in
+                    if granted { session.refreshRestAlert() } else { isOn = false; refused = true }
+                }
+            }
+            .alert("Notifications are off for NOOP", isPresented: $refused) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("Allow them in the system settings, then switch this on again.")
+            }
     }
 }
 

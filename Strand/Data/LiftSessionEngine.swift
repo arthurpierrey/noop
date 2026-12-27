@@ -426,6 +426,14 @@ struct LiftSessionEngine: Equatable {
         }
     }
 
+    /// Give the running rest more time. Counted from now when it is already over, so the added time is
+    /// always the time still to wait. No-op outside a rest, and once there is no set left to rest for.
+    mutating func extendRest(by seconds: Int, now: Int) {
+        guard case .resting(let slot, let endsAt) = stage, seconds > 0, !allCompleted else { return }
+        pushHistory()
+        stage = .resting(slot, endsAt: max(endsAt, now) + seconds)
+    }
+
     /// Fill in (or correct) what a set actually was. Editing, never appending — the set already
     /// exists, so typing can never create a phantom. No-op for a slot that has not been completed.
     mutating func updateSet(_ slot: LiftSlot,

@@ -110,7 +110,8 @@ struct StrandiOSApp: App {
             },
             log: { [weak model] line in
                 model?.live.append(log: AppModel.stamped(line))
-            })
+            },
+            restAlert: { LiftRestNotifier.schedule($0) })
         _liftSession = StateObject(wrappedValue: liftSession)
         let liftActivity = LiftLiveActivityController(log: { [weak model] line in
             model?.live.append(log: AppModel.stamped(line))

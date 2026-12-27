@@ -107,6 +107,15 @@ final class LiftSessionController: ObservableObject {
     /// Whether a tap marks the next set done instead of starting it (`LiftSessionPrefs.oneTapKey`). Read on
     /// each tap, so switching it mid-session takes effect at once.
     private let oneTap: () -> Bool
+    /// Told when a rest with a set after it starts or changes, and nil when none is running.
+    private let restAlert: (RestAlert?) -> Void
+
+    /// A rest worth announcing: when it ends, and the set it leads to.
+    struct RestAlert: Equatable {
+        var endsAt: Int
+        /// "Next: Set 3 · Bench press".
+        var next: String
+    }
 
     /// When the session last acted on a strap double-tap (unix seconds). Nil until it has, and after a
     /// relaunch: a knock is judged against a tap in the same sitting, never one from before it.
@@ -126,7 +135,9 @@ final class LiftSessionController: ObservableObject {
     init(buzz: @escaping (UInt8) -> Void,
          setStrapHandler: @escaping ((@MainActor () -> Void)?) -> Void,
          log: @escaping (String) -> Void = { _ in },
-         oneTap: @escaping () -> Bool = { LiftSessionPrefs.oneTapSets() }) {
+         oneTap: @escaping () -> Bool = { LiftSessionPrefs.oneTapSets() },
+         restAlert: @escaping (RestAlert?) -> Void = { _ in }) {
+        self.restAlert = restAlert
         self.oneTap = oneTap
         self.buzz = buzz
         self.setStrapHandler = setStrapHandler
@@ -460,6 +471,23 @@ final class LiftSessionController: ObservableObject {
         persist()
     }
 
+    /// What one tap on the rest adds.
+    static let restExtensionSec = 30
+
+    func extendRest() {
+        engine?.extendRest(by: Self.restExtensionSec, now: Self.unixNow)
+        persist()
+    }
+
+    /// Hand the running rest over again, after its notification was switched on or off mid-rest.
+    func refreshRestAlert() { restAlert(runningRestAlert) }
+
+    private var runningRestAlert: RestAlert? {
+        guard let engine, case .resting(_, let endsAt) = engine.stage,
+              endsAt > Self.unixNow, !engine.allCompleted else { return nil }
+        return RestAlert(endsAt: endsAt, next: Self.nextLine(engine))
+    }
+
     /// Mark any pending set done, without starting it first — what ticking a row does with one tap per set.
     func complete(_ slot: LiftSlot) {
         guard let engine, engine.planItem(for: slot) != nil, !engine.isCompleted(slot) else { return }
@@ -773,6 +801,7 @@ final class LiftSessionController: ObservableObject {
         scheduledRestEnd = endsAt
         restTimers.forEach { $0.cancel() }
         restTimers = []
+        refreshRestAlert()
         guard let endsAt else { return }
         let times = Self.restEventTimes(endsAt: endsAt, now: Self.unixNow)
         restTimers.append(after(times.warning) { $0.fireRestWarningIfDue() })
