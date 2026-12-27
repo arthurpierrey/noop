@@ -105,6 +105,11 @@ class WeeklyDigestCardFormattingTest {
         assertEquals("<1%", deltaText(s))
     }
 
+    @Test fun anUnchangedWeekReadsZeroPercent() {
+        val s = summary(WeeklyMetric.CHARGE, thisMean = 50.0, thisN = 5, prevMean = 50.0, prevN = 5)
+        assertEquals("0%", deltaText(s))
+    }
+
     @Test fun missingSideStillReadsNew() {
         val s = summary(WeeklyMetric.CHARGE, thisMean = 60.0, thisN = 5, prevMean = 0.0, prevN = 0)
         assertEquals("new", deltaText(s))

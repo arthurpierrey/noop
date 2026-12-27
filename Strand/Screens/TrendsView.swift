@@ -211,12 +211,12 @@ struct TrendsView: View {
     /// THIS metric (`higherIsBetter`); neutral when direction has no valence or the change is flat.
     @ViewBuilder
     private func changeChip(_ pts: [TrendPoint], higherIsBetter: Bool?, fmt: @escaping (Double) -> String) -> some View {
-        if let d = periodChange(pts), abs(d) > 0.0001 {
-            let sign = d >= 0 ? "+" : "−"
-            let deltaText = "\(sign)\(fmt(abs(d)))"
+        if let d = periodChange(pts) {
+            let direction = ChangeDirection(d, format: fmt)
+            let deltaText = "\(direction.sign)\(fmt(direction == .unchanged ? 0 : abs(d)))"
             let color: Color = {
-                guard let better = higherIsBetter else { return StrandPalette.textTertiary }
-                return (d > 0) == better ? StrandPalette.statusPositive : StrandPalette.metricRose
+                guard let better = higherIsBetter, direction != .unchanged else { return StrandPalette.textTertiary }
+                return (direction == .up) == better ? StrandPalette.statusPositive : StrandPalette.metricRose
             }()
             VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
                 // Match the neighbouring ChartFooter columns so the delta is self-describing instead

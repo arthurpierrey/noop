@@ -801,12 +801,13 @@ private fun HeadlineVessel(value: Double, tint: Color) {
 /** A TrendChip for a window's period change , green/rose by whether the move is good for THIS metric. */
 @Composable
 private fun ChangeChip(change: Double?, higherIsBetter: Boolean?, fmt: (Double) -> String) {
-    if (change == null || kotlin.math.abs(change) <= 0.0001) return
-    val sign = if (change >= 0) "+" else "−"
-    val deltaText = uiString(R.string.l10n_trends_screen_sign_fmt_kotlin_math_abs_change_9ad2f71e, sign, fmt(kotlin.math.abs(change)))
-    val color = when (higherIsBetter) {
-        null -> Palette.textTertiary
-        else -> if ((change > 0) == higherIsBetter) Palette.statusPositive else Palette.metricRose
+    if (change == null) return
+    val direction = changeSign(change, fmt)
+    val sign = when (direction) { 1 -> "+"; -1 -> "−"; else -> "" }
+    val deltaText = uiString(R.string.l10n_trends_screen_sign_fmt_kotlin_math_abs_change_9ad2f71e, sign, fmt(if (direction == 0) 0.0 else kotlin.math.abs(change)))
+    val color = when {
+        higherIsBetter == null || direction == 0 -> Palette.textTertiary
+        else -> if ((direction > 0) == higherIsBetter) Palette.statusPositive else Palette.metricRose
     }
     // Parity with iOS #967 (fix(trends): label change indicators): a "Trend" overline above the delta chip
     // so it reads as a labeled statistic beside the ChartFooter columns instead of an unlabeled pill at the

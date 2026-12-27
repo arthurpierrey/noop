@@ -18,9 +18,12 @@ internal fun pctValue(v: Double?): String = v?.let { "${it.roundToInt()}%" } ?: 
 internal fun vsTypical(latest: Double?, typical: Double?, suffix: String, decimals: Int = 0): String {
     if (latest == null || typical == null || typical == 0.0) return "vs typical - "
     val diff = latest - typical
-    val sign = if (diff >= 0) "+" else "−"
-    val mag = abs(diff)
-    val num = if (decimals == 0) "${mag.roundToInt()}" else String.format(java.util.Locale.US, "%.${decimals}f", mag)
+    val format: (Double) -> String = {
+        if (decimals == 0) "${it.roundToInt()}" else String.format(java.util.Locale.US, "%.${decimals}f", it)
+    }
+    val direction = changeSign(diff, format)
+    val sign = when (direction) { 1 -> "+"; -1 -> "−"; else -> "" }
+    val num = format(if (direction == 0) 0.0 else abs(diff))
     return "$sign$num$suffix vs typical"
 }
 
@@ -100,7 +103,7 @@ internal fun debtBalanceColor(ledger: SleepDebtLedger): Color = when {
 /** Signed "+1h 20m" / "−2h 10m" / "0m" balance string. */
 internal fun debtSigned(minutes: Double): String {
     if (abs(minutes) < 1.0) return "0m"
-    val sign = if (minutes >= 0.0) "+" else "−"
+    val sign = if (minutes > 0.0) "+" else "−"
     return "$sign${durationText(abs(minutes))}"
 }
 

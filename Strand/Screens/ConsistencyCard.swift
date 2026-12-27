@@ -59,9 +59,12 @@ struct ConsistencyCard: View {
     private func vsTypical(_ latest: Double?, _ typical: Double?, suffix: String, decimals: Int = 0) -> String {
         guard let latest, let typical, typical != 0 else { return String(localized: "vs typical - ") }
         let diff = latest - typical
-        let sign = diff >= 0 ? "+" : "−"
-        let mag = abs(diff)
-        let num = decimals == 0 ? "\(Int(mag.rounded()))" : String(format: "%.\(decimals)f", mag)
+        let format: (Double) -> String = {
+            decimals == 0 ? "\(Int($0.rounded()))" : String(format: "%.\(decimals)f", $0)
+        }
+        let direction = ChangeDirection(diff, format: format)
+        let sign = direction.sign
+        let num = format(direction == .unchanged ? 0 : abs(diff))
         return String(localized: "\(sign)\(num)\(suffix) vs typical")
     }
 

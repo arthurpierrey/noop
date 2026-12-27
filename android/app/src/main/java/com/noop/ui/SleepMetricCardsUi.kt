@@ -402,8 +402,9 @@ private fun StageRow(label: String, last: Double, typical: Double?, color: Color
             ""
         } else {
             val diff = last - typical
-            val sign = if (diff >= 0) "+" else "−"
-            "$sign${durationText(abs(diff))} vs typ"
+            val direction = changeSign(diff) { durationText(it) }
+            val sign = when (direction) { 1 -> "+"; -1 -> "−"; else -> "" }
+            "$sign${durationText(if (direction == 0) 0.0 else abs(diff))} vs typ"
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.space6)) {
@@ -414,7 +415,11 @@ private fun StageRow(label: String, last: Double, typical: Double?, color: Color
                 Text(
                     deltaText,
                     style = NoopType.footnote,
-                    color = if (last >= (typical ?: last)) Palette.statusPositive else Palette.statusWarning,
+                    color = when (changeSign(last - (typical ?: last)) { durationText(it) }) {
+                        0 -> Palette.textTertiary
+                        1 -> Palette.statusPositive
+                        else -> Palette.statusWarning
+                    },
                     modifier = Modifier.padding(start = Metrics.space8),
                 )
             }

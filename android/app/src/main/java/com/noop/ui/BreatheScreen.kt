@@ -730,10 +730,10 @@ fun BreatheScreen(viewModel: AppViewModel) {
                         modifier = Modifier.weight(1f),
                     )
                     if (trend != null) {
-                        val sign = if (trend >= 0) "+" else "−"
+                        val sign = if (trend > 0) "+" else if (trend < 0) "−" else ""
                         TrendChip(
                             text = uiString(R.string.l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899, sign, kotlin.math.abs(trend)),
-                            color = if (trend >= 0) Palette.statusPositive else Palette.textTertiary,
+                            color = if (trend > 0) Palette.statusPositive else Palette.textTertiary,
                         )
                     }
                 }

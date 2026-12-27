@@ -334,7 +334,9 @@ struct TrendsReportPage: View {
     @ViewBuilder
     private func trendChip(_ stat: MetricRangeStat) -> some View {
         let d = stat.halfDelta
-        if stat.trend == .flat || abs(d) < 0.05 {
+        let shown = abs(RangeReportEngine.displayValue(d, metric: stat.metric, units: units))
+        // The rescaled magnitude can round to zero (0–21 Effort) even when the stored delta does not.
+        if stat.trend == .flat || abs(d) < 0.05 || ChangeDirection(shown, format: round1Text) == .unchanged {
             TrendChip(text: String(localized: "steady"), color: StrandPalette.textTertiary)
         } else {
             let up = d > 0
@@ -343,7 +345,6 @@ struct TrendsReportPage: View {
                 ? (up == stat.metric.higherIsBetter ? StrandPalette.statusPositive : StrandPalette.metricRose)
                 : StrandPalette.textTertiary
             let sign = up ? "+" : "−"
-            let shown = abs(RangeReportEngine.displayValue(d, metric: stat.metric, units: units))
             TrendChip(text: "\(sign)\(round1Text(shown))", color: color)
         }
     }

@@ -889,7 +889,7 @@ struct InsightsView: View {
             return String(localized: "Collect a few logged intervention days before reading the effect. Baseline and imported metrics stay in place.")
         }
         let absDelta = formatExperimentDelta(abs(delta), outcome: snapshot.outcome, includeSign: false)
-        if abs(delta) < 0.05 {
+        if ChangeDirection(delta, format: ChangeDirection.wholeNumber) == .unchanged {
             return String(localized: "\(snapshot.outcome.outcomeName) is flat against baseline on logged intervention days.")
         }
         // Whole-phrase variants per direction so translators never see a stitched better/worse fragment.
@@ -900,7 +900,8 @@ struct InsightsView: View {
     }
 
     private func experimentDeltaColor(_ snapshot: ExperimentSnapshot) -> Color {
-        guard let delta = snapshot.delta, abs(delta) >= 0.05 else {
+        guard let delta = snapshot.delta,
+              ChangeDirection(delta, format: ChangeDirection.wholeNumber) != .unchanged else {
             return StrandPalette.textTertiary
         }
         let movedGood = snapshot.outcome.higherIsBetter ? delta > 0 : delta < 0
@@ -913,7 +914,7 @@ struct InsightsView: View {
         guard let delta else { return "—" }
         let prefix: String
         if includeSign {
-            prefix = delta > 0 ? "+" : (delta < 0 ? "−" : "")
+            prefix = ChangeDirection(delta, format: ChangeDirection.wholeNumber).sign
         } else {
             prefix = ""
         }
@@ -1046,11 +1047,10 @@ struct InsightsView: View {
     private func effectCard(_ e: BehaviorEffect) -> some View {
         // Sign-aware tint: did this behaviour move the outcome the GOOD way?
         // good move = (delta > 0 when higherIsBetter) OR (delta < 0 when lower is better).
-        let movedGood: Bool? = {
-            if e.delta == 0 { return nil }
-            let up = e.delta > 0
-            return up == outcome.higherIsBetter
-        }()
+        // Direction of the figure the chip prints (the percentage when there is one).
+        let direction = e.pctChange.map { ChangeDirection($0, format: ChangeDirection.wholeNumber) }
+            ?? ChangeDirection(e.delta, format: ChangeDirection.oneDecimal)
+        let movedGood: Bool? = direction == .unchanged ? nil : ((direction == .up) == outcome.higherIsBetter)
         let tint: StrandTone = {
             guard let good = movedGood else { return .neutral }
             // Only let strong-tint shine when significant; weak effects read muted.
@@ -1059,7 +1059,7 @@ struct InsightsView: View {
         }()
         let tintColor = toneColor(tint)
         let deltaText: String = {
-            let arrow = e.delta > 0 ? "↑" : (e.delta < 0 ? "↓" : "→")
+            let arrow = direction.arrow
             if let pct = e.pctChange { return "\(arrow) \(Int(abs(pct).rounded()))%" }
             return "\(arrow) \(String(format: "%.1f", abs(e.delta)))"
         }()
@@ -1176,7 +1176,10 @@ struct InsightsView: View {
         let accent: Color = costing ? StrandPalette.statusCritical
             : (lifting ? StrandPalette.statusPositive : StrandPalette.chargeColor)
         let scoreState: ScoreState = cost.confidence == .solid ? .solid : .building
-        let pointsLabel = String(format: "%@%.0f", cost.delta >= 0 ? "−" : "+", abs(cost.delta))
+        // A positive cost is a drop, so the printed sign is the delta's inverse.
+        let costDirection = ChangeDirection(-cost.delta, format: ChangeDirection.wholeNumber)
+        let pointsLabel = costDirection.sign
+            + ChangeDirection.wholeNumber(costDirection == .unchanged ? 0 : abs(cost.delta))
 
         return NoopCard(tint: accent) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {

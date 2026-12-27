@@ -566,8 +566,8 @@ private struct BreathingContent: View {
         guard let source = endedOutcome ?? (lastStoredOutcome.isEmpty ? nil : lastStoredOutcome),
               source != "—",
               let pct = Self.leadingSignedPercent(source) else { return nil }
-        let sign = pct >= 0 ? "+" : "−"
-        let color = pct >= 0 ? StrandPalette.statusPositive : StrandPalette.textTertiary
+        let sign = ChangeDirection(Double(pct), format: ChangeDirection.wholeNumber).sign
+        let color = pct > 0 ? StrandPalette.statusPositive : StrandPalette.textTertiary
         return ("\(sign)\(abs(pct))% HRV", color)
     }
 

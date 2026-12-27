@@ -177,9 +177,12 @@ private fun MoversSection(
 @Composable
 private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
     val e = r.effect
+    // Direction of the figure the chip prints.
+    val direction = e.pctChange?.let { pct -> changeSign(pct) { "${it.roundToInt()}" } }
+        ?: changeSign(e.delta) { String.format(Locale.US, "%.1f", it) }
     val movedGood: Boolean? = when {
-        e.delta == 0.0 -> null
-        else -> (e.delta > 0) == outcome.higherIsBetter
+        direction == 0 -> null
+        else -> (direction > 0) == outcome.higherIsBetter
     }
     val tone: StrandTone = when (movedGood) {
         null -> StrandTone.Neutral
@@ -187,7 +190,7 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
         false -> if (e.significant) StrandTone.Critical else StrandTone.Warning
     }
     val tintColor = tone.color
-    val arrow = if (e.delta > 0) "↑" else if (e.delta < 0) "↓" else "→"
+    val arrow = when (direction) { 1 -> "↑"; -1 -> "↓"; else -> "→" }
     val deltaText = e.pctChange?.let { "$arrow ${abs(it).roundToInt()}%" }
         ?: "$arrow ${String.format(Locale.US, "%.1f", abs(e.delta))}"
 
@@ -657,7 +660,7 @@ private fun curveDescription(card: DoseCardData, r: DoseResponse): String =
 private fun signed(v: Double, suffix: String): String {
     val mag = abs(v)
     val rounded = (mag * 10).roundToInt() / 10.0
-    val sign = if (v < 0) "−" else if (v > 0) "+" else ""
+    val sign = if (rounded == 0.0) "" else if (v < 0) "−" else "+"
     val body = if (rounded == rounded.toLong().toDouble()) "${rounded.toLong()}" else String.format(Locale.US, "%.1f", rounded)
     return "$sign$body$suffix"
 }

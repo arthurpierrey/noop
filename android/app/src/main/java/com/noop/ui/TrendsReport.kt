@@ -432,7 +432,11 @@ object TrendsReportRenderer {
         units: ReportDisplayUnits,
     ) {
         val d = stat.halfDelta
-        val (label, color) = if (stat.trend == ReportTrend.FLAT || abs(d) < 0.05) {
+        // The rescaled magnitude can round to zero (0–21 Effort) even when the stored delta does not.
+        val shownMagnitude = abs(RangeReportEngine.displayValue(d, stat.metric, units))
+        val (label, color) = if (stat.trend == ReportTrend.FLAT || abs(d) < 0.05 ||
+            changeSign(shownMagnitude) { String.format(Locale.US, "%.1f", RangeReportEngine.round1(it)) } == 0
+        ) {
             "steady" to TEXT_TERTIARY
         } else {
             val up = d > 0

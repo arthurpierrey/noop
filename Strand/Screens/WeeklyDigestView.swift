@@ -382,11 +382,14 @@ struct WeeklyDigestContent: View {
 
     private func deltaChip(_ s: WeeklyMetricSummary) -> some View {
         let tone = chipTone(s)
-        let arrow = s.wowDelta > 0 ? "arrow.up" : (s.wowDelta < 0 ? "arrow.down" : "minus")
+        let direction = WeeklyDigestChipStyle.direction(s)
         return HStack(spacing: 3) {
-            Image(systemName: arrow)
-                .font(.system(size: 9, weight: .bold))
-                .accessibilityHidden(true)
+            // An unchanged week draws no glyph: a dash beside the figure reads as a minus sign.
+            if direction != .unchanged {
+                Image(systemName: direction == .up ? "arrow.up" : "arrow.down")
+                    .font(.system(size: 9, weight: .bold))
+                    .accessibilityHidden(true)
+            }
             Text(deltaText(s))
                 .font(StrandFont.captionNumber)
         }
@@ -439,6 +442,7 @@ struct WeeklyDigestContent: View {
         // Always speak in percent so the chip's ↑/↓ + sign reads as a delta. A sub-1% mover
         // used to fall back to a bare "0.1" which, once the card prepended "−", looked like a
         // truncated number rather than a change.
+        if WeeklyDigestChipStyle.direction(s) == .unchanged { return "0%" }
         if let pct = s.weekOverWeek.pctChange {
             return abs(pct) >= 1 ? "\(Int(abs(pct).rounded()))%" : "<1%"
         }
@@ -451,7 +455,9 @@ struct WeeklyDigestContent: View {
     /// grey regardless of direction, so the chip can't frame a verdict off 1-2 days. Mirrors the
     /// Android WeeklyDigestCard.chipTone gate byte-for-byte.
     private func chipTone(_ s: WeeklyMetricSummary) -> Color {
-        if WeeklyDigestChipStyle.neutralizesTone(s) { return StrandPalette.textTertiary }
+        if WeeklyDigestChipStyle.neutralizesTone(s) || WeeklyDigestChipStyle.direction(s) == .unchanged {
+            return StrandPalette.textTertiary
+        }
         switch s.wowGoodness {
         case 1:  return StrandPalette.statusPositive
         case -1: return StrandPalette.statusCritical
@@ -468,15 +474,16 @@ struct WeeklyDigestContent: View {
         // VoiceOver never hears a stitched half-English fragment.
         let delta = deltaText(s)
         let base: String
-        if s.wowDelta > 0 {
+        let direction = WeeklyDigestChipStyle.direction(s)
+        if direction == .up {
             base = String(localized: "\(s.metric.localizedName): \(mean) this week, up \(delta) week over week")
-        } else if s.wowDelta < 0 {
+        } else if direction == .down {
             base = String(localized: "\(s.metric.localizedName): \(mean) this week, down \(delta) week over week")
         } else {
             base = String(localized: "\(s.metric.localizedName): \(mean) this week, unchanged \(delta) week over week")
         }
         // A rough comparison drops the verdict framing too, so VoiceOver matches the neutral chip.
-        if WeeklyDigestChipStyle.dropsVerdictFrame(s) { return String(localized: "\(base).") }
+        if WeeklyDigestChipStyle.dropsVerdictFrame(s) || direction == .unchanged { return String(localized: "\(base).") }
         switch s.wowGoodness {
         case 1:  return String(localized: "\(base), a good sign.")
         case -1: return String(localized: "\(base), worth a look.")
@@ -494,6 +501,11 @@ struct WeeklyDigestContent: View {
 /// pinned by a test without exposing the whole View: `chipTone`/`rowAccessibility` above delegate to
 /// these, exactly as the Android WeeklyDigestCard chipTone/rowAccessibility gate on the same flag.
 enum WeeklyDigestChipStyle {
+    /// A real sub-1% move keeps its sign and reads "<1%"; only no move at all (within floating-point
+    /// noise between two means) reads "0%".
+    static func direction(_ s: WeeklyMetricSummary) -> ChangeDirection {
+        ChangeDirection(s.wowDelta, format: { $0 < 1e-9 ? "0" : "<1" })
+    }
     /// A rough comparison keeps its arrow + % but the chip stays grey regardless of direction, so it
     /// can't frame a green/rose verdict off 1-2 days (the #463 complaint).
     static func neutralizesTone(_ s: WeeklyMetricSummary) -> Bool { s.isRoughComparison }
@@ -647,8 +659,7 @@ private struct DigestScoreCard: View {
     /// The week-over-week delta carrying a +/− so the TrendChip infers its arrow.
     private var deltaSigned: String {
         guard summary.weekOverWeek.current.n > 0, summary.weekOverWeek.previous.n > 0 else { return deltaText }
-        let sign = summary.wowDelta > 0 ? "+" : (summary.wowDelta < 0 ? "−" : "")
-        return "\(sign)\(deltaText)"
+        return "\(WeeklyDigestChipStyle.direction(summary).sign)\(deltaText)"
     }
 }
 

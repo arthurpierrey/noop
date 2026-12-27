@@ -1564,8 +1564,15 @@ struct MetricDetailView: View {
         // Δ vs previous equal-length window. Tinted by higherIsBetter.
         let hasDelta = cmp.current.n > 0 && cmp.previous.n > 0
         let deltaText: String? = hasDelta ? signed(cmp.delta) : nil
+        let pctText: String? = cmp.pctChange.map {
+            let direction = ChangeDirection($0, format: ChangeDirection.oneDecimal)
+            return "\(direction.sign)\(ChangeDirection.oneDecimal(direction == .unchanged ? 0 : abs($0)))%"
+        }
+        // Neutral when either printed figure, the difference or the percentage, rounds to nothing.
+        let shownFlat = ChangeDirection(cmp.delta, format: formatDeltaMagnitude) == .unchanged
+            || cmp.pctChange.map { ChangeDirection($0, format: ChangeDirection.oneDecimal) == .unchanged } == true
         let deltaColor: Color = {
-            guard hasDelta, cmp.direction != 0, let better = metric.higherIsBetter else {
+            guard hasDelta, !shownFlat, let better = metric.higherIsBetter else {
                 return StrandPalette.textTertiary
             }
             return ((cmp.direction > 0) == better)
@@ -1596,7 +1603,7 @@ struct MetricDetailView: View {
                          accent: StrandPalette.textPrimary)
                 StatTile(label: "Δ vs prev", value: deltaText ?? "—",
                          caption: deltaCaption, accent: StrandPalette.textPrimary,
-                         delta: cmp.pctChange.map { "\($0 >= 0 ? "+" : "")\(String(format: "%.1f", $0))%" },
+                         delta: pctText,
                          deltaColor: deltaColor)
                 StatTile(label: "Latest", value: latestPoint.map { fmt($0.value) } ?? "—",
                          caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
@@ -1624,7 +1631,7 @@ struct MetricDetailView: View {
                      caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
             StatTile(label: "Δ vs prev", value: deltaText ?? "—",
                      caption: deltaCaption, accent: StrandPalette.textPrimary,
-                     delta: cmp.pctChange.map { "\($0 >= 0 ? "+" : "")\(String(format: "%.1f", $0))%" },
+                     delta: pctText,
                      deltaColor: deltaColor)
         }
         #endif
@@ -1855,7 +1862,12 @@ struct MetricDetailView: View {
     private func signed(_ delta: Double) -> String {
         // A difference between two readings: route through the delta formatter so a temperature Δ
         // scales without the +32 offset.
-        (delta >= 0 ? "+" : "−") + metric.formatDelta(abs(delta), system: unitSystem, temperature: temperatureUnit, effortScale: effortScale)
+        let direction = ChangeDirection(delta, format: formatDeltaMagnitude)
+        return direction.sign + formatDeltaMagnitude(direction == .unchanged ? 0 : abs(delta))
+    }
+
+    private func formatDeltaMagnitude(_ magnitude: Double) -> String {
+        metric.formatDelta(magnitude, system: unitSystem, temperature: temperatureUnit, effortScale: effortScale)
     }
 
     private func correlationColor(_ r: Double) -> Color {

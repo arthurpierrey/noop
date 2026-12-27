@@ -92,7 +92,10 @@ struct InsightsHubView: View {
     private func moverCard(_ r: RankedEffect) -> some View {
         let e = r.effect
         // Sign-aware tint: did this behaviour move the outcome the GOOD way?
-        let movedGood: Bool? = e.delta == 0 ? nil : ((e.delta > 0) == outcome.higherIsBetter)
+        // Direction of the figure the chip prints (the percentage when there is one).
+        let direction = e.pctChange.map { ChangeDirection($0, format: ChangeDirection.wholeNumber) }
+            ?? ChangeDirection(e.delta, format: ChangeDirection.oneDecimal)
+        let movedGood: Bool? = direction == .unchanged ? nil : ((direction == .up) == outcome.higherIsBetter)
         let tint: StrandTone = {
             guard let good = movedGood else { return .neutral }
             if e.significant { return good ? .positive : .critical }
@@ -100,7 +103,7 @@ struct InsightsHubView: View {
         }()
         let tintColor = toneColor(tint)
         let deltaText: String = {
-            let arrow = e.delta > 0 ? "↑" : (e.delta < 0 ? "↓" : "→")
+            let arrow = direction.arrow
             if let pct = e.pctChange { return "\(arrow) \(Int(abs(pct).rounded()))%" }
             return "\(arrow) \(String(format: "%.1f", abs(e.delta)))"
         }()
@@ -395,7 +398,7 @@ private struct DoseResponseCardView: View {
     private func signed(_ v: Double, suffix: String) -> String {
         let mag = abs(v)
         let rounded = (mag * 10).rounded() / 10
-        let sign = v < 0 ? "−" : (v > 0 ? "+" : "")
+        let sign = rounded == 0 ? "" : (v < 0 ? "−" : "+")
         // Show whole numbers without a trailing .0 for the small Charge magnitudes.
         let body = rounded == rounded.rounded() ? "\(Int(rounded))" : String(format: "%.1f", rounded)
         return "\(sign)\(body)\(suffix)"
