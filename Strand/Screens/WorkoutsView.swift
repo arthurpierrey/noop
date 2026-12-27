@@ -1513,7 +1513,7 @@ struct WorkoutsView: View {
                         Text(WorkoutSource.displaySport(row.sport))
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textPrimary)
-                            .lineLimit(1)
+                            .lineLimit(2)
                         Spacer(minLength: 0)
                         Text(Self.effortCellLabel(strain: row.strain, scale: effortScale))
                             .font(StrandFont.number(15))
@@ -1522,7 +1522,7 @@ struct WorkoutsView: View {
                     Text(compactRowSubtitle(row))
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .truncationMode(.tail)
                 }
                 sourceBadge(row.source)
