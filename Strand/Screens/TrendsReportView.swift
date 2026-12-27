@@ -418,20 +418,11 @@ struct TrendsReportPage: View {
     }
 
     func round1Text(_ x: Double) -> String {
-        String(format: "%.1f", (x * 10).rounded() / 10)
+        String(format: "%.1f", locale: AppLanguage.activeLocale, (x * 10).rounded() / 10)
     }
 
-    /// "Jun 15" from "2026-06-15", via a pure ISO parse (no Calendar/locale). Reuses the
-    /// public WeeklyDigestEngine parser — both engines emit identical "yyyy-MM-dd" keys.
-    private func prettyDate(_ ymd: String) -> String {
-        guard let (_, m, d) = WeeklyDigestEngine.parseYMD(ymd) else { return ymd }
-        let months = [String(localized: "Jan"), String(localized: "Feb"), String(localized: "Mar"),
-                      String(localized: "Apr"), String(localized: "May"), String(localized: "Jun"),
-                      String(localized: "Jul"), String(localized: "Aug"), String(localized: "Sep"),
-                      String(localized: "Oct"), String(localized: "Nov"), String(localized: "Dec")]
-        let name = (1...12).contains(m) ? months[m - 1] : "\(m)"
-        return "\(name) \(d)"
-    }
+    /// "Jun 15" from "2026-06-15", in the order the reader's language uses.
+    private func prettyDate(_ ymd: String) -> String { shortMonthDay(ymd) }
 }
 
 // MARK: - Export sheet (range picker + CTA)

@@ -198,18 +198,25 @@ extension DigestFocalLine {
 
 /// Compact, localized range shared by the standalone digest card and the Trends week navigator.
 func weeklyDigestRangeLabel(_ digest: WeeklyDigest) -> String {
-    "\(weeklyDigestShortDate(digest.weekStart))–\(weeklyDigestShortDate(digest.weekEnd))"
+    "\(shortMonthDay(digest.weekStart))–\(shortMonthDay(digest.weekEnd))"
 }
 
-/// "Jun 8" from "2026-06-08", via the engine's own pure parse (no Calendar).
-private func weeklyDigestShortDate(_ ymd: String) -> String {
-    guard let (_, month, day) = WeeklyDigestEngine.parseYMD(ymd) else { return ymd }
-    let months = [String(localized: "Jan"), String(localized: "Feb"), String(localized: "Mar"),
-                  String(localized: "Apr"), String(localized: "May"), String(localized: "Jun"),
-                  String(localized: "Jul"), String(localized: "Aug"), String(localized: "Sep"),
-                  String(localized: "Oct"), String(localized: "Nov"), String(localized: "Dec")]
-    let name = (1...12).contains(month) ? months[month - 1] : "\(month)"
-    return "\(name) \(day)"
+/// "Jun 8" from "2026-06-08", in the order the reader's language uses ("8 juin").
+///
+/// Parsed by the engine and printed in UTC, so the device's time zone cannot shift the day. Shared by the
+/// weekly digest and the trends report. Returns `ymd` unchanged when it is not a day key.
+func shortMonthDay(_ ymd: String, locale: Locale = AppLanguage.activeLocale) -> String {
+    guard let (year, month, day) = WeeklyDigestEngine.parseYMD(ymd),
+          let utc = TimeZone(identifier: "UTC") else { return ymd }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = utc
+    guard let date = calendar.date(from: DateComponents(year: year, month: month, day: day)) else { return ymd }
+    let formatter = DateFormatter()
+    formatter.calendar = calendar
+    formatter.timeZone = utc
+    formatter.locale = locale
+    formatter.setLocalizedDateFormatFromTemplate("MMMd")
+    return formatter.string(from: date)
 }
 
 /// The inner content shared by the card and the full screen. `compact` trims the
