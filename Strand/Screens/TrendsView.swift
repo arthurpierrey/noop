@@ -614,6 +614,7 @@ struct TrendsView: View {
     private func heroRecovery(recovery: ResolvedMetric) -> some View {
         let pts = recovery.points
         let avg = mean(pts)
+        let smoothed = showsRollingMean(pts, over: recovery.effective)
         // Charge world — the WHOOP recovery value scale (red→yellow→green) drawn as a crisp flat line
         // with a bright "now" cap. No glow.
         let card = ChartCard(
@@ -632,7 +633,8 @@ struct TrendsView: View {
                               valueRange: 0...106,
                               tip: StrandPalette.chargeBright,
                               valueFormat: { "\(Int($0.rounded()))" },
-                              accessibilityLabel: String(localized: "Charge trend"))
+                              accessibilityLabel: String(localized: "Charge trend"),
+                              showsRollingMean: smoothed)
                 } else {
                     sparsePlaceholder
                 }
@@ -648,6 +650,7 @@ struct TrendsView: View {
                         ])
                         changeChip(pts, higherIsBetter: true, fmt: { "\(Int($0.rounded()))" })
                     }
+                    if smoothed { RollingMeanCaption() }
                 }
             }
         )
@@ -679,6 +682,7 @@ struct TrendsView: View {
                     accessibilityTitle: String(localized: "Heart rate variability"),
                     metricKey: "hrv",
                     points: hrvPts,
+                    effective: hrv.effective,
                     gradient: gradient(StrandPalette.metricPurple),
                     tip: StrandPalette.metricPurple,
                     tint: nil,
@@ -691,6 +695,7 @@ struct TrendsView: View {
                     accessibilityTitle: String(localized: "Resting heart rate"),
                     metricKey: "rhr",
                     points: rhrPts,
+                    effective: rhr.effective,
                     gradient: gradient(StrandPalette.metricRose),
                     tip: StrandPalette.metricRose,
                     tint: nil,
@@ -705,6 +710,7 @@ struct TrendsView: View {
                     accessibilityTitle: String(localized: "Effort"),
                     metricKey: "strain",
                     points: strainPts,
+                    effective: strain.effective,
                     // WHOOP: Effort/Strain is always BLUE — a deep→bright blue line, not the amber ramp.
                     gradient: gradient(StrandPalette.effortColor),
                     tip: StrandPalette.effortColor,
@@ -726,6 +732,7 @@ struct TrendsView: View {
         // MetricCatalog key this small-multiple taps through to (its full MetricDetailView).
         metricKey: String,
         points pts: [TrendPoint],
+        effective: Range,
         subtitle: String? = nil,
         gradient: Gradient,
         tip: Color,
@@ -735,6 +742,7 @@ struct TrendsView: View {
         fmt: @escaping (Double) -> String
     ) -> some View {
         let avg = mean(pts)
+        let smoothed = showsRollingMean(pts, over: effective)
         let card = ChartCard(
             title: title,
             subtitle: subtitle,
@@ -745,13 +753,15 @@ struct TrendsView: View {
                 if pts.count >= 2 {
                     glowChart(points: pts, gradient: gradient, valueRange: range,
                               tip: tip, valueFormat: { "\(fmt($0)) \(unit)" },
-                              accessibilityLabel: String(localized: "\(accessibilityTitle) trend"))
+                              accessibilityLabel: String(localized: "\(accessibilityTitle) trend"),
+                              showsRollingMean: smoothed)
                 } else {
                     sparsePlaceholder
                 }
             },
             footer: {
-                HStack {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                  HStack {
                     ChartFooter([
                         // Plain "MEAN" to match the bare MIN/MAX columns; the unit moves into
                         // the value (e.g. "58 ms") so uppercasing can't render a shouty "MEAN MS".
@@ -760,6 +770,8 @@ struct TrendsView: View {
                         ("Max", pts.map(\.value).max().map(fmt) ?? "—"),
                     ])
                     changeChip(pts, higherIsBetter: higherIsBetter, fmt: fmt)
+                  }
+                  if smoothed { RollingMeanCaption() }
                 }
             }
         )
@@ -835,7 +847,7 @@ struct TrendsView: View {
     @ViewBuilder
     private func glowChart(points pts: [TrendPoint], gradient: Gradient, valueRange: ClosedRange<Double>,
                            tip: Color, valueFormat: @escaping (Double) -> String,
-                           accessibilityLabel: String) -> some View {
+                           accessibilityLabel: String, showsRollingMean: Bool) -> some View {
         // One crisp, interactive line + area — flat, no blurred glow copy underneath (WHOOP language).
         // The "now" end-cap is drawn INSIDE this chart (nowCapColor) so it's mapped by the chart's own
         // scales and lands on the line — the previous sibling overlay guessed the plot insets and
@@ -844,7 +856,14 @@ struct TrendsView: View {
                    showsArea: true,
                    showsBars: TrendChartStyle(rawValue: trendChartStyleRaw) == .bar,
                    height: NoopMetrics.chartHeight, valueFormat: valueFormat,
-                   accessibilityLabel: accessibilityLabel, nowCapColor: tip)
+                   accessibilityLabel: accessibilityLabel, nowCapColor: tip,
+                   showsRollingMean: showsRollingMean)
+    }
+
+    /// Windows of 90 days and longer lead with the 7-day average; a bar chart keeps its daily bars.
+    private func showsRollingMean(_ pts: [TrendPoint], over window: Range) -> Bool {
+        (window.days ?? .max) >= 90 && TrendChartStyle(rawValue: trendChartStyleRaw) != .bar
+            && TrendSmoothing.applies(to: pts)
     }
 
     private var sparsePlaceholder: some View {
@@ -853,6 +872,17 @@ struct TrendsView: View {
             .foregroundStyle(StrandPalette.textTertiary)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .background(NoopPanelSurface(cornerRadius: 12))
+    }
+}
+
+/// Says which of the two lines on a long-window chart is which.
+struct RollingMeanCaption: View {
+    var body: some View {
+        Text("Thick line: 7-day average. Thin line: daily values.")
+            .font(StrandFont.footnote)
+            .foregroundStyle(StrandPalette.textTertiary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

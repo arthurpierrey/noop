@@ -1,6 +1,64 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Thick line: 7-day average. Thin line: daily values.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicke Linie: 7-Tage-Durchschnitt. Dünne Linie: Tageswerte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea gruesa: media de 7 días. Línea fina: valores diarios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trait épais : moyenne sur 7 jours. Trait fin : valeurs quotidiennes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linea spessa: media di 7 giorni. Linea sottile: valori giornalieri."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruba linia: średnia z 7 dni. Cienka linia: wartości dzienne."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linha grossa: média de 7 dias. Linha fina: valores diários."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Толстая линия: среднее за 7 дней. Тонкая линия: значения по дням."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粗线：7 天平均值。细线：每日数值。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粗線：7 天平均值。細線：每日數值。"
+          }
+        }
+      }
+    },
     "No data yet. Import a file or connect your strap.": {
       "localizations": {
         "de": {
