@@ -1846,7 +1846,7 @@ struct MetricDetailView: View {
                 LiquidTube(frac: min(abs(row.r), 1.0), tint: color, height: 8, animated: false)
                     .frame(width: 64)
                     .accessibilityHidden(true)
-                Text("\(row.r >= 0 ? "+" : "−")\(String(format: "%.2f", abs(row.r)))")
+                Text("\(row.r >= 0 ? "+" : "−")\(String(format: "%.2f", locale: AppLanguage.displayNumberLocale, abs(row.r)))")
                     .font(StrandFont.number(15))
                     .foregroundStyle(color)
                     .frame(width: 52, alignment: .trailing)
@@ -1854,7 +1854,7 @@ struct MetricDetailView: View {
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.metric.title), correlation \(String(format: "%.2f", row.r)), \(row.n) days")
+        .accessibilityLabel("\(row.metric.title), correlation \(String(format: "%.2f", locale: AppLanguage.displayNumberLocale, row.r)), \(row.n) days")
     }
 
     // MARK: Helpers

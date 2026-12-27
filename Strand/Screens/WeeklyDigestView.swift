@@ -491,7 +491,7 @@ struct WeeklyDigestContent: View {
         }
     }
 
-    private func fmt1(_ x: Double) -> String { String(format: "%.1f", x) }
+    private func fmt1(_ x: Double) -> String { String(format: "%.1f", locale: AppLanguage.displayNumberLocale, x) }
 }
 
 // MARK: - Rough-comparison chip contract (#463, testable mirror of Android)

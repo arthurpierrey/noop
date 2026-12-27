@@ -104,11 +104,11 @@ struct HydrationView: View {
                         .frame(width: 184, height: 184)
                     VStack(spacing: 2) {
                         CountUpText(value: HydrationGoal.litres(fromML: totalML),
-                                    format: { String(format: "%.1f", $0) },
+                                    format: { String(format: "%.1f", locale: AppLanguage.displayNumberLocale, $0) },
                                     font: StrandFont.rounded(40, weight: .bold),
                                     color: StrandPalette.textPrimary)
                             .readoutShadow()
-                        Text(String(localized: "of \(String(format: "%.1f", HydrationGoal.litres(fromML: Double(goalML)))) L"))
+                        Text(String(localized: "of \(String(format: "%.1f", locale: AppLanguage.displayNumberLocale, HydrationGoal.litres(fromML: Double(goalML)))) L"))
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
@@ -116,7 +116,7 @@ struct HydrationView: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Hydration today")
-                .accessibilityValue("\(String(format: "%.1f", HydrationGoal.litres(fromML: totalML))) of \(String(format: "%.1f", HydrationGoal.litres(fromML: Double(goalML)))) litres")
+                .accessibilityValue("\(String(format: "%.1f", locale: AppLanguage.displayNumberLocale, HydrationGoal.litres(fromML: totalML))) of \(String(format: "%.1f", locale: AppLanguage.displayNumberLocale, HydrationGoal.litres(fromML: Double(goalML)))) litres")
 
                 Text("\(percent)% of today's goal")
                     .font(StrandFont.footnote)
@@ -319,7 +319,7 @@ struct HydrationView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(weekdayInitial(bar.day)): \(String(format: "%.1f", HydrationGoal.litres(fromML: bar.value))) litres")
+                    .accessibilityLabel("\(weekdayInitial(bar.day)): \(String(format: "%.1f", locale: AppLanguage.displayNumberLocale, HydrationGoal.litres(fromML: bar.value))) litres")
                 }
             }
         }
@@ -363,11 +363,11 @@ struct HydrationView: View {
 
     // MARK: - Data
 
-    /// The single-letter weekday for a yyyy-MM-dd key (M T W T F S S), or "·" when unparseable. Mirrors
-    /// the Android `weekdayInitial` (EEE → first letter, US locale).
+    /// The narrow weekday for a yyyy-MM-dd key in the app's language (M T W T F S S in English), or "·"
+    /// when unparseable.
     // #perf: fixed-locale formatters, hoisted to static so the history-bar ForEach doesn't allocate two
-    // DateFormatters per bar per render (label + a11y both call this). Locale is pinned (en_US_POSIX /
-    // en_US), so caching is behaviour-identical — no dependence on the device locale.
+    // DateFormatters per bar per render (label + a11y both call this). The parser's locale is pinned
+    // (en_US_POSIX); the weekday follows the app language, which only changes on relaunch.
     private static let dayKeyParser: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
@@ -376,13 +376,13 @@ struct HydrationView: View {
     }()
     private static let weekdayAbbrev: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US")
-        f.dateFormat = "EEE"
+        f.locale = AppLanguage.activeLocale
+        f.dateFormat = "EEEEE"
         return f
     }()
     private func weekdayInitial(_ dayKey: String) -> String {
         guard let date = Self.dayKeyParser.date(from: dayKey) else { return "·" }
-        return String(Self.weekdayAbbrev.string(from: date).prefix(1))
+        return Self.weekdayAbbrev.string(from: date)
     }
 
     /// Log `ml` (additive day total + a per-entry row, #798) and refresh.

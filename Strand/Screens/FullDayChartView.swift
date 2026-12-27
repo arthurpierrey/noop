@@ -206,7 +206,7 @@ struct FullDayChartView: View {
     }
 
     private static let dayFmt: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "EEE d MMM"; f.locale = Locale(identifier: "en_US_POSIX"); return f
+        let f = DateFormatter(); f.locale = AppLanguage.activeLocale; f.setLocalizedDateFormatFromTemplate("EEEdMMM"); return f
     }()
 
     // MARK: Chart
@@ -453,8 +453,8 @@ struct FullDayChartView: View {
         case .hr, .respiration, .hrv, .ouraMovement: return String(Int(v.rounded()))
         // `v` already arrives in the displayed unit — callers read from `displayPoints`, which converts
         // skin temp to °F upfront so the chart's own axis (plotted from the same points) agrees. (#101)
-        case .skinTemp: return String(format: "%.1f", v)
-        case .spo2, .motion: return String(format: "%.2f", v)
+        case .skinTemp: return String(format: "%.1f", locale: AppLanguage.displayNumberLocale, v)
+        case .spo2, .motion: return String(format: "%.2f", locale: AppLanguage.displayNumberLocale, v)
         // #175: name the band's own state at the nearest code so the readout reads "asleep", not "2.0".
         case .bandSleepState: return Self.bandStateLabel(v)
         }

@@ -2044,7 +2044,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stades de sommeil, %1$@"
+            "value": "Phases de sommeil, %1$@"
           }
         },
         "it": {
@@ -2108,7 +2108,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stades de sommeil, aucune donnée"
+            "value": "Phases de sommeil, aucune donnée"
           }
         },
         "it": {
@@ -2861,7 +2861,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "7h 42m sommeil · 92%1$ eefficacité"
+            "value": "7h 42m de sommeil · 92% d'efficacité"
           }
         },
         "pt-PT": {
@@ -3077,7 +3077,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Corps / Régulier 15 — le fil de vous, lire en entier."
+            "value": "Corps / Régulier 15 : votre fil, lu en entier."
           }
         },
         "pt-PT": {
@@ -3339,7 +3339,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Référence 11"
+            "value": "Note de bas de page 11"
           }
         },
         "pt-PT": {
@@ -3417,7 +3417,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entête / Semibold 17"
+            "value": "En-tête / Semi-gras 17"
           }
         },
         "pt-PT": {
@@ -3511,7 +3511,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déplacer un groupe : nom de la scène, début d'horloge et durée."
+            "value": "Survolez une bande : nom de la phase, heures de début et de fin, durée."
           }
         },
         "pt-PT": {
@@ -3553,7 +3553,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déplacer une cellule : anneau + date, score et tooltip état de récupération."
+            "value": "Survolez une case : infobulle avec anneau + date, score et état de récupération."
           }
         },
         "pt-PT": {
@@ -3595,7 +3595,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déplacez une jauge pour un tooltip de contrainte + mot charge."
+            "value": "Survolez une jauge pour une infobulle effort + mot de charge."
           }
         },
         "pt-PT": {
@@ -3637,7 +3637,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déplacez une bague pour un tooltip de récupération + mot état."
+            "value": "Survolez un anneau pour une infobulle récupération + mot d'état."
           }
         },
         "pt-PT": {
@@ -3679,7 +3679,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déplacez n'importe quelle étincelle pour lire l'échantillon exact sous le curseur."
+            "value": "Survolez une courbe miniature pour lire l'échantillon exact sous le curseur."
           }
         },
         "pt-PT": {
@@ -3721,7 +3721,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passez les cartes pour voir l'ascenseur."
+            "value": "Survolez les cartes pour voir l'effet de soulèvement."
           }
         },
         "pt-PT": {
@@ -3763,7 +3763,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passez la ligne : crosshair + point + date/valeur tooltip."
+            "value": "Survolez la ligne : réticule + point + infobulle date/valeur."
           }
         },
         "pt-PT": {
@@ -3989,7 +3989,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surligne"
+            "value": "Surtitre"
           }
         },
         "pt-PT": {
@@ -4025,7 +4025,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aperçu général"
+            "value": "FC : vue d'ensemble"
           }
         },
         "pt-PT": {
@@ -4163,7 +4163,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relèvement — année écoulée"
+            "value": "Récupération — année écoulée"
           }
         },
         "pt-PT": {
@@ -4205,7 +4205,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réduire Motion rend statique au cadre final."
+            "value": "« Réduire les animations » affiche directement l'image finale."
           }
         },
         "pt-PT": {
@@ -4295,7 +4295,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rejouer révéler"
+            "value": "Rejouer l'apparition"
           }
         },
         "pt-PT": {
@@ -4385,7 +4385,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nuit sans repos"
+            "value": "Nuit agitée"
           }
         },
         "pt-PT": {
@@ -4427,7 +4427,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Roulez le numéro"
+            "value": "Faire défiler le nombre"
           }
         },
         "pt-PT": {
@@ -4469,7 +4469,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TRANSITION DES CARTES DE LOGEMENT"
+            "value": "TRANSITION DOUCE DES CARTES"
           }
         },
         "pt-PT": {
@@ -4511,7 +4511,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "APPAREILS STAGGERED"
+            "value": "APPARITION DÉCALÉE"
           }
         },
         "pt-PT": {
@@ -4553,7 +4553,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "RAMPE DE STRAIN"
+            "value": "RAMPE D'EFFORT"
           }
         },
         "pt-PT": {
@@ -4737,7 +4737,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stades de sommeil"
+            "value": "Phases de sommeil"
           }
         },
         "pt-PT": {
@@ -4779,7 +4779,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sous-tête 13"
+            "value": "Sous-titre 13"
           }
         },
         "pt-PT": {
@@ -4815,7 +4815,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titre 1 / Or 28"
+            "value": "Titre 1 / Gras 28"
           }
         },
         "pt-PT": {
@@ -4851,7 +4851,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titre 2 / Semibold 22"
+            "value": "Titre 2 / Semi-gras 22"
           }
         },
         "pt-PT": {
@@ -4887,7 +4887,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Briser le printemps doux"
+            "value": "Basculer le ressort doux"
           }
         },
         "pt-PT": {
@@ -4971,7 +4971,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oups 4.0"
+            "value": "Whoop 4.0"
           }
         },
         "pt-PT": {

@@ -35,5 +35,5 @@ enum ChangeDirection: Equatable {
 
     /// The two formats most chips use.
     static func wholeNumber(_ magnitude: Double) -> String { "\(Int(magnitude.rounded()))" }
-    static func oneDecimal(_ magnitude: Double) -> String { String(format: "%.1f", magnitude) }
+    static func oneDecimal(_ magnitude: Double) -> String { String(format: "%.1f", locale: AppLanguage.displayNumberLocale, magnitude) }
 }

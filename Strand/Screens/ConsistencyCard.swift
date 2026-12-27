@@ -60,7 +60,7 @@ struct ConsistencyCard: View {
         guard let latest, let typical, typical != 0 else { return String(localized: "vs typical - ") }
         let diff = latest - typical
         let format: (Double) -> String = {
-            decimals == 0 ? "\(Int($0.rounded()))" : String(format: "%.\(decimals)f", $0)
+            decimals == 0 ? "\(Int($0.rounded()))" : String(format: "%.\(decimals)f", locale: AppLanguage.displayNumberLocale, $0)
         }
         let direction = ChangeDirection(diff, format: format)
         let sign = direction.sign

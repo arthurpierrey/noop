@@ -307,7 +307,7 @@ struct CoupledView: View {
                         Group {
                             if let s = dayStrain21 {
                                 CountUpText(value: s,
-                                            format: { String(format: "%.1f", $0) },
+                                            format: { String(format: "%.1f", locale: AppLanguage.displayNumberLocale, $0) },
                                             font: StrandFont.number(34),
                                             color: StrandPalette.textPrimary)
                             } else {

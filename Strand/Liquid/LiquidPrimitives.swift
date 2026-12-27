@@ -550,7 +550,7 @@ struct CountUpNumber: View, Animatable {
         set { value = newValue }
     }
     var body: some View {
-        Text(prefix + (decimals > 0 ? String(format: "%.\(decimals)f", value) : "\(Int(value.rounded()))"))
+        Text(prefix + (decimals > 0 ? String(format: "%.\(decimals)f", locale: AppLanguage.displayNumberLocale, value) : "\(Int(value.rounded()))"))
             .font(font).monospacedDigit()
     }
 }

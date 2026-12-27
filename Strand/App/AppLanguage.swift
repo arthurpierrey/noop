@@ -65,4 +65,12 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
         return Locale(identifier: language)
     }
+
+    /// Locale for a decimal number drawn on screen with `String(format:)`. nil (a "." separator) while the
+    /// app runs in English, the app language's locale otherwise ("7,5" in French). Never for stored,
+    /// exported, logged or parsed values.
+    static var displayNumberLocale: Locale? {
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        return language.hasPrefix("en") ? nil : activeLocale
+    }
 }
