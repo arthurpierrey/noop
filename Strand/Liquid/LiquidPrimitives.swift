@@ -580,7 +580,10 @@ struct LiquidScoreGauge: View {
     @State private var shown: Double = 0
 
     private var frac: Double? { score.map { max(0, min(1, $0 / maxValue)) } }
-    private var centerFont: Font { StrandFont.rounded(diameter * 26 / Self.homeHeroDiameter) }
+    /// A number with a decimal is set a size down: at full size "67.2" touches the ring on both sides.
+    private var centerFont: Font {
+        StrandFont.rounded(diameter * (decimals > 0 ? 22 : 26) / Self.homeHeroDiameter)
+    }
     private var captionFont: Font { StrandFont.rounded(diameter * 0.085, weight: .medium) }
 
     var body: some View {
