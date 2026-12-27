@@ -103,6 +103,8 @@ struct StrandiOSApp: App {
         MetricKitLog.shared.attach(to: model.live)
         // The buzz and the strap-gesture claim are injected, so the controller itself knows nothing
         // about BLE and stays testable.
+        // Personal build: one tap per set until the option is switched off.
+        UserDefaults.standard.register(defaults: [LiftSessionPrefs.oneTapKey: true])
         let liftSession = LiftSessionController(
             buzz: { [weak model] loops in
                 model?.buzz(loops: loops, gate: HapticPrefs.liftRest)
