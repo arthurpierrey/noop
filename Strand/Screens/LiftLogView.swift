@@ -26,6 +26,7 @@ struct LiftLogView: View {
     /// The program being created or edited (nil = the editor is closed).
     @State private var editing: ProgramEditTarget?
     @State private var importing = false
+    @State private var showingProgress = false
     /// The live session, owned at the app root so it survives this screen going away.
     @EnvironmentObject private var session: LiftSessionController
     /// Recent finished sessions, newest first.
@@ -38,6 +39,9 @@ struct LiftLogView: View {
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
 
+    @AppStorage(LiftSessionPrefs.oneTapKey) private var oneTap = false
+    @AppStorage(LiftSessionPrefs.restAlertKey) private var restAlert = false
+
     var body: some View {
         ScreenScaffold(
             title: "Lift Log",
@@ -47,6 +51,7 @@ struct LiftLogView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 headerCard
                 programsSection
+                sessionOptionsSection
                 weekSection
                 historySection
             }
@@ -54,6 +59,7 @@ struct LiftLogView: View {
         // Also on a saved session: the session sheet lives above this screen and cannot tell it
         // directly, and a save does not always bump `refreshSeq`.
         .task(id: "\(repo.refreshSeq)-\(session.savedSessions)") { await load() }
+        .asksForRestAlerts($restAlert, session: session)
         .sheet(item: $editing) { target in
             LiftProgramEditorSheet(program: target.program) {
                 await load()
@@ -62,6 +68,7 @@ struct LiftLogView: View {
         .sheet(isPresented: $importing) {
             LiftProgramImportSheet { await load() }
         }
+        .sheet(isPresented: $showingProgress) { LiftProgressSheet() }
         .sheet(item: $viewing) { target in
             LiftSessionDetailSheet(session: target.session) { await load() }
         }
@@ -114,24 +121,32 @@ struct LiftLogView: View {
                 }
             }
 
-            HStack(spacing: NoopMetrics.rowSpacing) {
-                Button {
-                    editing = ProgramEditTarget(id: "new", program: nil)
-                } label: {
-                    Label("New program", systemImage: "plus")
-                }
-                .buttonStyle(NoopButtonStyle(.secondary))
-
-                // Filling a dozen exercise lines by hand on a phone is the most tedious thing in the
-                // feature; a spreadsheet on a computer does it in a couple of minutes.
-                Button {
-                    importing = true
-                } label: {
-                    Label("Import", systemImage: "tablecells")
-                }
-                .buttonStyle(NoopButtonStyle(.secondary))
+            // Stacked when the two labels do not fit side by side, as at large text sizes.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: NoopMetrics.rowSpacing) { newProgramButton; importButton }
+                VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) { newProgramButton; importButton }
             }
         }
+    }
+
+    private var newProgramButton: some View {
+        Button {
+            editing = ProgramEditTarget(id: "new", program: nil)
+        } label: {
+            Label("New program", systemImage: "plus")
+        }
+        .buttonStyle(NoopButtonStyle(.secondary))
+    }
+
+    /// Filling a dozen exercise lines by hand on a phone is the most tedious thing in the feature; a
+    /// spreadsheet on a computer does it in a couple of minutes.
+    private var importButton: some View {
+        Button {
+            importing = true
+        } label: {
+            Label("Import", systemImage: "tablecells")
+        }
+        .buttonStyle(NoopButtonStyle(.secondary))
     }
 
     private var emptyState: some View {
@@ -175,10 +190,48 @@ struct LiftLogView: View {
 
                 Button(session.isActive ? "Running" : "Start") { Task { await start(program) } }
                     .buttonStyle(.noopPrimary)
-                    .frame(maxWidth: 110)
+                    // The label's own width: a fixed one broke longer words ("Démarrer") in two.
+                    .fixedSize(horizontal: true, vertical: false)
                     .accessibilityLabel("Start this program")
             }
         }
+    }
+
+    // MARK: - During a session
+
+    private var sessionOptionsSection: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            SectionHeader("During a session", overline: "Options")
+            NoopCard {
+                VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                    optionRow("One tap per set",
+                              "Tap once when a set is done and its rest starts. Without it, each set takes a tap to start and a tap to finish, which also times the set and the rest.",
+                              isOn: $oneTap)
+                    Divider().overlay(StrandPalette.hairline)
+                    optionRow("Notify when a rest ends",
+                              "A notification with sound on this device, even when it is locked.",
+                              isOn: $restAlert)
+                }
+            }
+        }
+    }
+
+    private func optionRow(_ title: LocalizedStringKey, _ detail: LocalizedStringKey,
+                           isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(detail)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
+        .tint(StrandPalette.accent)
     }
 
     // MARK: - Start a session
@@ -191,6 +244,7 @@ struct LiftLogView: View {
         guard !items.isEmpty else { return }
         let vocabulary = (try? await store.liftExercises(deviceId: repo.deviceId)) ?? []
 
+        let supersets = LiftSupersets.valid(LiftSupersets.load(), in: items.map(\.id))
         let plan = items.map { item -> LiftPlanItem in
             // The classification comes from the exercise vocabulary, which is the one place that owns
             // it — the program line deliberately stores no muscle of its own to drift from.
@@ -207,7 +261,8 @@ struct LiftLogView: View {
                                 note: item.note,
                                 // Carried so a set added or dropped mid-session can be written back
                                 // onto the line it came from, and be there next time.
-                                programItemId: item.id)
+                                programItemId: item.id,
+                                supersetWithNext: supersets.contains(item.id))
         }
         // Refuse to start a second session over a running one: two live sessions would both claim
         // the strap gesture and both write the in-flight snapshot.
@@ -316,6 +371,11 @@ struct LiftLogView: View {
     private var historySection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Sessions", overline: "Recent")
+            if !history.isEmpty {
+                NoopButton("Progress per exercise", systemImage: "chart.line.uptrend.xyaxis", kind: .secondary) {
+                    showingProgress = true
+                }
+            }
             if history.isEmpty {
                 NoopCard {
                     Text("Finished sessions land here, with every set you logged.")
@@ -372,6 +432,36 @@ struct LiftLogView: View {
                                                       fromTs: now - 7 * 86_400,
                                                       toTs: now).fractional) ?? [:]
         loaded = true
+    }
+}
+
+extension View {
+    /// Switching rest notifications on asks for permission, and says so when it is refused instead of leaving
+    /// a switch on that does nothing. Either way the running rest is told.
+    func asksForRestAlerts(_ isOn: Binding<Bool>, session: LiftSessionController) -> some View {
+        modifier(RestAlertPermission(isOn: isOn, session: session))
+    }
+}
+
+private struct RestAlertPermission: ViewModifier {
+    @Binding var isOn: Bool
+    let session: LiftSessionController
+    @State private var refused = false
+
+    func body(content: Content) -> some View {
+        content
+            // The single-argument form on purpose: the two-argument one needs macOS 14.
+            .onChange(of: isOn) { on in
+                guard on else { return session.refreshRestAlert() }
+                LiftRestNotifier.requestAuthorization { granted in
+                    if granted { session.refreshRestAlert() } else { isOn = false; refused = true }
+                }
+            }
+            .alert("Notifications are off for NOOP", isPresented: $refused) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("Allow them in the system settings, then switch this on again.")
+            }
     }
 }
 

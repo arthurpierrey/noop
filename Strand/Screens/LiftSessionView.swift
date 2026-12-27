@@ -32,6 +32,10 @@ struct LiftSessionView: View {
     @State private var confirmingDiscard = false
     @State private var sessionRpeText = ""
     @State private var saving = false
+    /// The last Save could not be written; the session is still open.
+    @State private var saveFailed = false
+    /// The completed set whose redo is waiting to be confirmed.
+    @State private var redoing: LiftSlot?
     /// The two questions finishing can ask. Nil until answered: saving waits for an answer rather than
     /// deciding for the user.
     @State private var unfinishedChoice: UnfinishedChoice?
@@ -42,11 +46,14 @@ struct LiftSessionView: View {
     /// The card to bring into view once an exercise has been added — the new one, at the end.
     @State private var scrollTarget: Int?
 
-    private enum UnfinishedChoice: Hashable { case complete, discard }
+    private typealias UnfinishedChoice = LiftSessionController.UnfinishedSets
     private enum ProgramChoice: Hashable { case update, keep }
 
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
+    /// One tap marks a set done; see `LiftSessionPrefs.oneTapKey`.
+    @AppStorage(LiftSessionPrefs.oneTapKey) private var oneTap = false
+    @AppStorage(LiftSessionPrefs.restAlertKey) private var restAlert = false
 
     @FocusState private var focused: FocusTarget?
     private enum FocusTarget: Hashable {
@@ -98,7 +105,18 @@ struct LiftSessionView: View {
         .onChange(of: focused) { now in
             draft = draft.filter { $0.key == now }
         }
+        .asksForRestAlerts($restAlert, session: session)
         .sheet(isPresented: $showingFinish) { finishSheet }
+        // Asked, because a redo throws away the numbers and the timing of a set that was done, and the
+        // check it hangs off is the size of a fingertip.
+        .confirmationDialog("Redo this set?",
+                            isPresented: Binding(get: { redoing != nil }, set: { if !$0 { redoing = nil } }),
+                            titleVisibility: .visible, presenting: redoing) { slot in
+            Button("Redo set", role: .destructive) { session.start(slot) }
+            Button("Cancel", role: .cancel) { }
+        } message: { _ in
+            Text("Its numbers and timing are cleared, and the set starts again.")
+        }
     }
 
     // MARK: - The scrollable sheet
@@ -117,11 +135,12 @@ struct LiftSessionView: View {
                 .padding(.horizontal, NoopMetrics.screenPadding)
                 .padding(.top, 18)
             }
-            .onChange(of: engine.currentSlot) { slot in
+            .onChange(of: followedSlot(engine)) { slot in
                 // Follow the session down the sheet, but only when it moves on its own — scrolling
                 // back to read an earlier exercise must not be yanked away from.
                 guard let slot else { return }
-                withAnimation { proxy.scrollTo(slot.exerciseIndex, anchor: .top) }
+                // A superset is followed from its first exercise, so alternating does not move the sheet.
+                withAnimation { proxy.scrollTo(engine.supersetGroup(of: slot.exerciseIndex).lowerBound, anchor: .top) }
             }
             .onChange(of: scrollTarget) { target in
                 guard let target else { return }
@@ -136,6 +155,11 @@ struct LiftSessionView: View {
                 }
             }
         }
+    }
+
+    /// The set the sheet scrolls to: the current one, or with one tap per set, the one about to be ticked.
+    private func followedSlot(_ engine: LiftSessionEngine) -> LiftSlot? {
+        (oneTap ? engine.oneTapSlot : nil) ?? engine.currentSlot
     }
 
     /// Add an exercise the program does not have — at the END of the sheet, after everything planned,
@@ -166,23 +190,49 @@ struct LiftSessionView: View {
     }
 
     private func header(_ engine: LiftSessionEngine) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(session.programName ?? String(localized: "Session"))
-                .font(StrandFont.title1)
-                .foregroundStyle(StrandPalette.textPrimary)
-            Text(String(localized: "\(engine.completedWorkingSets) of \(engine.plannedWorkingSets) sets done"))
-                .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textSecondary)
+        HStack(alignment: .top, spacing: NoopMetrics.gap) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(session.programName ?? String(localized: "Session"))
+                    .font(StrandFont.title1)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(String(localized: "\(engine.completedWorkingSets) of \(engine.plannedWorkingSets) sets done"))
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            optionsMenu
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The choices of the hub's "During a session" card, within reach mid-session.
+    private var optionsMenu: some View {
+        Menu {
+            Toggle("One tap per set", isOn: $oneTap)
+            Toggle("Notify when a rest ends", isOn: $restAlert)
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel("Session options")
     }
 
     // MARK: - One exercise, with all its sets
 
     private func exerciseCard(_ engine: LiftSessionEngine, index: Int, item: LiftPlanItem) -> some View {
-        NoopCard {
+        let superset = engine.supersetGroup(of: index)
+        return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 VStack(alignment: .leading, spacing: 2) {
+                    if superset.count > 1 {
+                        Label("Superset \(index - superset.lowerBound + 1)/\(superset.count)", systemImage: "link")
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.effortColor)
+                    }
                     Text(item.exercise)
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -305,6 +355,8 @@ struct LiftSessionView: View {
     private func setRow(_ engine: LiftSessionEngine, slot: LiftSlot) -> some View {
         let recorded = engine.recordedSet(for: slot)
         let isWorking = engine.stage == .working(slot)
+        // With one tap per set, the row the next tap marks done is lit the way a running set is.
+        let isNext = oneTap && engine.oneTapSlot == slot
 
         return HStack(spacing: 8) {
             // The set number IS the warm-up toggle. Warm-ups are excluded from volume and from the
@@ -338,9 +390,14 @@ struct LiftSessionView: View {
                         ghost: ghostRpe(engine, slot: slot))
 
             // The tick both REPORTS and ACTS: filled when the set is done, and tappable to start
-            // this set when it is not — which is how you jump to a different exercise.
+            // this set when it is not — which is how you jump to a different exercise. On the set being
+            // worked it closes the set, as ticking a row does everywhere else; starting it over from here
+            // only threw away the time already spent on it. With one tap per set it marks any pending row
+            // done. On a done set it asks first.
             Button {
-                if recorded == nil { session.start(slot) } else { session.start(slot) }
+                if recorded != nil { redoing = slot }
+                else if isWorking || oneTap { session.complete(slot) }
+                else { session.start(slot) }
             } label: {
                 Image(systemName: recorded == nil ? "circle" : "checkmark.circle.fill")
                     .font(.system(size: 20, weight: .semibold))
@@ -350,13 +407,13 @@ struct LiftSessionView: View {
             }
             .buttonStyle(.plain)
             .frame(width: Self.tickColumnWidth)
-            .accessibilityLabel(recorded == nil
-                                ? String(localized: "Start this set")
-                                : String(localized: "Redo this set"))
+            .accessibilityLabel(recorded != nil ? String(localized: "Redo this set")
+                                : isWorking || oneTap ? String(localized: "Set done")
+                                : String(localized: "Start this set"))
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 8)
-        .background(rowBackground(isWorking: isWorking, done: recorded != nil),
+        .background(rowBackground(isWorking: isWorking || isNext, done: recorded != nil),
                     in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
@@ -403,6 +460,22 @@ struct LiftSessionView: View {
             LiftRunningClock { engine.restRemaining(now: $0) ?? 0 }
                 .font(StrandFont.captionNumber)
                 .foregroundStyle(StrandPalette.metricAmber)
+            if !engine.allCompleted {
+                Button { session.extendRest() } label: {
+                    Text("+\(LiftSessionController.restExtensionSec) s")
+                        .font(StrandFont.captionNumber)
+                        .foregroundStyle(StrandPalette.metricAmber)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(StrandPalette.metricAmber.opacity(0.22), in: Capsule())
+                        // A tap target the height of the band and a little over, for a hand that just lifted.
+                        .padding(.vertical, 7)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.vertical, -7)
+                .accessibilityLabel("Rest \(LiftSessionController.restExtensionSec) seconds longer")
+            }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.75)
@@ -412,7 +485,6 @@ struct LiftSessionView: View {
         .background(StrandPalette.metricAmber.opacity(0.22),
                     in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         .padding(.horizontal, 8)
-        .accessibilityElement(children: .combine)
     }
 
     private func numberField(slot: LiftSlot, field: FocusTarget,
@@ -624,6 +696,7 @@ struct LiftSessionView: View {
     }
 
     private func actionLabel(_ engine: LiftSessionEngine) -> LocalizedStringKey {
+        if oneTap, engine.oneTapSlot != nil { return "Set done" }
         switch engine.stage {
         case .warmup:   return "Start first set"
         case .working:  return "Set done"
@@ -659,6 +732,12 @@ struct LiftSessionView: View {
                 }
                 if unfinished > 0 { unfinishedCard(count: unfinished) }
                 if asksAboutProgram { programCard }
+                if saveFailed {
+                    Text("The session could not be saved. Nothing is lost: it is still open, so try again.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.statusCritical)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 // One way to save. Session RPE above is optional, so an empty field is simply no rating;
                 // a separate "Skip" saved exactly the same way and read as a second choice.
@@ -713,7 +792,8 @@ struct LiftSessionView: View {
     /// to zeros that every figure leaves out and Edit sets can still fill in. A set that was done is never
     /// asked about — it is complete (`LiftSessionController.setsToSave`).
     private func unfinishedCard(count: Int) -> some View {
-        NoopCard {
+        let filledIn = session.filledInUnfinishedSlots.count
+        return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 Text("Unfinished sets").strandOverline()
                 Text("Sets not started: \(count)")
@@ -722,6 +802,10 @@ struct LiftSessionView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Picker("Unfinished sets", selection: $unfinishedChoice) {
                     Text("Complete them").tag(UnfinishedChoice?.some(.complete))
+                    // Only when it would differ from completing them all.
+                    if filledIn > 0, filledIn < count {
+                        Text("Keep filled in").tag(UnfinishedChoice?.some(.keepFilledIn))
+                    }
                     Text("Discard them").tag(UnfinishedChoice?.some(.discard))
                 }
                 .pickerStyle(.segmented)
@@ -730,6 +814,13 @@ struct LiftSessionView: View {
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
+                if filledIn > 0 {
+                    Text("Unfinished sets you typed reps into: \(filledIn). Discarding drops those numbers too.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(unfinishedChoice == .discard ? StrandPalette.statusWarning
+                                                                      : StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 // Said before Save rather than after: `save` files nothing when no set counts.
                 if unfinishedChoice == .discard,
                    !LiftSessionController.anyPerformed(session.setsToSave(completingUnfinished: false)) {
@@ -793,6 +884,13 @@ struct LiftSessionView: View {
     /// layer of the grey numbers, handed to the controller that owns the chain.
     private func loadLastTime() async {
         guard let engine, let store = await repo.storeHandle() else { return }
+        // When the program was last edited, and when each past session ran: a target typed since an
+        // exercise was last done outranks what was lifted then (`planOutranksLastSession`).
+        let programs = (try? await store.liftPrograms(deviceId: repo.deviceId, includeArchived: true)) ?? []
+        let editedAt = programs.first { $0.id == session.programId }?.updatedAt
+        let past = (try? await store.liftSessions(deviceId: repo.deviceId, fromTs: 0, toTs: engine.startTs)) ?? []
+        let ranAt = Dictionary(past.map { ($0.id, $0.endTs ?? $0.startTs) }, uniquingKeysWith: { first, _ in first })
+        var editedSince: Set<String> = []
         var out: [String: [Int: LiftSetCarry]] = [:]
         // One query per DISTINCT exercise, not per plan line. A program that programs the same
         // movement twice — or an imported one with many lines — would otherwise re-ask the store the
@@ -806,21 +904,26 @@ struct LiftSessionView: View {
                 bySet[r.setIndex] = LiftSetCarry(weightKg: r.weightKg, reps: r.reps)
             }
             out[exercise] = bySet
+            if let editedAt, let ran = rows.first.flatMap({ ranAt[$0.sessionId] }), editedAt > ran {
+                editedSince.insert(exercise)
+            }
         }
-        session.setLastSession(out)
+        session.setLastSession(out, editedSince: editedSince)
     }
 
     private func save() async {
-        guard !saving, let store = await repo.storeHandle() else { return }
+        guard !saving else { return }
         saving = true
         defer { saving = false }
+        saveFailed = false
+        guard let store = await repo.storeHandle() else { saveFailed = true; return }
 
         session.finish()
         guard let engine = session.engine else { return }
         let endTs = Int(Date().timeIntervalSince1970)
         let sessionId = UUID().uuidString
         // After `finish`, which closes out the running rest: that set's measured rest belongs to it.
-        let finished = session.setsToSave(completingUnfinished: unfinishedChoice == .complete)
+        let finished = session.setsToSave(unfinished: unfinishedChoice ?? .discard)
 
         // Nothing to file, so file nothing. With no set done, "Discard them" turns every set into a zero.
         // Filing that anyway wrote a session with nothing in it AND a manual workout, and the engine fills
@@ -841,7 +944,6 @@ struct LiftSessionView: View {
             programName: session.programName,
             sessionRpe: LiftFormat.number(sessionRpeText),
             note: session.programName)
-        _ = try? await store.upsertLiftSessions([row])
 
         // `ord` is COMPLETION order, which with out-of-order work is not the plan's order — and it
         // is the order that actually happened, which is what a session should read back as. Sets
@@ -859,7 +961,18 @@ struct LiftSessionView: View {
                 isWarmup: s.isWarmup, startTs: s.startTs, endTs: s.endTs,
                 restSec: s.restSec, note: nil)
         }
-        _ = try? await store.upsertLiftSets(rows)
+        // The sets first, then the session that makes them readable: every query reaches a set through its
+        // session, so a write that fails part-way leaves nothing half-saved to show. A failure keeps the
+        // session open — closing it would also clear the copy on disk, the only one left.
+        do {
+            _ = try await store.upsertLiftSets(rows)
+            _ = try await store.upsertLiftSessions([row])
+        } catch {
+            _ = try? await store.deleteLiftSession(id: sessionId)
+            session.saveFailed()
+            saveFailed = true
+            return
+        }
         await writeProgram(store: store, plan: engine.plan, sets: finished)
 
         // Through the SAME path a manual workout takes, so it inherits overlap dedup, the engine's

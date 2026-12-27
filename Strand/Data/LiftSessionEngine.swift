@@ -48,6 +48,8 @@ struct LiftPlanItem: Equatable {
     /// Added while the session ran (`LiftSessionEngine.addExercise`), so the program has no line for it
     /// yet; finishing offers to add one.
     var addedInSession: Bool
+    /// Done as a superset with the line after it: the session alternates between them (`supersetGroup`).
+    var supersetWithNext: Bool
 
     /// Rest used when a program line does not specify one. Two minutes sits in the middle of the
     /// range the hypertrophy literature uses for compound work, and is only a starting value: what
@@ -65,7 +67,8 @@ struct LiftPlanItem: Equatable {
          targetWeightKg: Double? = nil,
          note: String? = nil,
          programItemId: String? = nil,
-         addedInSession: Bool = false) {
+         addedInSession: Bool = false,
+         supersetWithNext: Bool = false) {
         self.exercise = exercise
         self.primaryMuscle = primaryMuscle
         self.secondaryMuscles = secondaryMuscles
@@ -78,6 +81,7 @@ struct LiftPlanItem: Equatable {
         self.note = note
         self.programItemId = programItemId
         self.addedInSession = addedInSession
+        self.supersetWithNext = supersetWithNext
     }
 }
 
@@ -89,10 +93,12 @@ struct LiftRecordedSet: Equatable {
     var reps: Int?
     var rpe: Double?
     var isWarmup: Bool
-    var startTs: Int
+    /// Nil for a set marked done without being started (`complete(_:now:)`): when it began is unknown.
+    var startTs: Int?
     var endTs: Int
-    /// Rest actually taken after this set. Nil while the rest is still running, or when the user
-    /// moved on without resting.
+    /// Rest actually taken after this set. Nil while the rest is still running, when the user moved on
+    /// without resting, and when the next set was marked done without being started: the time between the
+    /// two then holds that set as well as the rest.
     var restSec: Int?
 
     var slot: LiftSlot { LiftSlot(exerciseIndex: exerciseIndex, setIndex: setIndex) }
@@ -209,6 +215,16 @@ struct LiftSessionEngine: Equatable {
         allSlots.first { !isCompleted($0) }
     }
 
+    /// The lines done together with this one, in order: the run of lines joined by `supersetWithNext`. Just
+    /// the line itself when it is in no superset.
+    func supersetGroup(of index: Int) -> ClosedRange<Int> {
+        guard plan.indices.contains(index) else { return index...index }
+        var first = index, last = index
+        while first > 0, plan[first - 1].supersetWithNext { first -= 1 }
+        while last < plan.count - 1, plan[last].supersetWithNext { last += 1 }
+        return first...last
+    }
+
     /// Where the session goes after finishing `slot`: the next uncompleted set of the SAME exercise,
     /// and only once that exercise is finished, the first uncompleted slot in plan order.
     ///
@@ -222,8 +238,20 @@ struct LiftSessionEngine: Equatable {
     /// Staying on the current exercise until it is finished is also simply what lifting is: you do
     /// your sets on the machine you are standing at. The skipped exercise is not forgotten — it is
     /// still pending, and it is what you get once the current one is done.
+    ///
+    /// In a superset the next set is the next exercise's instead, round and round until the group is done;
+    /// an exercise with fewer sets simply drops out. Each rest is still the finished line's own.
     func slotAfter(_ slot: LiftSlot) -> LiftSlot? {
-        slots(forExercise: slot.exerciseIndex).first { !isCompleted($0) } ?? nextPendingSlot
+        next(after: slot) { !isCompleted($0) }
+    }
+
+    private func next(after slot: LiftSlot, where isPending: (LiftSlot) -> Bool) -> LiftSlot? {
+        let group = supersetGroup(of: slot.exerciseIndex)
+        let round = Array(group.filter { $0 > slot.exerciseIndex }) + Array(group.filter { $0 <= slot.exerciseIndex })
+        for exercise in round {
+            if let pending = slots(forExercise: exercise).first(where: isPending) { return pending }
+        }
+        return allSlots.first(where: isPending)
     }
 
     /// The set the session is heading to after the current one — what the minimised bar and the Lock
@@ -236,8 +264,7 @@ struct LiftSessionEngine: Equatable {
         case .warmup:
             return nextPendingSlot
         case .working(let slot), .resting(let slot, _):
-            return slots(forExercise: slot.exerciseIndex).first { !isCompleted($0) && $0 != slot }
-                ?? allSlots.first { !isCompleted($0) && $0 != slot }
+            return next(after: slot) { !isCompleted($0) && $0 != slot }
         case .finished:
             return nil
         }
@@ -263,12 +290,15 @@ struct LiftSessionEngine: Equatable {
         return max(0, endsAt - now)
     }
 
-    /// The nearest earlier set of this exercise already performed in THIS session. Nil for the first
-    /// set, or when nothing before it has been done yet.
+    /// The nearest earlier WORKING set of this exercise already performed in THIS session. Nil for the
+    /// first set, or when nothing before it has been done yet.
+    ///
+    /// Warm-ups are passed over: a light warm-up says nothing about the working weight that follows it,
+    /// and carrying it forward put the warm-up's numbers, in grey, under every working set after it.
     func previousSetInSession(for slot: LiftSlot) -> LiftRecordedSet? {
         (1..<max(1, slot.setIndex)).reversed()
             .compactMap { recordedSet(for: LiftSlot(exerciseIndex: slot.exerciseIndex, setIndex: $0)) }
-            .first
+            .first { !$0.isWarmup }
     }
 
     /// The numbers a slot shows in grey, in order of preference: this exercise earlier in THIS
@@ -321,16 +351,47 @@ struct LiftSessionEngine: Equatable {
     /// Starting a set while ANOTHER set is in progress abandons that one — nothing is recorded,
     /// because nothing was finished. Starting an already-completed slot re-opens it for a redo,
     /// dropping its previous record so the set is not counted twice.
+    ///
+    /// Leaving a rest this way closes it out first, exactly as `advance` does: walking to another machine
+    /// ends the rest as surely as the button, and its measured duration belongs to the set before it.
     mutating func start(_ slot: LiftSlot, now: Int) {
         guard planItem(for: slot) != nil else { return }
         pushHistory()
+        closeRunningRest(now: now)
         sets.removeAll { $0.slot == slot }
         stage = .working(slot)
         stageStartedAt = now
     }
 
-    /// The big button. Context decides what it means.
-    mutating func advance(now: Int) {
+    /// Mark a set done without starting it first. Its start is unknown, so it is recorded without one, and
+    /// the rest before it is left blank rather than overstated by the length of the set. The set being
+    /// worked is closed the ordinary way, with its timing; another one in progress is abandoned, as in
+    /// `start(_:now:)`. No-op for a set already done.
+    mutating func complete(_ slot: LiftSlot, now: Int) {
+        guard let item = planItem(for: slot), stage != .finished, !isCompleted(slot) else { return }
+        if stage == .working(slot) { return advance(now: now) }
+        pushHistory()
+        sets.append(LiftRecordedSet(
+            exerciseIndex: slot.exerciseIndex, setIndex: slot.setIndex,
+            weightKg: nil, reps: nil, rpe: nil, isWarmup: false,
+            startTs: nil, endTs: now, restSec: nil))
+        stage = .resting(slot, endsAt: now + item.restSec)
+        stageStartedAt = now
+    }
+
+    /// The set one tap marks done when no set is running: the one coming up. Nil while a set is worked, and
+    /// once every set is done.
+    var oneTapSlot: LiftSlot? {
+        switch stage {
+        case .warmup, .resting: return upcomingSlot
+        case .working, .finished: return nil
+        }
+    }
+
+    /// The big button. Context decides what it means. With `oneTap`, a tap between sets marks the next one
+    /// done instead of starting it.
+    mutating func advance(now: Int, oneTap: Bool = false) {
+        if oneTap, let next = oneTapSlot { return complete(next, now: now) }
         switch stage {
         case .warmup:
             guard let next = nextPendingSlot else { return }
@@ -349,11 +410,7 @@ struct LiftSessionEngine: Equatable {
 
         case .resting(let slot, _):
             pushHistory()
-            // Record what was ACTUALLY rested — the figure each set row shows, and the one thing
-            // only the taps can know.
-            if let i = sets.firstIndex(where: { $0.slot == slot }) {
-                sets[i].restSec = max(0, now - stageStartedAt)
-            }
+            closeRunningRest(now: now)
             if let next = slotAfter(slot) {
                 stage = .working(next)
                 stageStartedAt = now
@@ -367,6 +424,14 @@ struct LiftSessionEngine: Equatable {
         case .finished:
             break
         }
+    }
+
+    /// Give the running rest more time. Counted from now when it is already over, so the added time is
+    /// always the time still to wait. No-op outside a rest, and once there is no set left to rest for.
+    mutating func extendRest(by seconds: Int, now: Int) {
+        guard case .resting(let slot, let endsAt) = stage, seconds > 0, !allCompleted else { return }
+        pushHistory()
+        stage = .resting(slot, endsAt: max(endsAt, now) + seconds)
     }
 
     /// Fill in (or correct) what a set actually was. Editing, never appending — the set already
@@ -442,6 +507,8 @@ struct LiftSessionEngine: Equatable {
         pushHistory()
         var line = item
         line.targetSets = 1
+        // The added line is on its own: a link left on the last line would have nothing to point at until now.
+        if let last = plan.indices.last { plan[last].supersetWithNext = false }
         plan.append(line)
         return true
     }
@@ -451,12 +518,18 @@ struct LiftSessionEngine: Equatable {
     mutating func finish(now: Int) {
         guard stage != .finished else { return }
         pushHistory()
-        if case .resting(let slot, _) = stage,
-           let i = sets.firstIndex(where: { $0.slot == slot }), sets[i].restSec == nil {
-            sets[i].restSec = max(0, now - stageStartedAt)
-        }
+        closeRunningRest(now: now)
         stage = .finished
         stageStartedAt = now
+    }
+
+    /// Record what was ACTUALLY rested after the set the session is resting from — the figure each set
+    /// row shows, and the one thing only the taps can know. Written once: a tap after every set is done
+    /// must not replace a real rest with the seconds since the previous tap.
+    private mutating func closeRunningRest(now: Int) {
+        guard case .resting(let slot, _) = stage,
+              let i = sets.firstIndex(where: { $0.slot == slot }), sets[i].restSec == nil else { return }
+        sets[i].restSec = max(0, now - stageStartedAt)
     }
 
     mutating func undo() {

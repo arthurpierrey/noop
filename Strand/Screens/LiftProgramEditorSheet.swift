@@ -24,8 +24,22 @@ struct LiftProgramEditorSheet: View {
     /// The exercise lines, in display order. `ord` is assigned from the array index on save, so
     /// reordering is just moving an element.
     @State private var items: [LiftProgramItemRow] = []
+    /// Ids of the lines done as a superset with the line after them.
+    @State private var supersets: Set<String> = []
     @State private var loaded = false
     @State private var saving = false
+    @State private var saveFailed = false
+    /// The program as it was opened, to tell whether leaving would lose anything.
+    @State private var opened: Draft?
+    @State private var confirmingLeave = false
+
+    private struct Draft: Equatable {
+        var name, note: String
+        var items: [LiftProgramItemRow]
+        var supersets: Set<String>
+    }
+    private var draft: Draft { Draft(name: name, note: note, items: items, supersets: supersets) }
+    private var hasChanges: Bool { opened != nil && opened != draft }
 
     /// The line being added or edited (nil = that sheet is closed).
     @State private var editingItem: ItemEditTarget?
@@ -65,6 +79,12 @@ struct LiftProgramEditorSheet: View {
         .keyboardDoneToolbar($focused)
         .dismissesKeyboardOnTap($focused)
         .task { await loadIfNeeded() }
+        .guardsUnsavedChanges(hasChanges, confirming: $confirmingLeave) { dismiss() }
+        .alert("The program could not be saved", isPresented: $saveFailed) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Your changes are still here. Try again.")
+        }
         .sheet(item: $editingItem) { target in
             LiftProgramItemSheet(item: target.item) { saved in
                 apply(saved, replacing: target.item)
@@ -121,6 +141,7 @@ struct LiftProgramEditorSheet: View {
             } else {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     itemRow(item, index: index)
+                    if index < items.count - 1 { supersetLink(after: item) }
                 }
             }
 
@@ -131,6 +152,26 @@ struct LiftProgramEditorSheet: View {
             }
             .buttonStyle(NoopButtonStyle(.secondary))
         }
+    }
+
+    /// Between two lines, because that is what it joins. Lit when they are done as a superset.
+    private func supersetLink(after item: LiftProgramItemRow) -> some View {
+        let linked = supersets.contains(item.id)
+        return Button {
+            if linked { supersets.remove(item.id) } else { supersets.insert(item.id) }
+        } label: {
+            Label(linked ? "Superset" : "Link as a superset", systemImage: "link")
+                .font(StrandFont.caption)
+                .foregroundStyle(linked ? StrandPalette.effortColor : StrandPalette.textTertiary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(linked ? StrandPalette.effortColor.opacity(0.14) : .clear, in: Capsule())
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .accessibilityLabel("Superset with the next exercise")
+        .accessibilityAddTraits(linked ? .isSelected : [])
     }
 
     private func itemRow(_ item: LiftProgramItemRow, index: Int) -> some View {
@@ -176,7 +217,7 @@ struct LiftProgramEditorSheet: View {
                     .accessibilityLabel("Move down")
 
                     Button(role: .destructive) {
-                        items.removeAll { $0.id == item.id }
+                        rearrange { $0.removeAll { $0.id == item.id } }
                     } label: {
                         Image(systemName: "trash")
                     }
@@ -236,7 +277,7 @@ struct LiftProgramEditorSheet: View {
 
     private var footer: some View {
         HStack {
-            Button("Cancel") { dismiss() }
+            Button("Cancel") { if hasChanges { confirmingLeave = true } else { dismiss() } }
                 .buttonStyle(.plain)
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
@@ -264,7 +305,14 @@ struct LiftProgramEditorSheet: View {
     private func move(from index: Int, by offset: Int) {
         let target = index + offset
         guard items.indices.contains(index), items.indices.contains(target) else { return }
-        items.swapAt(index, target)
+        rearrange { $0.swapAt(index, target) }
+    }
+
+    /// Move or remove lines, keeping the supersets that still make sense.
+    private func rearrange(_ change: (inout [LiftProgramItemRow]) -> Void) {
+        let before = items.map(\.id)
+        change(&items)
+        supersets = LiftSupersets.rearranged(supersets, from: before, to: items.map(\.id))
     }
 
     /// Insert a new line, or replace an edited one in place so its position is kept.
@@ -281,11 +329,13 @@ struct LiftProgramEditorSheet: View {
     private func loadIfNeeded() async {
         guard !loaded else { return }
         loaded = true
+        defer { opened = draft }
         guard let program else { return }
         name = program.name
         note = program.note ?? ""
         guard let store = await repo.storeHandle() else { return }
         items = (try? await store.liftProgramItems(programId: program.id)) ?? []
+        supersets = LiftSupersets.valid(LiftSupersets.load(), in: items.map(\.id))
     }
 
     private func save() async {
@@ -306,8 +356,6 @@ struct LiftProgramEditorSheet: View {
             updatedAt: now,
             archived: program?.archived ?? false
         )
-        _ = try? await store.upsertLiftPrograms([row])
-
         // `ord` is the array index: reordering the list is all it takes to reorder the program.
         let ordered = items.enumerated().map { index, item in
             LiftProgramItemRow(
@@ -325,7 +373,14 @@ struct LiftProgramEditorSheet: View {
                 note: item.note
             )
         }
-        _ = try? await store.replaceLiftProgramItems(programId: id, items: ordered)
+        do {
+            _ = try await store.upsertLiftPrograms([row])
+            _ = try await store.replaceLiftProgramItems(programId: id, items: ordered)
+        } catch {
+            saveFailed = true
+            return
+        }
+        LiftSupersets.save(supersets, lines: items.map(\.id), previous: opened?.items.map(\.id) ?? [])
 
         await onSaved()
         dismiss()
@@ -334,6 +389,7 @@ struct LiftProgramEditorSheet: View {
     private func deleteProgram() async {
         guard let program, let store = await repo.storeHandle() else { return }
         _ = try? await store.deleteLiftProgram(id: program.id)
+        LiftSupersets.save([], lines: [], previous: opened?.items.map(\.id) ?? [])
         await onSaved()
         dismiss()
     }
