@@ -39,10 +39,10 @@ final class KeyMetricPrefsDecodeTests: XCTestCase {
                        KeyMetricPrefs.decodeEnabled("charge"))
     }
 
-    /// An empty or whitespace-only string still yields the full default order (a fresh install).
-    func testBlankStringStillYieldsTheDefaultOrder() {
-        XCTAssertEqual(KeyMetricPrefs.decodeEnabled("   "), KeyMetric.defaultOrder)
-        XCTAssertEqual(KeyMetricPrefs.decodeEnabled(""), KeyMetric.defaultOrder)
+    /// An empty or whitespace-only string yields the default selection (a fresh install).
+    func testBlankStringStillYieldsTheDefaultSelection() {
+        XCTAssertEqual(KeyMetricPrefs.decodeEnabled("   "), KeyMetric.defaultSelection)
+        XCTAssertEqual(KeyMetricPrefs.decodeEnabled(""), KeyMetric.defaultSelection)
     }
 
     /// Queue 11c follow-up (2026-08-24): `.skinTemp` is a NEW persisted case (Skin Temp was already a

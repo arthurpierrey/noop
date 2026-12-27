@@ -57,7 +57,7 @@ struct RootTabView: View {
     /// a no-op). Threaded into each tab's root via `\.scrollToTopSignal`; ScreenScaffold / LiquidTodayView
     /// scroll to their top anchor when their tab's token changes.
     @State private var scrollTop: [Int] = Array(repeating: 0, count: 5)
-    /// Which More-tab groups are expanded (S2). Insights + Body stay open at rest; Data + App collapse to
+    /// Which More-tab groups are expanded (S2). Body stays open at rest; the others collapse to
     /// just their header until tapped. Persisted (#860 item 2): the user's open/closed choice must SURVIVE
     /// leaving and re-entering the More tab (and relaunch), not reset to the seed every visit. Backed by an
     /// `@AppStorage` CSV string (keyed identically to the Android `MoreSectionPrefs`), bridged to a
@@ -463,14 +463,6 @@ struct RootTabView: View {
             ScreenScaffold(title: "More", subtitle: "Everything else, one tap away",
                            onRefresh: { await repo.refresh() },
                            topBackground: liquidScaffoldSky()) {
-                moreSection("Insights") {
-                    MoreRow("What Moves You", "wand.and.sparkles", .insightsHub)
-                    MoreRow("Intelligence", "brain.head.profile", .intelligence)
-                    // K3: Coach promoted to a top-level tab — no longer listed under More.
-                    MoreRow("Insights", "lightbulb.fill", .insights)
-                    MoreRow("Explore", "square.grid.2x2.fill", .explore)
-                    MoreRow("Compare", "rectangle.split.2x1.fill", .compare)
-                }
                 moreSection("Body") {
                     MoreRow("Live", "waveform.path.ecg", .live)
                     MoreRow("Workouts", "figure.run", .workouts)
@@ -482,6 +474,14 @@ struct RootTabView: View {
                     MoreRow("Intervals", "timer", .intervals)
                     // Experimental beat-to-beat regularity visualization — self-gates on its own consent.
                     MoreRow("Rhythm", "waveform.path", .rhythm)
+                }
+                moreSection("Insights") {
+                    MoreRow("What Moves You", "wand.and.sparkles", .insightsHub)
+                    MoreRow("Intelligence", "brain.head.profile", .intelligence)
+                    // K3: Coach promoted to a top-level tab — no longer listed under More.
+                    MoreRow("Insights", "lightbulb.fill", .insights)
+                    MoreRow("Explore", "square.grid.2x2.fill", .explore)
+                    MoreRow("Compare", "rectangle.split.2x1.fill", .compare)
                 }
                 moreSection("Data") {
                     MoreRow("Your Data, Fused", "square.stack.3d.up.fill", .fusedRecord)
@@ -539,7 +539,7 @@ struct RootTabView: View {
 
     /// One titled, COLLAPSIBLE group in the More index (S2): the app's overline (UPPERCASE) becomes a
     /// tappable header with a disclosure chevron; tapping it expands/collapses the grouped rows card.
-    /// Insights + Body default open, Data + App default collapsed (the `expandedMoreSections` seed) so the
+    /// Body defaults open and the rest collapsed (the `expandedMoreSections` seed) so the
     /// list is shorter at rest without dropping a single row. The grouped card is unchanged: a single
     /// `NoopCard` holding a `VStack(spacing: 0)` whose `MoreRow`s draw their own hairlines, clipped to the
     /// card's rounded shape so the last divider is trimmed inside the corners. Same idiom Settings/Health use.

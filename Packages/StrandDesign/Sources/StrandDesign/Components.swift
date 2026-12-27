@@ -229,11 +229,22 @@ public struct StatTile<Accessory: View>: View {
                     accessory()
                 }
                 Spacer(minLength: 4)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(value).font(StrandFont.number(26)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.6)
-                    Spacer(minLength: 0)
-                    // Trend chip — the delta as a tinted pill with a direction arrow.
-                    if let delta { TrendChip(text: delta, color: deltaColor) }
+                // Trend chip: the delta as a tinted pill with a direction arrow. It sits beside the value
+                // while both are whole, and under it when a longer language or larger text would cut one.
+                if let delta {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            valueText
+                            Spacer(minLength: 0)
+                            TrendChip(text: delta, color: deltaColor)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            valueText
+                            TrendChip(text: delta, color: deltaColor)
+                        }
+                    }
+                } else {
+                    valueText
                 }
                 // Sparkline isn't available on watchOS (it relies on chart-hover helpers); the watch
                 // doesn't use StatTile, but guard the reference so the file still compiles there.
@@ -246,6 +257,7 @@ public struct StatTile<Accessory: View>: View {
                 #endif
                 if let caption {
                     Text(caption).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .padding(.top, 2)
                 }
             }
@@ -260,6 +272,10 @@ public struct StatTile<Accessory: View>: View {
         // One VoiceOver stop per tile (label, value, caption, delta) instead of up
         // to four fragmented stops; the decorative sparkline is hidden above.
         .accessibilityElement(children: .combine)
+    }
+
+    private var valueText: some View {
+        Text(value).font(StrandFont.number(26)).foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.6)
     }
 }
 
@@ -300,7 +316,7 @@ public struct TrendChip: View {
             if let symbol { Image(systemName: symbol).font(.system(size: 8, weight: .bold)) }
             // One line, always: a long chip (e.g. a workout's kcal) truncates rather than wraps, so
             // the pill never grows a tile past its floor. Matches Android's unconditional ellipsize (#934).
-            Text(text).font(StrandFont.captionNumber).lineLimit(1)
+            Text(text).font(StrandFont.captionNumber).lineLimit(1).minimumScaleFactor(0.8)
         }
         .foregroundStyle(color)
         .padding(.horizontal, 6).padding(.vertical, 2)
@@ -358,8 +374,11 @@ public struct ChartFooter: View {
         HStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, it in
                 VStack(alignment: .leading, spacing: 2) {
+                    // One line each: a narrow column would otherwise break a single word across two.
                     Text(it.0).textCase(.uppercase).font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                     Text(it.1).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

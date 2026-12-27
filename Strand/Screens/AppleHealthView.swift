@@ -521,6 +521,7 @@ struct AppleHealthView: View {
     /// A StatTile for one metric. Sparse-safe: the window auto-falls-back to ALL,
     /// the hero is the LATEST point ("as of <date>") unless a mean is requested,
     /// and the sparkline + caption track the same resolved window.
+    @ViewBuilder
     private func statTile(key: String, label: LocalizedStringKey,
                           accent: Color, unit: String = "",
                           aggregate: Aggregate = .latest,
@@ -544,14 +545,17 @@ struct AppleHealthView: View {
                 caption = String(localized: "avg · \(values.count)d")
             }
         }
-        return StatTile(
-            label: label,
-            value: value,
-            caption: caption,
-            accent: values.isEmpty ? StrandPalette.textTertiary : accent,
-            sparkline: values.count > 1 ? sparkValues(values) : nil,
-            sparkColor: accent
-        )
+        // A metric that was never recorded has no tile: the chart list below says so in one line.
+        if !values.isEmpty {
+            StatTile(
+                label: label,
+                value: value,
+                caption: caption,
+                accent: accent,
+                sparkline: values.count > 1 ? sparkValues(values) : nil,
+                sparkColor: accent
+            )
+        }
     }
 
     /// Workouts is a count, not a series — its own fixed-height StatTile.
@@ -637,38 +641,36 @@ struct AppleHealthView: View {
         let pts = trendPoints(rows)
         let vals = rows.map(\.value)
         let trailing = mean(vals).map { fmt($0) }
-        // One concrete footer type (ChartFooter) keeps every card uniform — avg /
-        // min / max / point-count, with dashes only in the defensive no-data case.
-        let footerItems: [(LocalizedStringKey, String)] = {
-            guard let avg = mean(vals), let lo = vals.min(), let hi = vals.max() else {
-                return [("Avg", "—"), ("Min", "—"), ("Max", "—"), ("Points", "0")]
-            }
-            return [("Avg", fmt(avg)), ("Min", fmt(lo)), ("Max", fmt(hi)), ("Points", "\(vals.count)")]
-        }()
-        ChartCard(
-            title: title,
-            subtitle: rangeNote(forKey: key),
-            trailing: trailing,
-            chart: {
-                if pts.count >= 2 {
-                    TrendChart(
-                        points: pts,
-                        gradient: gradient,
-                        valueRange: valueRange(pts, fallback: fallback),
-                        showsArea: true,
-                        height: NoopMetrics.chartHeight,
-                        valueFormat: fmt
-                    )
-                } else if let only = vals.last {
-                    // A single point is not a line — present the lone reading,
-                    // never an "empty" state when the series has data.
-                    singlePoint(only, fmt: fmt, accent: StrandPalette.sample(stops: gradient.stops, at: 0.85))
-                } else {
-                    emptyChart
-                }
-            },
-            footer: { ChartFooter(footerItems) }
-        )
+        // A series with nothing in it is one line, not a chart-height card of dashes.
+        if let avg = mean(vals), let lo = vals.min(), let hi = vals.max(), let only = vals.last {
+            // One concrete footer type (ChartFooter) keeps every card uniform: avg / min / max / points.
+            let footerItems: [(LocalizedStringKey, String)] =
+                [("Avg", fmt(avg)), ("Min", fmt(lo)), ("Max", fmt(hi)), ("Points", "\(vals.count)")]
+            ChartCard(
+                title: title,
+                subtitle: rangeNote(forKey: key),
+                trailing: trailing,
+                chart: {
+                    if pts.count >= 2 {
+                        TrendChart(
+                            points: pts,
+                            gradient: gradient,
+                            valueRange: valueRange(pts, fallback: fallback),
+                            showsArea: true,
+                            height: NoopMetrics.chartHeight,
+                            valueFormat: fmt
+                        )
+                    } else {
+                        // A single point is not a line: present the lone reading,
+                        // never an "empty" state when the series has data.
+                        singlePoint(only, fmt: fmt, accent: StrandPalette.sample(stops: gradient.stops, at: 0.85))
+                    }
+                },
+                footer: { ChartFooter(footerItems) }
+            )
+        } else {
+            emptySeries(title)
+        }
     }
 
     /// Lone-reading body for series with exactly one point in range.
@@ -680,11 +682,18 @@ struct AppleHealthView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    private var emptyChart: some View {
-        Text("No readings recorded.")
-            .font(StrandFont.subhead)
-            .foregroundStyle(StrandPalette.textTertiary)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    private func emptySeries(_ title: LocalizedStringKey) -> some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                Text(title)
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text("No readings recorded.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     // MARK: - Per-metric gradients (colour communicates category only)

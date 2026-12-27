@@ -197,12 +197,12 @@ struct TodayCustomizationSheet: View {
         switch currentDestination {
         case .today:
             sectionDraft = EditableLayoutDraft(
-                visible: TodaySection.defaultOrder,
+                visible: TodaySection.defaultOrder.filter { !TodaySection.defaultHidden.contains($0) },
                 allItems: TodaySection.defaultOrder
             )
         case .keyMetrics:
             keyMetricDraft = EditableLayoutDraft(
-                visible: KeyMetric.defaultOrder,
+                visible: KeyMetric.defaultSelection,
                 allItems: KeyMetric.defaultOrder
             )
             detailed = false

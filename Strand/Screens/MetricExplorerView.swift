@@ -1484,6 +1484,10 @@ struct MetricDetailView: View {
             ? MetricDetailSteps.presentation(readings: series, range: effectiveRange).accessibilitySummary
             : nil
         let stepsResolution = MetricDetailSteps.resolution(for: effectiveRange)
+        // Windows of 90 days and longer lead with the 7-day average. Steps keep their calendar buckets.
+        let showsBars = MetricDetailSteps.showsBars(metricKey: metric.key, preferredStyleRaw: trendChartStyleRaw)
+        let smoothed = (effectiveRange.days ?? .max) >= ExploreRange.quarter.rawValue && !isStepsDetail
+            && !showsBars && TrendSmoothing.applies(to: trendPoints(windowed))
         return ChartCard(
             title: isStepsDetail ? LocalizedStringKey("Historical trend") : LocalizedStringKey("\(metric.title)"),
             subtitle: subtitle,
@@ -1500,8 +1504,7 @@ struct MetricDetailView: View {
                 // it, so a chosen `bar` drew a line here while the trend chart for the SAME metric drew
                 // bars. Steps deliberately override that global setting because their calendar buckets
                 // are discrete daily/weekly/monthly observations; every other metric still follows it.
-                showsBars: MetricDetailSteps.showsBars(metricKey: metric.key,
-                                                       preferredStyleRaw: trendChartStyleRaw),
+                showsBars: showsBars,
                 baselineValue: personalBaseline,
                 height: NoopMetrics.chartHeight,
                 valueFormat: { value in
@@ -1518,7 +1521,8 @@ struct MetricDetailView: View {
                 accessibilityLabel: stepsAccessibility,
                 yAxisStep: isStepsDetail ? 5000 : nil,
                 showsBarValues: isStepsDetail && (effectiveRange == .week || effectiveRange == .twoWeeks),
-                largeSelection: isStepsDetail
+                largeSelection: isStepsDetail,
+                showsRollingMean: smoothed
             )
         } footer: {
             // #1662: the VO₂max line is SPLIT on purpose wherever the estimator changes, so two
@@ -1540,6 +1544,7 @@ struct MetricDetailView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                if smoothed { RollingMeanCaption() }
                 ChartFooter([
                     ("Window", effectiveRange.label),
                     ("Points", "\(windowed.count)"),

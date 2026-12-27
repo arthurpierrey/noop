@@ -221,6 +221,7 @@ private struct SyncStatusSection: View {
 /// subtree — the static vitals grid does not. Depends on `live` and `profile` only.
 private struct HeartRateSection: View {
     @EnvironmentObject var live: LiveState
+    @EnvironmentObject var router: NavRouter
     @EnvironmentObject var profile: ProfileStore
     @EnvironmentObject var model: AppModel
 
@@ -308,24 +309,40 @@ private struct HeartRateSection: View {
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Heart Rate", overline: "Live", trailing: hrIsDerived ? String(localized: "from R-R") : nil)
 
-            // The live HR hero is a flat WHOOP card tinted rose — heart-rate's metric accent.
-            // No scenic starfield / bloom: fill contrast carries the edge (Apple-flat).
-            ChartCard(
-                title: "Heart Rate",
-                subtitle: hrIsDerived ? String(localized: "Estimated from R-R interval")
-                    : (hasLiveHR ? String(localized: "Streaming live") : String(localized: "Awaiting strap")),
-                trailing: hasLiveHR ? "\(displayHR!) bpm" : "—",
-                tint: StrandPalette.metricRose
-            ) {
-                heroChart(displayHR: displayHR, hasLiveHR: hasLiveHR,
-                          fraction: fraction, zone: zone, series: series)
-            } footer: {
-                ChartFooter([
-                    ("Zone", hasLiveHR ? "Z\(zone)" : "—"),
-                    ("% Max", hasLiveHR ? "\(Int((fraction * 100).rounded()))%" : "—"),
-                    ("Max HR", "\(profile.hrMax)"),
-                    ("State", hasLiveHR ? String(localized: "STREAMING") : String(localized: "IDLE")),
-                ])
+            // Nothing streamed and nothing buffered: one line and the way to a strap, not an empty chart.
+            if !hasLiveHR && series.count <= 1 {
+                NoopCard(tint: StrandPalette.metricRose) {
+                    HStack(spacing: NoopMetrics.gap) {
+                        Text("Awaiting strap")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        Spacer(minLength: NoopMetrics.space2)
+                        Button("Devices") { router.openDevices() }
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .buttonStyle(.plain)
+                            .foregroundStyle(StrandPalette.accent)
+                    }
+                }
+            } else {
+                // The live HR hero is a flat WHOOP card tinted rose — heart-rate's metric accent.
+                // No scenic starfield / bloom: fill contrast carries the edge (Apple-flat).
+                ChartCard(
+                    title: "Heart Rate",
+                    subtitle: hrIsDerived ? String(localized: "Estimated from R-R interval")
+                        : (hasLiveHR ? String(localized: "Streaming live") : String(localized: "Awaiting strap")),
+                    trailing: hasLiveHR ? "\(displayHR!) bpm" : "—",
+                    tint: StrandPalette.metricRose
+                ) {
+                    heroChart(displayHR: displayHR, hasLiveHR: hasLiveHR,
+                              fraction: fraction, zone: zone, series: series)
+                } footer: {
+                    ChartFooter([
+                        ("Zone", hasLiveHR ? "Z\(zone)" : "—"),
+                        ("% Max", hasLiveHR ? "\(Int((fraction * 100).rounded()))%" : "—"),
+                        ("Max HR", "\(profile.hrMax)"),
+                        ("State", hasLiveHR ? String(localized: "STREAMING") : String(localized: "IDLE")),
+                    ])
+                }
             }
         }
         .onReceive(sampleTimer) { now in
@@ -1442,7 +1459,8 @@ private struct LiquidVitalTile: View {
                 }
                 #endif
                 Text(reading.stateCaption)
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(1)
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
             }
         }
