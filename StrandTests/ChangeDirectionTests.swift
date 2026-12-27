@@ -2,7 +2,8 @@ import XCTest
 import StrandAnalytics
 @testable import Strand
 
-/// A change chip takes its sign and colour from the figure it prints.
+/// A change chip takes its sign and colour from the figure it prints, and a behaviour effect names the
+/// days it compared.
 final class ChangeDirectionTests: XCTestCase {
 
     func testAMoveThatPrintsAsZeroIsUnchanged() {
@@ -36,5 +37,9 @@ final class ChangeDirectionTests: XCTestCase {
         XCTAssertEqual(WeeklyDigestChipStyle.direction(digestRow(this: 70, previous: 70)), .unchanged)
         XCTAssertEqual(WeeklyDigestChipStyle.direction(digestRow(this: 70 - 1e-12, previous: 70)), .unchanged)
         XCTAssertEqual(WeeklyDigestChipStyle.direction(digestRow(this: 69.8, previous: 70)), .down)
+    }
+
+    func testEveryLagHasItsOwnComparisonWording() {
+        XCTAssertEqual(Set([0, 1, 2].map(EffectComparison.label(lag:))).count, 3)
     }
 }

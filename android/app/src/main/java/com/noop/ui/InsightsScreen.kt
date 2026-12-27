@@ -772,10 +772,19 @@ private fun BehaviourSection(
     }
 }
 
+/** Which days a behaviour effect compared: the journal day against the outcome [lag] days later. */
+internal fun effectComparisonLabelRes(lag: Int): Int = when (lag) {
+    0 -> R.string.insights_compared_same_day
+    1 -> R.string.insights_compared_following_day
+    else -> R.string.insights_compared_two_days_later
+}
+
 /** One behaviour-effect card: sentence + with/without StatTiles + significance pill. */
 @Composable
 private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
     // Sign-aware tint: did this behaviour move the outcome the GOOD way?
+    // Direction of the figure the chip prints.
+    val direction = changeSign(e.delta) { String.format(Locale.US, "%.1f", it) }
     val movedGood: Boolean? = when {
         direction == 0 -> null
         else -> (direction > 0) == outcome.higherIsBetter
@@ -783,8 +792,6 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
     val tone: StrandTone = when (movedGood) {
         null -> StrandTone.Neutral
         true -> StrandTone.Positive
-    // Direction of the figure the chip prints.
-    val direction = changeSign(e.delta) { String.format(Locale.US, "%.1f", it) }
         false -> if (e.significant) StrandTone.Critical else StrandTone.Warning
     }
     val tintColor = tone.color
@@ -830,6 +837,14 @@ private fun EffectCard(e: BehaviorEffect, outcome: Outcome) {
 
             // Plain-English sentence.
             Text(sentence, style = NoopType.body, color = Palette.textSecondary)
+
+            // This ranking pairs a journal day with that same day's outcome; "What moves you" also looks
+            // at later days, so each card names its own comparison.
+            Text(
+                stringResource(effectComparisonLabelRes(0)),
+                style = NoopType.footnote,
+                color = Palette.textTertiary,
+            )
 
             // With / without means as uniform StatTiles.
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {

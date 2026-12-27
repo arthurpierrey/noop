@@ -196,7 +196,7 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
 
     NoopCard(tint = outcome.domain.color) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            // Header: behaviour name + lead/lag chip + confidence pill.
+            // Header: behaviour name + confidence pill.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     modifier = Modifier.weight(1f),
@@ -217,12 +217,17 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                StatePill(r.leadLagText, tone = StrandTone.Accent, showsDot = false)
-                Spacer(Modifier.width(6.dp))
                 ConfidencePill(r.confidence)
             }
 
             Text(r.sentence(), style = NoopType.body, color = Palette.textSecondary)
+
+            // Which days this row compared; the ranker picks the strongest lag per behaviour.
+            Text(
+                stringResource(effectComparisonLabelRes(r.lag)),
+                style = NoopType.footnote,
+                color = Palette.textTertiary,
+            )
 
             // With / without means as uniform StatTiles.
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {

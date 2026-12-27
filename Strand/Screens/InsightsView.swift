@@ -58,6 +58,18 @@ struct InsightsLoadCache {
     let numericJournalByKey: [String: [String: Double]]
 }
 
+/// The wording under a behaviour effect that says which days were compared: the journal day against the
+/// outcome `lag` days later. Twin of Android `effectComparisonLabelRes`.
+enum EffectComparison {
+    static func label(lag: Int) -> String {
+        switch lag {
+        case 0:  return String(localized: "Compared on the same day")
+        case 1:  return String(localized: "Compared on the following day")
+        default: return String(localized: "Compared two days later")
+        }
+    }
+}
+
 struct InsightsView: View {
     @EnvironmentObject var repo: Repository
     /// Deep-link into the v5 "What moves you" hub (the n-of-1 ranked-effect + dose-response surface).
@@ -1097,6 +1109,12 @@ struct InsightsView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
+                // This ranking pairs a journal day with that same day's outcome; "What moves you" also
+                // looks at later days, so each card names its own comparison.
+                Text(EffectComparison.label(lag: 0))
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+
                 // With / without means as uniform StatTiles.
                 LazyVGrid(
                     columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
@@ -1133,6 +1151,7 @@ struct InsightsView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(EffectComparison.label(lag: 0)))
         // Whole-string key per variant (never a concatenated localized tail on an a11y label).
         .accessibilityLabel(e.significant
             ? String(localized: "\(sentence) Cohen's d \(String(format: "%.2f", e.cohensD)). Statistically significant.")

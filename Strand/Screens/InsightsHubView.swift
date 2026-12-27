@@ -110,7 +110,7 @@ struct InsightsHubView: View {
 
         return NoopCard(tint: outcome.domain.color) {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                // Header: behaviour name + lead/lag chip + confidence pill.
+                // Header: behaviour name + confidence pill.
                 HStack(alignment: .firstTextBaseline) {
                     HStack(spacing: 8) {
                         Circle().fill(tintColor).frame(width: 8, height: 8)
@@ -120,7 +120,6 @@ struct InsightsHubView: View {
                             .lineLimit(1)
                     }
                     Spacer(minLength: 8)
-                    StatePill(LocalizedStringKey(r.leadLagText), tone: .accent, showsDot: false)
                     ScoreStatePill(Self.scoreState(r.confidence))
                 }
 
@@ -129,6 +128,11 @@ struct InsightsHubView: View {
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+
+                // Which days this row compared; the ranker picks the strongest lag per behaviour.
+                Text(EffectComparison.label(lag: r.lag))
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
 
                 // With / without means as uniform StatTiles.
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
@@ -163,6 +167,7 @@ struct InsightsHubView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(EffectComparison.label(lag: r.lag)))
         // One whole-string key; the args are complete sentences, never concatenated tails.
         .accessibilityLabel(String(localized: "\(r.sentence()) Cohen's d \(String(format: "%.2f", e.cohensD)). \(Self.scoreState(r.confidence).accessibilityWord)"))
     }
