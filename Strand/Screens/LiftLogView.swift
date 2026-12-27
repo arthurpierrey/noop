@@ -59,7 +59,7 @@ struct LiftLogView: View {
         // Also on a saved session: the session sheet lives above this screen and cannot tell it
         // directly, and a save does not always bump `refreshSeq`.
         .task(id: "\(repo.refreshSeq)-\(session.savedSessions)") { await load() }
-        .asksForRestAlerts($restAlert, session: session)
+        .asksForRestAlerts($restAlert, session: session, inSession: false)
         .sheet(item: $editing) { target in
             LiftProgramEditorSheet(program: target.program) {
                 await load()
@@ -438,20 +438,25 @@ struct LiftLogView: View {
 extension View {
     /// Switching rest notifications on asks for permission, and says so when it is refused instead of leaving
     /// a switch on that does nothing. Either way the running rest is told.
-    func asksForRestAlerts(_ isOn: Binding<Bool>, session: LiftSessionController) -> some View {
-        modifier(RestAlertPermission(isOn: isOn, session: session))
+    ///
+    /// The hub and the session sheet above it both show the switch, and both see it change. Only the one in
+    /// front may ask: of two requests made at once the system refuses one, which would switch it off again.
+    func asksForRestAlerts(_ isOn: Binding<Bool>, session: LiftSessionController, inSession: Bool) -> some View {
+        modifier(RestAlertPermission(isOn: isOn, session: session, inSession: inSession))
     }
 }
 
 private struct RestAlertPermission: ViewModifier {
     @Binding var isOn: Bool
     let session: LiftSessionController
+    let inSession: Bool
     @State private var refused = false
 
     func body(content: Content) -> some View {
         content
             // The single-argument form on purpose: the two-argument one needs macOS 14.
             .onChange(of: isOn) { on in
+                guard session.isPresented == inSession else { return }
                 guard on else { return session.refreshRestAlert() }
                 LiftRestNotifier.requestAuthorization { granted in
                     if granted { session.refreshRestAlert() } else { isOn = false; refused = true }

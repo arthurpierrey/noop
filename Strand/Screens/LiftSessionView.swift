@@ -105,7 +105,7 @@ struct LiftSessionView: View {
         .onChange(of: focused) { now in
             draft = draft.filter { $0.key == now }
         }
-        .asksForRestAlerts($restAlert, session: session)
+        .asksForRestAlerts($restAlert, session: session, inSession: true)
         .sheet(isPresented: $showingFinish) { finishSheet }
         // Asked, because a redo throws away the numbers and the timing of a set that was done, and the
         // check it hangs off is the size of a fingertip.
