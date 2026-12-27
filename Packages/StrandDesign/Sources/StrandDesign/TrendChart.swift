@@ -169,6 +169,9 @@ public struct TrendChart: View {
     public var yDomain: ClosedRange<Double>?
     /// Optional elapsed time window for a workout trace, with workout-relative tick labels.
     public var workoutTimeAxis: ClosedRange<Date>?
+    /// Lead with the `TrendSmoothing` rolling mean and draw the daily line faint behind it. The readouts,
+    /// accessibility summary and domain keep reading the daily points. No effect in bar mode.
+    public var showsRollingMean: Bool
 
     /// Mean of all point values, computed once in `init` so the area fill's gradient
     /// stop doesn't run an O(n) reduce for every mark on every render.
@@ -194,9 +197,12 @@ public struct TrendChart: View {
         workoutTimeAxis: ClosedRange<Date>? = nil,
         yAxisStep: Double? = nil,
         showsBarValues: Bool = false,
-        largeSelection: Bool = false
+        largeSelection: Bool = false,
+        showsRollingMean: Bool = false
     ) {
         let sorted = points.sorted { $0.date < $1.date }
+        let smoothed = showsRollingMean && !showsBars
+        self.showsRollingMean = smoothed
         self.points = sorted
         self.gradient = gradient
         self.valueRange = valueRange
@@ -221,8 +227,15 @@ public struct TrendChart: View {
 
         // The point set handed to the marks: full resolution up to the threshold, else min/max-bucketed
         // to ~the plot pixel width (pixel-identical line, far fewer GPU vertices). Computed once here.
-        self.displayPoints = ChartDownsample.minMaxBucketed(sorted, threshold: ChartDownsample.markThreshold,
+        self.displayPoints = ChartDownsample.minMaxBucketed(smoothed ? TrendSmoothing.splitAtGaps(sorted) : sorted,
+                                                            threshold: ChartDownsample.markThreshold,
                                                             targetCount: ChartDownsample.targetVertices)
+        let means = smoothed ? TrendSmoothing.rollingMean(sorted) : []
+        self.meanPoints = ChartDownsample.minMaxBucketed(means, threshold: ChartDownsample.markThreshold,
+                                                         targetCount: ChartDownsample.targetVertices)
+        // A segment holding one reading has no line to draw, so it is marked with a dot instead.
+        let segmentSizes = Dictionary(means.map { ($0.segment, 1) }, uniquingKeysWith: +)
+        self.lonePoints = means.filter { segmentSizes[$0.segment] == 1 }
 
         // VoiceOver one-liner: count + mean + range — formatted with the SAME valueFormat the
         // tooltip uses, so units match. Computed once here, not per render.
@@ -246,6 +259,9 @@ public struct TrendChart: View {
     /// Computed ONCE in `init` (not per body/hover eval), so it's memoized on `points`; hover / now-cap /
     /// accessibility stay on the full-resolution `points` so those readouts are unchanged.
     private let displayPoints: [TrendPoint]
+    /// The rolling-mean line and its isolated readings; both empty unless `showsRollingMean`.
+    private let meanPoints: [TrendPoint]
+    private let lonePoints: [TrendPoint]
 
     private static let sharedDateFormatter: DateFormatter = {
         let f = DateFormatter(); f.dateFormat = "EEE d MMM"; return f
@@ -358,7 +374,7 @@ public struct TrendChart: View {
                 }
             } else {
                 if showsArea {
-                    ForEach(displayPoints) { p in
+                    ForEach(showsRollingMean ? meanPoints : displayPoints) { p in
                         AreaMark(
                             x: .value("Date", p.date),
                             y: .value("Value", p.value),
@@ -375,13 +391,32 @@ public struct TrendChart: View {
                         series: .value("Segment", p.segment)
                     )
                     .interpolationMethod(.catmullRom)
+                    .lineStyle(StrokeStyle(lineWidth: showsRollingMean ? 1 : 2.5, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(lineStroke)
+                    .opacity(showsRollingMean ? 0.35 : 1)
+                }
+                ForEach(meanPoints) { p in
+                    LineMark(
+                        x: .value("Date", p.date),
+                        y: .value("Value", p.value),
+                        series: .value("Segment", "mean " + p.segment)
+                    )
+                    .interpolationMethod(.catmullRom)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                     .foregroundStyle(lineStroke)
+                }
+                ForEach(lonePoints) { p in
+                    PointMark(
+                        x: .value("Date", p.date),
+                        y: .value("Value", p.value)
+                    )
+                    .symbolSize(18)
+                    .foregroundStyle(StrandPalette.sample(stops: stops, at: unit(p.value)))
                 }
                 // 18pt dots are invisible on dense series (e.g. a 365-day year) but still cost the
                 // GPU a mark each — hide them past a threshold; the line carries the data there. The gate
                 // stays on the full `points.count` (≤60 is never downsampled, so displayPoints == points).
-                if points.count <= 60 {
+                if points.count <= 60 && !showsRollingMean {
                     ForEach(displayPoints) { p in
                         PointMark(
                             x: .value("Date", p.date),
@@ -487,7 +522,7 @@ public struct TrendChart: View {
                     // "Now" end-cap on the latest point (#458). Positioned with the SAME proxy mapping the
                     // line uses (position(forX:/forY:) + plot origin), so it lands exactly on the curve —
                     // not via a sibling overlay guessing the axis insets, which floated it left/below.
-                    if !showsBars, let capColor = nowCapColor, let last = points.last,
+                    if !showsBars, let capColor = nowCapColor, let last = meanPoints.last ?? points.last,
                        let px = proxy.position(forX: last.date),
                        let py = proxy.position(forY: last.value) {
                         NowCapDot(color: capColor)
