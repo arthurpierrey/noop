@@ -797,7 +797,7 @@ struct WorkoutsView: View {
                         // interpolates it straight to one decimal — no re-scaling in the format closure.
                         CountUpText(
                             value: displayValue,
-                            format: { String(format: "%.1f", $0) },
+                            format: { String(format: "%.1f", locale: AppLanguage.displayNumberLocale, $0) },
                             font: StrandFont.rounded(46),
                             color: StrandPalette.textPrimary
                         )
@@ -1783,8 +1783,8 @@ struct WorkoutsView: View {
 
     private static let dateFmt: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM yyyy"
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 
@@ -1827,7 +1827,7 @@ struct WorkoutsView: View {
         return UnitFormatter.distanceFromMeters(m, system: distanceUnitSystem)
     }
 
-    private func oneDecimal(_ v: Double) -> String { String(format: "%.1f", v) }
+    private func oneDecimal(_ v: Double) -> String { String(format: "%.1f", locale: AppLanguage.displayNumberLocale, v) }
 
     private func grouped(_ v: Double) -> String {
         Self.intFmt.string(from: NSNumber(value: Int(v.rounded()))) ?? "\(Int(v.rounded()))"
@@ -1937,7 +1937,8 @@ private struct WorkoutRecoveryTrendChart: View {
 
     private static let tooltipDateFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.dateFormat = "d MMM yyyy"
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("dMMMyyyy")
         return f
     }()
 

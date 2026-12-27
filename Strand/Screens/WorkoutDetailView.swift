@@ -598,8 +598,8 @@ struct WorkoutDetailView: View {
 
     private static let dateFmt: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "EEEE d MMM yyyy"
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("EEEEdMMMyyyy")
         return f
     }()
     /// #1821: routed through AppClock so the Clock format setting reaches this label. Was a `static

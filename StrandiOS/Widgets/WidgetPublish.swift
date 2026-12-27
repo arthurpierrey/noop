@@ -76,7 +76,7 @@ extension WidgetSnapshot {
         let strain = day?.strain
         let effortDisplay: String? = strain.map { stored in
             if effortScale == .whoop {
-                return String(format: "%.1f", UnitFormatter.effortValue(stored, scale: .whoop))
+                return String(format: "%.1f", locale: AppLanguage.displayNumberLocale, UnitFormatter.effortValue(stored, scale: .whoop))
             }
             return "\(Int(stored.rounded()))"
         }
