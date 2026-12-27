@@ -104,6 +104,9 @@ final class LiftSessionController: ObservableObject {
     private let setStrapHandler: ((@MainActor () -> Void)?) -> Void
     /// Writes a line to the strap log — how a double-tap the session holds back is accounted for.
     private let log: (String) -> Void
+    /// Whether a tap marks the next set done instead of starting it (`LiftSessionPrefs.oneTapKey`). Read on
+    /// each tap, so switching it mid-session takes effect at once.
+    private let oneTap: () -> Bool
 
     /// When the session last acted on a strap double-tap (unix seconds). Nil until it has, and after a
     /// relaunch: a knock is judged against a tap in the same sitting, never one from before it.
@@ -122,7 +125,9 @@ final class LiftSessionController: ObservableObject {
 
     init(buzz: @escaping (UInt8) -> Void,
          setStrapHandler: @escaping ((@MainActor () -> Void)?) -> Void,
-         log: @escaping (String) -> Void = { _ in }) {
+         log: @escaping (String) -> Void = { _ in },
+         oneTap: @escaping () -> Bool = { LiftSessionPrefs.oneTapSets() }) {
+        self.oneTap = oneTap
         self.buzz = buzz
         self.setStrapHandler = setStrapHandler
         self.log = log
@@ -237,7 +242,7 @@ final class LiftSessionController: ObservableObject {
             buzz(LiftSessionController.advanceConfirmBuzzes)
         }
 
-        engine?.advance(now: stamp)
+        engine?.advance(now: stamp, oneTap: oneTap())
         // Straight after the stage moves, so the screen lights with no wait behind the bookkeeping below.
         // What follows cannot change what the banner shows: numbers typed into a set are already shown
         // before they are applied (`setNumbers`).
@@ -455,6 +460,15 @@ final class LiftSessionController: ObservableObject {
         persist()
     }
 
+    /// Mark any pending set done, without starting it first — what ticking a row does with one tap per set.
+    func complete(_ slot: LiftSlot) {
+        guard let engine, engine.planItem(for: slot) != nil, !engine.isCompleted(slot) else { return }
+        self.engine?.complete(slot, now: Self.unixNow)
+        applyPendingInput()
+        warnedFor = nil
+        persist()
+    }
+
     /// Add one set to an exercise — the unplanned fifth set. Returns whether anything changed, which
     /// is what tells the caller whether the program behind the session needs rewriting.
     @discardableResult
@@ -581,9 +595,9 @@ final class LiftSessionController: ObservableObject {
         persist()
     }
 
-    /// One set as the finished session saves it. Timing is nil for a set completed at finish without
-    /// ever being started: there is no moment to record, and inventing one would give it a rest and a
-    /// heart-rate window it never had.
+    /// One set as the finished session saves it. `endTs` is nil only for a set completed at finish, never
+    /// ticked during the session: there is no moment to record, and inventing one would give it a rest and
+    /// a heart-rate window it never had. `startTs` is also nil for a set ticked without being started.
     struct FinishedSet: Equatable {
         var slot: LiftSlot
         var weightKg: Double?
@@ -671,14 +685,14 @@ final class LiftSessionController: ObservableObject {
     /// one weight and one rep count for all its sets, so it takes the heaviest set — the working weight,
     /// which a lighter back-off set must not pull down; between sets of equal weight, the one with more
     /// reps. Only sets actually done count: a warm-up, a set discarded to zeros and a set completed at
-    /// finish without being started (it carries grey numbers, not new ones) move nothing. A number the
+    /// finish without being ticked (it carries grey numbers, not new ones) move nothing. A number the
     /// heaviest set does not have (a bodyweight line's weight) is left as it was; a leftover rep range
     /// top below the new count is dropped, since the editor keeps one rep count. Lines without a program
     /// line behind them, or deleted since, are skipped.
     static func applyingHeaviestSets(_ sets: [FinishedSet], plan: [LiftPlanItem],
                                      to items: [LiftProgramItemRow]) -> [LiftProgramItemRow] {
         var heaviest: [String: FinishedSet] = [:]
-        for set in sets where set.startTs != nil && !set.isWarmup && LiftMetrics.isPerformed(reps: set.reps) {
+        for set in sets where set.endTs != nil && !set.isWarmup && LiftMetrics.isPerformed(reps: set.reps) {
             guard plan.indices.contains(set.slot.exerciseIndex),
                   let id = plan[set.slot.exerciseIndex].programItemId else { continue }
             if let best = heaviest[id], !isHeavier(set, than: best) { continue }

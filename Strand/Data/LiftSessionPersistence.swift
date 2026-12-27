@@ -86,7 +86,8 @@ enum LiftSessionPersistence {
             var reps: Int?
             var rpe: Double?
             var isWarmup: Bool
-            var startTs: Int
+            /// Absent for a set marked done without being started.
+            var startTs: Int?
             var endTs: Int
             var restSec: Int?
         }

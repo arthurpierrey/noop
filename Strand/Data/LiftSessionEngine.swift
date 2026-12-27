@@ -89,10 +89,12 @@ struct LiftRecordedSet: Equatable {
     var reps: Int?
     var rpe: Double?
     var isWarmup: Bool
-    var startTs: Int
+    /// Nil for a set marked done without being started (`complete(_:now:)`): when it began is unknown.
+    var startTs: Int?
     var endTs: Int
-    /// Rest actually taken after this set. Nil while the rest is still running, or when the user
-    /// moved on without resting.
+    /// Rest actually taken after this set. Nil while the rest is still running, when the user moved on
+    /// without resting, and when the next set was marked done without being started: the time between the
+    /// two then holds that set as well as the rest.
     var restSec: Int?
 
     var slot: LiftSlot { LiftSlot(exerciseIndex: exerciseIndex, setIndex: setIndex) }
@@ -336,8 +338,35 @@ struct LiftSessionEngine: Equatable {
         stageStartedAt = now
     }
 
-    /// The big button. Context decides what it means.
-    mutating func advance(now: Int) {
+    /// Mark a set done without starting it first. Its start is unknown, so it is recorded without one, and
+    /// the rest before it is left blank rather than overstated by the length of the set. The set being
+    /// worked is closed the ordinary way, with its timing; another one in progress is abandoned, as in
+    /// `start(_:now:)`. No-op for a set already done.
+    mutating func complete(_ slot: LiftSlot, now: Int) {
+        guard let item = planItem(for: slot), stage != .finished, !isCompleted(slot) else { return }
+        if stage == .working(slot) { return advance(now: now) }
+        pushHistory()
+        sets.append(LiftRecordedSet(
+            exerciseIndex: slot.exerciseIndex, setIndex: slot.setIndex,
+            weightKg: nil, reps: nil, rpe: nil, isWarmup: false,
+            startTs: nil, endTs: now, restSec: nil))
+        stage = .resting(slot, endsAt: now + item.restSec)
+        stageStartedAt = now
+    }
+
+    /// The set one tap marks done when no set is running: the one coming up. Nil while a set is worked, and
+    /// once every set is done.
+    var oneTapSlot: LiftSlot? {
+        switch stage {
+        case .warmup, .resting: return upcomingSlot
+        case .working, .finished: return nil
+        }
+    }
+
+    /// The big button. Context decides what it means. With `oneTap`, a tap between sets marks the next one
+    /// done instead of starting it.
+    mutating func advance(now: Int, oneTap: Bool = false) {
+        if oneTap, let next = oneTapSlot { return complete(next, now: now) }
         switch stage {
         case .warmup:
             guard let next = nextPendingSlot else { return }

@@ -38,6 +38,8 @@ struct LiftLogView: View {
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
 
+    @AppStorage(LiftSessionPrefs.oneTapKey) private var oneTap = false
+
     var body: some View {
         ScreenScaffold(
             title: "Lift Log",
@@ -47,6 +49,7 @@ struct LiftLogView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 headerCard
                 programsSection
+                sessionOptionsSection
                 weekSection
                 historySection
             }
@@ -188,6 +191,39 @@ struct LiftLogView: View {
                     .accessibilityLabel("Start this program")
             }
         }
+    }
+
+    // MARK: - During a session
+
+    private var sessionOptionsSection: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            SectionHeader("During a session", overline: "Options")
+            NoopCard {
+                VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                    optionRow("One tap per set",
+                              "Tap once when a set is done and its rest starts. Without it, each set takes a tap to start and a tap to finish, which also times the set and the rest.",
+                              isOn: $oneTap)
+                }
+            }
+        }
+    }
+
+    private func optionRow(_ title: LocalizedStringKey, _ detail: LocalizedStringKey,
+                           isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(detail)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
+        .tint(StrandPalette.accent)
     }
 
     // MARK: - Start a session

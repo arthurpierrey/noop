@@ -51,6 +51,8 @@ struct LiftSessionView: View {
 
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
+    /// One tap marks a set done; see `LiftSessionPrefs.oneTapKey`.
+    @AppStorage(LiftSessionPrefs.oneTapKey) private var oneTap = false
 
     @FocusState private var focused: FocusTarget?
     private enum FocusTarget: Hashable {
@@ -131,7 +133,7 @@ struct LiftSessionView: View {
                 .padding(.horizontal, NoopMetrics.screenPadding)
                 .padding(.top, 18)
             }
-            .onChange(of: engine.currentSlot) { slot in
+            .onChange(of: followedSlot(engine)) { slot in
                 // Follow the session down the sheet, but only when it moves on its own — scrolling
                 // back to read an earlier exercise must not be yanked away from.
                 guard let slot else { return }
@@ -150,6 +152,11 @@ struct LiftSessionView: View {
                 }
             }
         }
+    }
+
+    /// The set the sheet scrolls to: the current one, or with one tap per set, the one about to be ticked.
+    private func followedSlot(_ engine: LiftSessionEngine) -> LiftSlot? {
+        (oneTap ? engine.oneTapSlot : nil) ?? engine.currentSlot
     }
 
     /// Add an exercise the program does not have — at the END of the sheet, after everything planned,
@@ -180,15 +187,34 @@ struct LiftSessionView: View {
     }
 
     private func header(_ engine: LiftSessionEngine) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(session.programName ?? String(localized: "Session"))
-                .font(StrandFont.title1)
-                .foregroundStyle(StrandPalette.textPrimary)
-            Text(String(localized: "\(engine.completedWorkingSets) of \(engine.plannedWorkingSets) sets done"))
-                .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textSecondary)
+        HStack(alignment: .top, spacing: NoopMetrics.gap) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(session.programName ?? String(localized: "Session"))
+                    .font(StrandFont.title1)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(String(localized: "\(engine.completedWorkingSets) of \(engine.plannedWorkingSets) sets done"))
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            optionsMenu
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The choices of the hub's "During a session" card, within reach mid-session.
+    private var optionsMenu: some View {
+        Menu {
+            Toggle("One tap per set", isOn: $oneTap)
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel("Session options")
     }
 
     // MARK: - One exercise, with all its sets
@@ -319,6 +345,8 @@ struct LiftSessionView: View {
     private func setRow(_ engine: LiftSessionEngine, slot: LiftSlot) -> some View {
         let recorded = engine.recordedSet(for: slot)
         let isWorking = engine.stage == .working(slot)
+        // With one tap per set, the row the next tap marks done is lit the way a running set is.
+        let isNext = oneTap && engine.oneTapSlot == slot
 
         return HStack(spacing: 8) {
             // The set number IS the warm-up toggle. Warm-ups are excluded from volume and from the
@@ -354,10 +382,11 @@ struct LiftSessionView: View {
             // The tick both REPORTS and ACTS: filled when the set is done, and tappable to start
             // this set when it is not — which is how you jump to a different exercise. On the set being
             // worked it closes the set, as ticking a row does everywhere else; starting it over from here
-            // only threw away the time already spent on it. On a done set it asks first.
+            // only threw away the time already spent on it. With one tap per set it marks any pending row
+            // done. On a done set it asks first.
             Button {
                 if recorded != nil { redoing = slot }
-                else if isWorking { session.advance() }
+                else if isWorking || oneTap { session.complete(slot) }
                 else { session.start(slot) }
             } label: {
                 Image(systemName: recorded == nil ? "circle" : "checkmark.circle.fill")
@@ -369,12 +398,12 @@ struct LiftSessionView: View {
             .buttonStyle(.plain)
             .frame(width: Self.tickColumnWidth)
             .accessibilityLabel(recorded != nil ? String(localized: "Redo this set")
-                                : isWorking ? String(localized: "Set done")
+                                : isWorking || oneTap ? String(localized: "Set done")
                                 : String(localized: "Start this set"))
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 8)
-        .background(rowBackground(isWorking: isWorking, done: recorded != nil),
+        .background(rowBackground(isWorking: isWorking || isNext, done: recorded != nil),
                     in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
@@ -642,6 +671,7 @@ struct LiftSessionView: View {
     }
 
     private func actionLabel(_ engine: LiftSessionEngine) -> LocalizedStringKey {
+        if oneTap, engine.oneTapSlot != nil { return "Set done" }
         switch engine.stage {
         case .warmup:   return "Start first set"
         case .working:  return "Set done"
