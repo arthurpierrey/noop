@@ -63,6 +63,10 @@ enum TodaySection: String, CaseIterable, Identifiable {
         .hero, .liveSession, .synthesis, .keyMetrics, .workouts, .heartRate, .recoveryVitals, .yourCards,
         .menstrualCycle, .journal, .addedCards,
     ]
+
+    /// Hidden until the user says otherwise. Recovery Vitals repeats HRV, resting HR and respiratory rate,
+    /// which the default Key Metrics tiles already show.
+    static let defaultHidden: [TodaySection] = [.recoveryVitals]
 }
 
 /// Display-only persistence for the Today section order and visibility. The order registry always contains
@@ -72,6 +76,29 @@ enum TodayLayoutPrefs {
     static let orderKey = "today.sectionOrder"
     /// UserDefaults key — a comma-joined list of explicitly hidden `TodaySection` rawValues.
     static let hiddenKey = "today.hiddenSections"
+
+    /// Set once the layout saved under the earlier defaults has been pinned.
+    static let pinnedDefaultsKey = "today.defaultsPinned"
+
+    /// The hidden set an unset `hiddenKey` stands for. A saved empty string still means "nothing hidden".
+    static var defaultHiddenRaw: String { encodeHidden(TodaySection.defaultHidden) }
+
+    /// Run once at launch, before Today reads its layout. Anyone who had customised any part of Today keeps
+    /// what they saw: the parts they never wrote are filled with the defaults in force until now. An install
+    /// that never customised stores nothing and takes the current defaults.
+    static func preserveSavedLayout(defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: pinnedDefaultsKey) else { return }
+        defaults.set(true, forKey: pinnedDefaultsKey)
+        let keys = [orderKey, hiddenKey, KeyMetricPrefs.layoutKey, DashboardCardPrefs.selectionKey]
+        guard keys.contains(where: { defaults.object(forKey: $0) != nil }) else { return }
+        func pin(_ key: String, _ value: String) {
+            if defaults.object(forKey: key) == nil { defaults.set(value, forKey: key) }
+        }
+        pin(hiddenKey, "")
+        pin(KeyMetricPrefs.layoutKey, KeyMetricPrefs.encode(KeyMetric.defaultOrder))
+        pin(DashboardCardPrefs.selectionKey,
+            DashboardCardPrefs.encode([.stress, .fitnessAge, .vitality, .hrv, .restingHr]))
+    }
 
     /// Encode an ordered section list into the stored comma-joined string.
     static func encode(_ sections: [TodaySection]) -> String {

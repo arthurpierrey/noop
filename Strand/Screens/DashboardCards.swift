@@ -138,11 +138,11 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The default set when the user hasn't customised the dashboard: the original Stress / Fitness age /
-    /// Vitality trio plus HRV + Resting HR (per the task's "sensible default"). Cards with no value yet
-    /// simply render "—", so the default set is safe on a fresh install.
+    /// The default set when the user hasn't customised the dashboard: the Stress / Fitness age / Vitality
+    /// trio. HRV and Resting HR are left to the Key Metrics tiles, so Today names each once. Cards with no
+    /// value yet simply render "—", so the default set is safe on a fresh install.
     static let defaultSelection: [DashboardCard] = [
-        .stress, .fitnessAge, .vitality, .hrv, .restingHr,
+        .stress, .fitnessAge, .vitality,
     ]
 
     /// Canonical order used to list the disabled remainder in the editor.

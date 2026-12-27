@@ -53,11 +53,15 @@ enum KeyMetric: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The original, hard-coded grid order — the default when the user hasn't customised the layout.
+    /// The original, hard-coded grid order, and the list the editor offers.
     static let defaultOrder: [KeyMetric] = [
         .charge, .effort, .rest, .hrv, .restingHr,
         .bloodOxygen, .respiratory, .steps, .weight, .calories,
     ]
+
+    /// The tiles shown when the user hasn't customised the layout: `defaultOrder` without Charge, Effort and
+    /// Rest, which the hero above the grid already shows.
+    static let defaultSelection: [KeyMetric] = defaultOrder.filter { ![.charge, .effort, .rest].contains($0) }
 }
 
 /// Display-only persistence for the Key-Metrics layout. Holds an ORDERED list of the enabled tiles; a
@@ -72,11 +76,11 @@ enum KeyMetricPrefs {
     }
 
     /// Decode the stored string into an ordered list of enabled tiles. An empty/unset string yields the
-    /// full default order (so a fresh install shows every tile). Unknown tokens are ignored; this returns
+    /// default selection. Unknown tokens are ignored; this returns
     /// ONLY the enabled tiles in their saved order — the editor pairs it with the disabled remainder.
     static func decodeEnabled(_ raw: String) -> [KeyMetric] {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return KeyMetric.defaultOrder }
+        guard !trimmed.isEmpty else { return KeyMetric.defaultSelection }
         var seen = Set<KeyMetric>()
         var result: [KeyMetric] = []
         for token in trimmed.split(separator: ",") {
