@@ -53,6 +53,7 @@ struct LiftSessionView: View {
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
     /// One tap marks a set done; see `LiftSessionPrefs.oneTapKey`.
     @AppStorage(LiftSessionPrefs.oneTapKey) private var oneTap = false
+    @AppStorage(LiftSessionPrefs.restAlertKey) private var restAlert = false
 
     @FocusState private var focused: FocusTarget?
     private enum FocusTarget: Hashable {
@@ -104,6 +105,7 @@ struct LiftSessionView: View {
         .onChange(of: focused) { now in
             draft = draft.filter { $0.key == now }
         }
+        .asksForRestAlerts($restAlert, session: session)
         .sheet(isPresented: $showingFinish) { finishSheet }
         // Asked, because a redo throws away the numbers and the timing of a set that was done, and the
         // check it hangs off is the size of a fingertip.
@@ -206,6 +208,7 @@ struct LiftSessionView: View {
     private var optionsMenu: some View {
         Menu {
             Toggle("One tap per set", isOn: $oneTap)
+            Toggle("Notify when a rest ends", isOn: $restAlert)
         } label: {
             Image(systemName: "slider.horizontal.3")
                 .font(.system(size: 17, weight: .semibold))
@@ -457,6 +460,22 @@ struct LiftSessionView: View {
             LiftRunningClock { engine.restRemaining(now: $0) ?? 0 }
                 .font(StrandFont.captionNumber)
                 .foregroundStyle(StrandPalette.metricAmber)
+            if !engine.allCompleted {
+                Button { session.extendRest() } label: {
+                    Text("+\(LiftSessionController.restExtensionSec) s")
+                        .font(StrandFont.captionNumber)
+                        .foregroundStyle(StrandPalette.metricAmber)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(StrandPalette.metricAmber.opacity(0.22), in: Capsule())
+                        // A tap target the height of the band and a little over, for a hand that just lifted.
+                        .padding(.vertical, 7)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.vertical, -7)
+                .accessibilityLabel("Rest \(LiftSessionController.restExtensionSec) seconds longer")
+            }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.75)
@@ -466,7 +485,6 @@ struct LiftSessionView: View {
         .background(StrandPalette.metricAmber.opacity(0.22),
                     in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         .padding(.horizontal, 8)
-        .accessibilityElement(children: .combine)
     }
 
     private func numberField(slot: LiftSlot, field: FocusTarget,
