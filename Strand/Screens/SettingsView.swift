@@ -746,7 +746,7 @@ struct SettingsView: View {
                               format: String, accessibility: String) -> some View {
         HStack(spacing: NoopMetrics.space2) {
             HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
-                Text(String(format: format, value.wrappedValue))
+                Text(String(format: format, locale: AppLanguage.displayNumberLocale, value.wrappedValue))
                     .font(StrandFont.bodyNumber)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .frame(width: NoopMetrics.formValueColumnWidth, alignment: .center)
