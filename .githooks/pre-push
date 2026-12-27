@@ -1,0 +1,39 @@
+#!/bin/zsh
+# Guards `main` of this fork. Pushes to any other branch are not checked.
+#
+# Refuses a push to main when:
+#   1. it deletes main;
+#   2. main moved on the remote since the pushed commit's base (merge it first);
+#   3. Tools/verify.sh has not passed on EXACTLY the pushed tree (it writes a stamp on success).
+#
+# Enable in a new clone: git config core.hooksPath .githooks
+# Deliberate override:   NOOP_SKIP_PUSH_GUARD=1 git push ...
+
+set -e
+[[ -n "$NOOP_SKIP_PUSH_GUARD" ]] && exit 0
+
+remote="$1"
+zero="0000000000000000000000000000000000000000"
+stamp="$(git rev-parse --git-common-dir)/verify-ok"
+
+while read local_ref local_sha remote_ref remote_sha; do
+  [[ "$remote_ref" != "refs/heads/main" ]] && continue
+  [[ "$local_sha" == "$zero" ]] && { echo "pre-push: refusing to delete main." >&2; exit 1; }
+
+  # Ask the remote, not a cached ref: if it cannot be read, the check cannot pass.
+  remote_main=$(git ls-remote "$remote" refs/heads/main | cut -f1)
+  if [[ -n "$remote_main" ]]; then
+    git cat-file -e "$remote_main^{commit}" 2>/dev/null || git fetch -q "$remote" main
+    if ! git merge-base --is-ancestor "$remote_main" "$local_sha"; then
+      echo "pre-push: main moved on the remote ($remote_main). Merge it, verify, push again." >&2
+      exit 1
+    fi
+  fi
+
+  tree=$(git rev-parse "$local_sha^{tree}")
+  if [[ ! -f "$stamp" || "$(<$stamp)" != "$tree" ]]; then
+    echo "pre-push: Tools/verify.sh has not passed on this tree. Run it on the pushed commit, then push again." >&2
+    exit 1
+  fi
+done
+exit 0
