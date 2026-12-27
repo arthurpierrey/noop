@@ -49,16 +49,16 @@ enum LiftFormat {
     /// because the entry field reads its text back through this function, that rounded value then
     /// replaced what they typed. One decimal was silently lossy, not merely terse.
     ///
-    /// Always renders "." regardless of locale — `String(format:)` takes no locale here — which
-    /// matches what the rest of the Lift Log displays.
+    /// Written with the reader's decimal separator, like every other figure on screen. `number(_:)` reads
+    /// both, so the entry fields can show this text and take it back.
     static func trim(_ value: Double) -> String {
         let rounded = (value * 100).rounded() / 100
         if rounded == rounded.rounded() && abs(rounded) < 1e9 {
             return String(Int(rounded.rounded()))
         }
-        var text = String(format: "%.2f", rounded)
+        var text = String(format: "%.2f", locale: AppLanguage.displayNumberLocale, rounded)
         while text.hasSuffix("0") { text.removeLast() }
-        if text.hasSuffix(".") { text.removeLast() }
+        // The whole numbers left above, so what remains always has a decimal.
         return text
     }
 
