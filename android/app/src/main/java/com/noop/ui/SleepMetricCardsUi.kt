@@ -481,14 +481,14 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
         SleepChartCard(
             title = uiString(R.string.l10n_sleep_screen_hours_asleep_06f68993),
             subtitle = "Per night, trailing 14 days",
-            trailing = avg?.let { String.format(Locale.US, "%.1f h avg", it) },
+            trailing = avg?.let { "avg ${hoursText(it)}" },
             tint = Palette.restColor,
             footer = {
                 SleepChartFooter(
                     listOf(
-                        "Avg" to (avg?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
-                        "Min" to (hours.minOrNull()?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
-                        "Max" to (hours.maxOrNull()?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
+                        "Avg" to (avg?.let(::hoursText) ?: "—"),
+                        "Min" to (hours.minOrNull()?.let(::hoursText) ?: "—"),
+                        "Max" to (hours.maxOrNull()?.let(::hoursText) ?: "—"),
                         "Nights" to "${hours.size}",
                     ),
                 )
@@ -504,7 +504,7 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
                         selectionEnabled = true,
                         selectionLabels = dates.map(::shortDayLabel),
                         // #1662: hours with one decimal and the unit, matching the Avg/Min/Max row above.
-                        formatValue = { String.format(Locale.US, "%.1f h", it) },
+                        formatValue = ::hoursText,
                     )
                     DateAxisRow(dates)
                 }
@@ -515,6 +515,9 @@ internal fun AsleepDurationHostCard(hours: List<Double>, dates: List<String>) {
     }
 }
 
+/** The duration cards plot hours; their read-outs use the same h/m form as the other sleep cards. */
+private fun hoursText(hours: Double): String = durationText(hours * 60.0)
+
 @Composable
 internal fun DurationTrend(m: SleepModel) {
     val pts = m.trendHours
@@ -524,14 +527,14 @@ internal fun DurationTrend(m: SleepModel) {
         SleepChartCard(
             title = uiString(R.string.l10n_sleep_screen_hours_asleep_06f68993),
             subtitle = "Per night, trailing 14 days",
-            trailing = avg?.let { String.format(Locale.US, "%.1f h avg", it) },
+            trailing = avg?.let { "avg ${hoursText(it)}" },
             tint = Palette.restColor,
             footer = {
                 SleepChartFooter(
                     listOf(
-                        "Avg" to (avg?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
-                        "Min" to (pts.minOrNull()?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
-                        "Max" to (pts.maxOrNull()?.let { String.format(Locale.US, "%.1f h", it) } ?: "—"),
+                        "Avg" to (avg?.let(::hoursText) ?: "—"),
+                        "Min" to (pts.minOrNull()?.let(::hoursText) ?: "—"),
+                        "Max" to (pts.maxOrNull()?.let(::hoursText) ?: "—"),
                         "Nights" to "${pts.size}",
                     ),
                 )
@@ -552,7 +555,7 @@ internal fun DurationTrend(m: SleepModel) {
                         // matching the other trend graphs. trendDates is index-aligned with the values.
                         selectionLabels = m.trendDates.map(::shortDayLabel),
                         // #1662: same hours format as the Avg/Min/Max row above.
-                        formatValue = { String.format(Locale.US, "%.1f h", it) },
+                        formatValue = ::hoursText,
                     )
                     DateAxisRow(m.trendDates)
                 }
@@ -876,8 +879,8 @@ internal fun HoursVsNeededCard(m: SleepModel) {
             SleepHairline()
             Row(modifier = Modifier.fillMaxWidth()) {
                 listOf(
-                    "Slept" to String.format(Locale.US, "%.1f h", sleptH),
-                    "Needed" to String.format(Locale.US, "%.1f h", neededH),
+                    "Slept" to hoursText(sleptH),
+                    "Needed" to hoursText(neededH),
                     "Debt" to if (debtH > 0.05) durationText(debtH * 60.0) else "None",   // #691: h+m, not "0.6 h"
                 ).forEach { (lbl, v) ->
                     Column(modifier = Modifier.weight(1f)) {
