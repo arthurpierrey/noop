@@ -125,7 +125,7 @@ struct LiftProgressSheet: View {
 
     private func records(_ progress: LiftProgress) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Records", overline: "Every session")
+            SectionHeader("Records")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: NoopMetrics.rowSpacing)],
                       alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 if let entry = progress.record({ $0.value(.estimatedOneRepMax) }),
@@ -167,7 +167,7 @@ struct LiftProgressSheet: View {
 
     private func sessions(_ progress: LiftProgress) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sessions", overline: "Best set")
+            SectionHeader("Sessions")
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                     ForEach(progress.entries.reversed(), id: \.sessionId) { entry in

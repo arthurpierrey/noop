@@ -109,7 +109,7 @@ struct LiftLogView: View {
 
     private var programsSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Programs", overline: "Saved")
+            SectionHeader("Programs")
 
             if !loaded {
                 ComingSoon(what: "Reading your programs…", symbol: "dumbbell")
@@ -201,7 +201,7 @@ struct LiftLogView: View {
 
     private var sessionOptionsSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("During a session", overline: "Options")
+            SectionHeader("During a session")
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     optionRow("One tap per set",
@@ -370,7 +370,7 @@ struct LiftLogView: View {
 
     private var historySection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sessions", overline: "Recent")
+            SectionHeader("Sessions")
             if !history.isEmpty {
                 NoopButton("Progress per exercise", systemImage: "chart.line.uptrend.xyaxis", kind: .secondary) {
                     showingProgress = true

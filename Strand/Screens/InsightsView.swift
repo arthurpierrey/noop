@@ -221,7 +221,7 @@ struct InsightsView: View {
     @State private var currentDayKey = Repository.localDayKey(Date())
 
     var body: some View {
-        ScreenScaffold(title: "Insights", subtitle: "Interrogate what affects what.",
+        ScreenScaffold(title: "Insights",
                        // PERF (scroll): lazy column, byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header). The content is one inner eager VStack, so any nested
                        // staggered reveals are unchanged; this only defers building that stack on scroll-in.
@@ -309,17 +309,15 @@ struct InsightsView: View {
         Button { router.openInsightsHub() } label: {
             NoopCard(tint: StrandPalette.chargeColor) {
                 HStack(spacing: 12) {
-                    Image(systemName: "wand.and.sparkles")
+                    Image(systemName: "arrow.up.arrow.down")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(StrandPalette.accent)
                         .frame(width: 30, height: 30)
                         .background(StrandPalette.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        // WHOOP tappable-card title: UPPERCASE tracked white + trailing "›" chevron
-                        // glyph (mirrors "HEALTH MONITOR ›"). The descriptive line stays beneath.
-                        Text("WHAT MOVES YOU \u{203A}")
-                            .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                        Text("What Moves You")
+                            .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                         Text("Ranked, lag-aware: which of your habits actually move your Charge, plus your personal alcohol/caffeine dose-response.")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
@@ -565,7 +563,6 @@ struct InsightsView: View {
     private var experimentSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Personal Experiment",
-                          overline: "N-of-1 protocol",
                           trailing: activeExperimentSnapshot?.phaseLabel ?? String(localized: "Setup"))
             NoopCard {
                 if let snapshot = activeExperimentSnapshot {
@@ -591,7 +588,7 @@ struct InsightsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 12)
-                StatePill("LOCAL ONLY", tone: .neutral, showsDot: false)
+                StatePill("Local only", tone: .neutral, showsDot: false)
             }
 
             if candidates.isEmpty {
@@ -725,7 +722,6 @@ struct InsightsView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             Text(title)
                 .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textTertiary)
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -888,12 +884,12 @@ struct InsightsView: View {
                                       compliance: Double) -> ExperimentConfidence {
         let pairedCount = min(baselineCount, interventionCount)
         if pairedCount >= 10, compliance >= 0.65 {
-            return .init(label: String(localized: "STRONGER SIGNAL"), tone: .positive)
+            return .init(label: String(localized: "Stronger signal"), tone: .positive)
         }
         if pairedCount >= 5 {
-            return .init(label: String(localized: "EARLY SIGNAL"), tone: .accent)
+            return .init(label: String(localized: "Early signal"), tone: .accent)
         }
-        return .init(label: String(localized: "LOW SIGNAL"), tone: .warning)
+        return .init(label: String(localized: "Low signal"), tone: .warning)
     }
 
     private func experimentReading(_ snapshot: ExperimentSnapshot) -> String {
@@ -984,7 +980,7 @@ struct InsightsView: View {
 
         var progress: Double { min(1, Double(daysElapsed) / Double(max(durationDays, 1))) }
         var phaseLabel: String {
-            daysElapsed >= durationDays ? String(localized: "COMPLETE")
+            daysElapsed >= durationDays ? String(localized: "Complete")
                                         : String(localized: "DAY \(daysElapsed)/\(durationDays)")
         }
         var phaseTone: StrandTone { daysElapsed >= durationDays ? .positive : .accent }
@@ -1098,7 +1094,7 @@ struct InsightsView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
                     Spacer()
-                    StatePill(e.significant ? "SIGNIFICANT" : "EXPLORATORY",
+                    StatePill(e.significant ? "Significant" : "Exploratory",
                               tone: e.significant ? .positive : .neutral,
                               showsDot: false)
                 }
@@ -1231,7 +1227,7 @@ struct InsightsView: View {
                     StatTile(label: "Bounce back",
                              value: cost.daysToBaseline.map { "\($0)d" } ?? "—",
                              caption: cost.daysToBaseline != nil ? String(localized: "to baseline") : String(localized: "not within 7d"),
-                             accent: StrandPalette.chargeColor)
+                             accent: StrandPalette.textPrimary)
                     StatTile(label: "Sessions",
                              value: "\(cost.n)",
                              caption: cost.confidence == .solid ? String(localized: "solid") : String(localized: "building"),

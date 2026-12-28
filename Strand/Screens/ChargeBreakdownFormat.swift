@@ -263,17 +263,14 @@ struct ConfidenceTierChip: View {
             Circle()
                 .fill(hue)
                 .frame(width: 7, height: 7)
-                .shadow(color: hue.opacity(0.8), radius: 2)
                 .accessibilityHidden(true)
-            Text(tag)
+            Text(tag.sentenceCased())
                 .font(StrandFont.overline)
-                .tracking(0.4)
                 .foregroundStyle(hue)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(Capsule(style: .continuous).fill(hue.opacity(0.12)))
-        .overlay(Capsule(style: .continuous).stroke(hue.opacity(0.32), lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibility)
     }

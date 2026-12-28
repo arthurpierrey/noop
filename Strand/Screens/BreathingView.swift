@@ -180,7 +180,6 @@ private struct BreathingContent: View {
 
     var body: some View {
         ScreenScaffold(title: "Breathe",
-                       subtitle: "Haptic-paced breathing · find your pace · calm down",
                        // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid
                        // tabs carry, so Breathe sits in one atmosphere.
                        topBackground: liquidScaffoldSky()) {
@@ -308,7 +307,7 @@ private struct BreathingContent: View {
         StrandCard(padding: 24, tint: StrandPalette.restColor) {
             VStack(spacing: 18) {
                 HStack {
-                    Text(pace.label.uppercased()).strandOverline()
+                    Text(pace.label).strandOverline()
                     Spacer()
                     Button {
                         showEdu = true
@@ -502,7 +501,6 @@ private struct BreathingContent: View {
                     }
                     Text(String(localized: "BPM"))
                         .font(StrandFont.footnote)
-                        .tracking(0.8)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
                 .readoutShadow()
@@ -589,7 +587,7 @@ private struct BreathingContent: View {
                         accent: StrandPalette.metricRose,
                         caption: live.worn ? String(localized: "Live") : String(localized: "Strap not worn"))
 
-            readoutTile(label: String(localized: "HRV (RMSSD)"),
+            readoutTile(label: String(localized: "HRV (rMSSD)"),
                         value: rmssd.map { String(format: "%.0f", $0) } ?? "—",
                         unit: "ms",
                         accent: StrandPalette.metricPurple,
@@ -621,7 +619,7 @@ private struct BreathingContent: View {
                              accent: Color, caption: String) -> some View {
         StrandCard(padding: 14, tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(label.uppercased()).strandOverline()
+                Text(label).strandOverline()
                 Spacer(minLength: 6)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(value)
@@ -1185,7 +1183,7 @@ private struct ResonanceModeView: View {
     private func rsaCurve(_ scores: [ResonanceEngine.PaceScore]) -> some View {
         let maxRsa = scores.compactMap(\.rsaAmplitude).max() ?? 1
         return VStack(alignment: .leading, spacing: 6) {
-            Text("RSA RESPONSE BY PACE").strandOverline()
+            Text("RSA response by pace").strandOverline()
             ForEach(scores, id: \.bpm) { s in
                 HStack(spacing: 8) {
                     Text(String(format: "%.1f", locale: AppLanguage.displayNumberLocale, s.bpm))

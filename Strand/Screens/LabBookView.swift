@@ -652,7 +652,7 @@ private struct MarkerDetailView: View {
 
     private var trendSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Trend", overline: "your readings over time")
+            SectionHeader("Trend")
             NoopCard(tint: StrandPalette.metricCyan) {
                 VStack(alignment: .leading, spacing: 10) {
                     let nums = numericReadings.compactMap { $0.value }
@@ -840,7 +840,7 @@ private struct MarkerDetailView: View {
 
     private var historySection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("History", overline: "every reading you've entered")
+            SectionHeader("History")
             NoopCard {
                 VStack(spacing: 0) {
                     ForEach(Array(readings.reversed().enumerated()), id: \.element.id) { idx, row in

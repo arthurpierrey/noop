@@ -78,7 +78,7 @@ struct MarkerEditorView: View {
 
     private var markerSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Marker", overline: "what are you logging?")
+            SectionHeader("Marker")
             NoopCard {
                 VStack(alignment: .leading, spacing: 12) {
                     if addingCustom {
@@ -212,7 +212,7 @@ struct MarkerEditorView: View {
 
     private var readingSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Reading", overline: "your number, date and any note")
+            SectionHeader("Reading")
             NoopCard {
                 VStack(alignment: .leading, spacing: 14) {
                     if isBloodPressure {

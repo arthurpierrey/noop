@@ -72,7 +72,7 @@ struct CoachBriefWidgetView: View {
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: "sparkles")
+                Image(systemName: "text.bubble")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(StrandPalette.accent)
                 Text("Coach")
@@ -104,7 +104,7 @@ struct CoachBriefWidgetView: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: "sparkles")
+                Image(systemName: "text.bubble")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(StrandPalette.accent)
                 Text("Coach Brief")

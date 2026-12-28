@@ -22217,6 +22217,9 @@
         }
       }
     },
+    "180 days": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "180 Tage"}}, "en": {"stringUnit": {"state": "translated", "value": "180 days"}}, "es": {"stringUnit": {"state": "translated", "value": "180 días"}}, "fr": {"stringUnit": {"state": "translated", "value": "180 jours"}}, "it": {"stringUnit": {"state": "translated", "value": "180 giorni"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "180 dias"}}, "ru": {"stringUnit": {"state": "translated", "value": "180 дней"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "180 天"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "180 天"}}, "pl": {"stringUnit": {"state": "translated", "value": "180 dni"}}
+    } },
     "1Y": {
       "localizations": {
         "de": {
@@ -22965,6 +22968,9 @@
         }
       }
     },
+    "365 days": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "365 Tage"}}, "en": {"stringUnit": {"state": "translated", "value": "365 days"}}, "es": {"stringUnit": {"state": "translated", "value": "365 días"}}, "fr": {"stringUnit": {"state": "translated", "value": "365 jours"}}, "it": {"stringUnit": {"state": "translated", "value": "365 giorni"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "365 dias"}}, "ru": {"stringUnit": {"state": "translated", "value": "365 дней"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "365 天"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "365 天"}}, "pl": {"stringUnit": {"state": "translated", "value": "365 dni"}}
+    } },
     "3M": {
       "localizations": {
         "de": {
@@ -23661,6 +23667,9 @@
         }
       }
     },
+    "90 days": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "90 Tage"}}, "en": {"stringUnit": {"state": "translated", "value": "90 days"}}, "es": {"stringUnit": {"state": "translated", "value": "90 días"}}, "fr": {"stringUnit": {"state": "translated", "value": "90 jours"}}, "it": {"stringUnit": {"state": "translated", "value": "90 giorni"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "90 dias"}}, "ru": {"stringUnit": {"state": "translated", "value": "90 дней"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "90 天"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "90 天"}}, "pl": {"stringUnit": {"state": "translated", "value": "90 dni"}}
+    } },
     "90D": {
       "localizations": {
         "de": {
@@ -27881,6 +27890,9 @@
         }
       }
     },
+    "All time": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Gesamter Zeitraum"}}, "en": {"stringUnit": {"state": "translated", "value": "All time"}}, "es": {"stringUnit": {"state": "translated", "value": "Histórico"}}, "fr": {"stringUnit": {"state": "translated", "value": "Depuis toujours"}}, "it": {"stringUnit": {"state": "translated", "value": "Da sempre"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Todos os tempos"}}, "ru": {"stringUnit": {"state": "translated", "value": "За всё время"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "全部时间"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "全部時間"}}, "pl": {"stringUnit": {"state": "translated", "value": "Cały czas"}}
+    } },
     "ALL YOUR DATA · NONE OF THE CLOUD": {
       "localizations": {
         "de": {
@@ -27945,6 +27957,9 @@
         }
       }
     },
+    "All your data, none of the cloud": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Alle deine Daten, nichts in der Cloud"}}, "en": {"stringUnit": {"state": "translated", "value": "All your data, none of the cloud"}}, "es": {"stringUnit": {"state": "translated", "value": "Todos tus datos, nada en la nube"}}, "fr": {"stringUnit": {"state": "translated", "value": "Toutes vos données, sans le cloud"}}, "it": {"stringUnit": {"state": "translated", "value": "Tutti i tuoi dati, niente cloud"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Todos os seus dados, nenhuma nuvem"}}, "ru": {"stringUnit": {"state": "translated", "value": "Все ваши данные, никаких облачных сервисов"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "你的全部数据 · 不上云端"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "你的全部資料 · 不上雲端"}}, "pl": {"stringUnit": {"state": "translated", "value": "Wszystkie Twoje dane, nic w chmurze"}}
+    } },
     "AM": {
       "localizations": {
         "de": {
@@ -28183,6 +28198,9 @@
         }
       }
     },
+    "Apple Watch": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "en": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "es": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "fr": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "it": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "ru": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}, "pl": {"stringUnit": {"state": "translated", "value": "Apple Watch"}}
+    } },
     "AVG": {
       "localizations": {
         "de": {
@@ -28357,6 +28375,9 @@
         }
       }
     },
+    "Avg/sess": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Ø/Sitzung"}}, "en": {"stringUnit": {"state": "translated", "value": "Avg/sess"}}, "es": {"stringUnit": {"state": "translated", "value": "Prom./ses."}}, "fr": {"stringUnit": {"state": "translated", "value": "Moy./séance"}}, "it": {"stringUnit": {"state": "translated", "value": "Media/sess."}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Média/sess."}}, "ru": {"stringUnit": {"state": "translated", "value": "Сред./сес."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "每次平均"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "平均/次"}}, "pl": {"stringUnit": {"state": "translated", "value": "Śr./sesja"}}
+    } },
     "About": {
       "localizations": {
         "de": {
@@ -37357,6 +37378,9 @@
         }
       }
     },
+    "Banister TRIMP / HR zones": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Banister-TRIMP / HF-Zonen"}}, "en": {"stringUnit": {"state": "translated", "value": "Banister TRIMP / HR zones"}}, "es": {"stringUnit": {"state": "translated", "value": "TRIMP de Banister / zonas de FC"}}, "fr": {"stringUnit": {"state": "translated", "value": "TRIMP de Banister / zones FC"}}, "it": {"stringUnit": {"state": "translated", "value": "Banister TRIMP / zone FC"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "TRIMP de Banister / zonas de FC"}}, "ru": {"stringUnit": {"state": "translated", "value": "Banister TRIMP / пульсовые зоны"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "BANISTER TRIMP / 心率区间"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "BANISTER TRIMP / 心率區間"}}, "pl": {"stringUnit": {"state": "translated", "value": "TRIMP Banistera / strefy tętna"}}
+    } },
     "BEAT-TO-BEAT": {
       "localizations": {
         "de": {
@@ -37415,6 +37439,9 @@
         }
       }
     },
+    "Beat-to-beat": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Schlag zu Schlag"}}, "en": {"stringUnit": {"state": "translated", "value": "Beat-to-beat"}}, "es": {"stringUnit": {"state": "translated", "value": "Latido a latido"}}, "fr": {"stringUnit": {"state": "translated", "value": "Battement par battement"}}, "it": {"stringUnit": {"state": "translated", "value": "Battito per battito"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Batida a batida"}}, "ru": {"stringUnit": {"state": "translated", "value": "Межударный ритм"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "逐拍"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "逐拍"}}, "pl": {"stringUnit": {"state": "translated", "value": "Uderzenie po uderzeniu"}}
+    } },
     "BEAT-TO-BEAT SCATTER": {
       "localizations": {
         "de": {
@@ -37473,6 +37500,9 @@
         }
       }
     },
+    "Beat-to-beat scatter": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Schlag-zu-Schlag-Streuung"}}, "en": {"stringUnit": {"state": "translated", "value": "Beat-to-beat scatter"}}, "es": {"stringUnit": {"state": "translated", "value": "Dispersión latido a latido"}}, "fr": {"stringUnit": {"state": "translated", "value": "Dispersion battement par battement"}}, "it": {"stringUnit": {"state": "translated", "value": "Dispersione battito per battito"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Dispersão de batida a batida"}}, "ru": {"stringUnit": {"state": "translated", "value": "Диаграмма рассеяния межударного ритма"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "逐拍散点图"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "逐拍散點圖"}}, "pl": {"stringUnit": {"state": "translated", "value": "Rozrzut uderzenie po uderzeniu"}}
+    } },
     "BEATS PER MINUTE": {
       "localizations": {
         "de": {
@@ -37589,6 +37619,9 @@
         }
       }
     },
+    "Beats read": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Gelesene Schläge"}}, "en": {"stringUnit": {"state": "translated", "value": "Beats read"}}, "es": {"stringUnit": {"state": "translated", "value": "Latidos leídos"}}, "fr": {"stringUnit": {"state": "translated", "value": "Battements lus"}}, "it": {"stringUnit": {"state": "translated", "value": "Battiti letti"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Batidas lidas"}}, "ru": {"stringUnit": {"state": "translated", "value": "Считано ударов"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "已读取的心跳"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "已讀取的心跳"}}, "pl": {"stringUnit": {"state": "translated", "value": "Odczytane uderzenia"}}
+    } },
     "BETA": {
       "localizations": {
         "de": {
@@ -45781,6 +45814,9 @@
         }
       }
     },
+    "Cadence": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Kadenz"}}, "en": {"stringUnit": {"state": "translated", "value": "Cadence"}}, "es": {"stringUnit": {"state": "translated", "value": "Cadencia"}}, "fr": {"stringUnit": {"state": "translated", "value": "Cadence"}}, "it": {"stringUnit": {"state": "translated", "value": "Cadenza"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Cadência"}}, "ru": {"stringUnit": {"state": "translated", "value": "Каденс"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "步频"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "步頻"}}, "pl": {"stringUnit": {"state": "translated", "value": "Rytm"}}
+    } },
     "CALIBRATING": {
       "localizations": {
         "de": {
@@ -45897,6 +45933,9 @@
         }
       }
     },
+    "Cloud shape": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Wolkenform"}}, "en": {"stringUnit": {"state": "translated", "value": "Cloud shape"}}, "es": {"stringUnit": {"state": "translated", "value": "Forma de la nube"}}, "fr": {"stringUnit": {"state": "translated", "value": "Forme du nuage"}}, "it": {"stringUnit": {"state": "translated", "value": "Forma della nuvola"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Forma de nuvem"}}, "ru": {"stringUnit": {"state": "translated", "value": "Форма облака"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "点云形状"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "點雲形狀"}}, "pl": {"stringUnit": {"state": "translated", "value": "Kształt chmury"}}
+    } },
     "COMPLETE": {
       "localizations": {
         "de": {
@@ -60513,6 +60552,9 @@
         }
       }
     },
+    "Diagnostic tools": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Diagnosewerkzeuge"}}, "en": {"stringUnit": {"state": "translated", "value": "Diagnostic tools"}}, "es": {"stringUnit": {"state": "translated", "value": "Herramientas de diagnóstico"}}, "fr": {"stringUnit": {"state": "translated", "value": "Outils de diagnostic"}}, "it": {"stringUnit": {"state": "translated", "value": "Strumenti diagnostici"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Ferramentas de diagnóstico"}}, "ru": {"stringUnit": {"state": "translated", "value": "Диагностические инструменты"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "诊断工具"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "診斷工具"}}, "pl": {"stringUnit": {"state": "translated", "value": "Narzędzia diagnostyczne"}}
+    } },
     "DIST": {
       "localizations": {
         "de": {
@@ -60571,6 +60613,9 @@
         }
       }
     },
+    "Dist": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Dist."}}, "en": {"stringUnit": {"state": "translated", "value": "Dist"}}, "es": {"stringUnit": {"state": "translated", "value": "Dist."}}, "fr": {"stringUnit": {"state": "translated", "value": "Dist."}}, "it": {"stringUnit": {"state": "translated", "value": "Dist."}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Dist."}}, "ru": {"stringUnit": {"state": "translated", "value": "Дист."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "距离"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "距離"}}, "pl": {"stringUnit": {"state": "translated", "value": "Odl."}}
+    } },
     "DONE": {
       "localizations": {
         "de": {
@@ -60745,6 +60790,9 @@
         }
       }
     },
+    "Duration + efficiency + stages": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Dauer + Effizienz + Phasen"}}, "en": {"stringUnit": {"state": "translated", "value": "Duration + efficiency + stages"}}, "es": {"stringUnit": {"state": "translated", "value": "Duración + eficiencia + fases"}}, "fr": {"stringUnit": {"state": "translated", "value": "Durée + efficacité + phases"}}, "it": {"stringUnit": {"state": "translated", "value": "Durata + efficienza + fasi"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Duração + eficiência + estágios"}}, "ru": {"stringUnit": {"state": "translated", "value": "Длительность + эффективность + стадии"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "时长 + 效率 + 阶段"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "時長 + 效率 + 階段"}}, "pl": {"stringUnit": {"state": "translated", "value": "Czas trwania + wydajność + etapy"}}
+    } },
     "Daily 0–3 proxy": {
       "localizations": {
         "de": {
@@ -66695,6 +66743,9 @@
         }
       }
     },
+    "Early signal": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Frühes Signal"}}, "en": {"stringUnit": {"state": "translated", "value": "Early signal"}}, "es": {"stringUnit": {"state": "translated", "value": "Señal temprana"}}, "fr": {"stringUnit": {"state": "translated", "value": "Signal précoce"}}, "it": {"stringUnit": {"state": "translated", "value": "Segnale precoce"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Sinal antecipado"}}, "ru": {"stringUnit": {"state": "translated", "value": "Ранний сигнал"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "早期信号"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "早期訊號"}}, "pl": {"stringUnit": {"state": "translated", "value": "Wczesny sygnał"}}
+    } },
     "ECG capture (MG, experimental)…": {
       "localizations": {
         "de": {
@@ -66927,6 +66978,9 @@
         }
       }
     },
+    "Effort building": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Anstrengung im Aufbau"}}, "en": {"stringUnit": {"state": "translated", "value": "Effort building"}}, "es": {"stringUnit": {"state": "translated", "value": "Esfuerzo en aumento"}}, "fr": {"stringUnit": {"state": "translated", "value": "Effort en cours"}}, "it": {"stringUnit": {"state": "translated", "value": "Sforzo in creazione"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Esforço em curso"}}, "ru": {"stringUnit": {"state": "translated", "value": "Усилие растёт"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "消耗构建中"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "消耗建立中"}}, "pl": {"stringUnit": {"state": "translated", "value": "Budowanie wysiłku"}}
+    } },
     "EST.": {
       "localizations": {
         "de": {
@@ -67043,6 +67097,9 @@
         }
       }
     },
+    "Experimental algorithms": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Experimentelle Algorithmen"}}, "en": {"stringUnit": {"state": "translated", "value": "Experimental algorithms"}}, "es": {"stringUnit": {"state": "translated", "value": "Algoritos experimentales"}}, "fr": {"stringUnit": {"state": "translated", "value": "Algorithmes expérimentaux"}}, "it": {"stringUnit": {"state": "translated", "value": "Algoritmi sperimentali"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Algoritmos experimentais"}}, "ru": {"stringUnit": {"state": "translated", "value": "Экспериментальные алгоритмы"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "实验性算法"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "實驗性演算法"}}, "pl": {"stringUnit": {"state": "translated", "value": "Algorytmy eksperymentalne"}}
+    } },
     "EXPLORATORY": {
       "localizations": {
         "de": {
@@ -67223,6 +67280,9 @@
         }
       }
     },
+    "Extra / skipped": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Extra / ausgelassen"}}, "en": {"stringUnit": {"state": "translated", "value": "Extra / skipped"}}, "es": {"stringUnit": {"state": "translated", "value": "Extra / omitido"}}, "fr": {"stringUnit": {"state": "translated", "value": "En trop / manqué"}}, "it": {"stringUnit": {"state": "translated", "value": "Extra / saltato"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Extra / pulado"}}, "ru": {"stringUnit": {"state": "translated", "value": "Дополнительно / пропущено"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "额外 / 已跳过"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "額外 / 已跳過"}}, "pl": {"stringUnit": {"state": "translated", "value": "Dodatkowe / pominięte"}}
+    } },
     "Each dot pairs one heartbeat interval with the next. A tight line along the diagonal means a steady beat; a rounder, more spread-out cloud means the timing varied more.": {
       "localizations": {
         "de": {
@@ -79210,6 +79270,9 @@
         }
       }
     },
+    "Hours of sleep": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Schlafstunden"}}, "en": {"stringUnit": {"state": "translated", "value": "Hours of sleep"}}, "es": {"stringUnit": {"state": "translated", "value": "Horas de sueño"}}, "fr": {"stringUnit": {"state": "translated", "value": "Heures de sommeil"}}, "it": {"stringUnit": {"state": "translated", "value": "Ore di sonno"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Horas de sono"}}, "ru": {"stringUnit": {"state": "translated", "value": "Часов сна"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "睡眠小时数"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "睡眠小時數"}}, "pl": {"stringUnit": {"state": "translated", "value": "Godziny snu"}}
+    } },
     "HR %@ · Effort %@": {
       "localizations": {
         "de": {
@@ -79326,6 +79389,9 @@
         }
       }
     },
+    "HR zone": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "HF-Zone"}}, "en": {"stringUnit": {"state": "translated", "value": "HR zone"}}, "es": {"stringUnit": {"state": "translated", "value": "Zona de FC"}}, "fr": {"stringUnit": {"state": "translated", "value": "Zone FC"}}, "it": {"stringUnit": {"state": "translated", "value": "Zona FC"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Zona de FC"}}, "ru": {"stringUnit": {"state": "translated", "value": "Зона пульса"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "心率区间"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "心率區間"}}, "pl": {"stringUnit": {"state": "translated", "value": "Strefa tętna"}}
+    } },
     "HR Zones": {
       "localizations": {
         "de": {
@@ -87459,6 +87525,9 @@
         }
       }
     },
+    "Inbox": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Eingang"}}, "en": {"stringUnit": {"state": "translated", "value": "Inbox"}}, "es": {"stringUnit": {"state": "translated", "value": "Bandeja"}}, "fr": {"stringUnit": {"state": "translated", "value": "Boîte de réception"}}, "it": {"stringUnit": {"state": "translated", "value": "Posta in arrivo"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Caixa de entrada"}}, "ru": {"stringUnit": {"state": "translated", "value": "Входящие"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "收件箱"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "收件匣"}}, "pl": {"stringUnit": {"state": "translated", "value": "Skrzynka odbiorcza"}}
+    } },
     "Idle": {
       "localizations": {
         "de": {
@@ -92040,6 +92109,9 @@
         }
       }
     },
+    "kcal": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "kcal"}}, "en": {"stringUnit": {"state": "translated", "value": "kcal"}}, "es": {"stringUnit": {"state": "translated", "value": "kcal"}}, "fr": {"stringUnit": {"state": "translated", "value": "kcal"}}, "it": {"stringUnit": {"state": "translated", "value": "kcal"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "kcal"}}, "ru": {"stringUnit": {"state": "translated", "value": "ккал"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "千卡"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "大卡"}}, "pl": {"stringUnit": {"state": "translated", "value": "kcal"}}
+    } },
     "KEY METRICS": {
       "localizations": {
         "de": {
@@ -92904,6 +92976,9 @@
         }
       }
     },
+    "Last workouts": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Letzte Workouts"}}, "en": {"stringUnit": {"state": "translated", "value": "Last workouts"}}, "es": {"stringUnit": {"state": "translated", "value": "Últimos entrenamientos"}}, "fr": {"stringUnit": {"state": "translated", "value": "Derniers entraînements"}}, "it": {"stringUnit": {"state": "translated", "value": "Ultimi allenamenti"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Últimos exercícios"}}, "ru": {"stringUnit": {"state": "translated", "value": "Последние тренировки"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "最近锻炼"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "最近鍛鍊"}}, "pl": {"stringUnit": {"state": "translated", "value": "Ostatnie treningi"}}
+    } },
     "LIVE HR ONLY": {
       "localizations": {
         "de": {
@@ -93020,6 +93095,9 @@
         }
       }
     },
+    "Live physiology": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Live-Physiologie"}}, "en": {"stringUnit": {"state": "translated", "value": "Live physiology"}}, "es": {"stringUnit": {"state": "translated", "value": "Fisiología en vivo"}}, "fr": {"stringUnit": {"state": "translated", "value": "Physiologie en direct"}}, "it": {"stringUnit": {"state": "translated", "value": "Fisiologia in diretta"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Fisiologia ao vivo"}}, "ru": {"stringUnit": {"state": "translated", "value": "Физиология в реальном времени"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "实时生理状态"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "即時生理狀態"}}, "pl": {"stringUnit": {"state": "translated", "value": "Fizjologia na żywo"}}
+    } },
     "LIVE SESSION": {
       "localizations": {
         "de": {
@@ -93194,6 +93272,9 @@
         }
       }
     },
+    "Long axis": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Lange Achse"}}, "en": {"stringUnit": {"state": "translated", "value": "Long axis"}}, "es": {"stringUnit": {"state": "translated", "value": "Eje largo"}}, "fr": {"stringUnit": {"state": "translated", "value": "Grand axe"}}, "it": {"stringUnit": {"state": "translated", "value": "Asse lungo"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Eixo longo"}}, "ru": {"stringUnit": {"state": "translated", "value": "Длинная ось"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "长轴"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "長軸"}}, "pl": {"stringUnit": {"state": "translated", "value": "Długa oś"}}
+    } },
     "LOW": {
       "localizations": {
         "de": {
@@ -93310,6 +93391,9 @@
         }
       }
     },
+    "Low signal": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Schwaches Signal"}}, "en": {"stringUnit": {"state": "translated", "value": "Low signal"}}, "es": {"stringUnit": {"state": "translated", "value": "Señal baja"}}, "fr": {"stringUnit": {"state": "translated", "value": "Signal faible"}}, "it": {"stringUnit": {"state": "translated", "value": "Segnale debole"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Sinal baixo"}}, "ru": {"stringUnit": {"state": "translated", "value": "Слабый сигнал"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "信号弱"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "訊號弱"}}, "pl": {"stringUnit": {"state": "translated", "value": "Niski sygnał"}}
+    } },
     "Lab Book": {
       "localizations": {
         "de": {
@@ -101245,6 +101329,9 @@
         }
       }
     },
+    "Method": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Methode"}}, "en": {"stringUnit": {"state": "translated", "value": "Method"}}, "es": {"stringUnit": {"state": "translated", "value": "Método"}}, "fr": {"stringUnit": {"state": "translated", "value": "Méthode"}}, "it": {"stringUnit": {"state": "translated", "value": "Metodo"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Método"}}, "ru": {"stringUnit": {"state": "translated", "value": "Метод"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "方法"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "方法"}}, "pl": {"stringUnit": {"state": "translated", "value": "Metoda"}}
+    } },
     "Day starts": { "localizations": {
       "de": { "stringUnit": { "state": "translated", "value": "Tagesbeginn" } },
       "es": { "stringUnit": { "state": "translated", "value": "El día empieza" } },
@@ -106795,6 +106882,9 @@
         }
       }
     },
+    "NES / HUNT VO2max": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "NES / HUNT VO2max"}}, "en": {"stringUnit": {"state": "translated", "value": "NES / HUNT VO2max"}}, "es": {"stringUnit": {"state": "translated", "value": "VO2max NES / HUNT"}}, "fr": {"stringUnit": {"state": "translated", "value": "VO2max NES / HUNT"}}, "it": {"stringUnit": {"state": "translated", "value": "VO2max NES / HUNT"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "NES/HUNT VO2max"}}, "ru": {"stringUnit": {"state": "translated", "value": "NES / HUNT VO2max"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "NES / HUNT VO2MAX"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "NES / HUNT VO2MAX"}}, "pl": {"stringUnit": {"state": "translated", "value": "NES / HUNT VO2max"}}
+    } },
     "NEW": {
       "localizations": {
         "de": {
@@ -124578,6 +124668,9 @@
         }
       }
     },
+    "Power": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Leistung"}}, "en": {"stringUnit": {"state": "translated", "value": "Power"}}, "es": {"stringUnit": {"state": "translated", "value": "Potencia"}}, "fr": {"stringUnit": {"state": "translated", "value": "Puissance"}}, "it": {"stringUnit": {"state": "translated", "value": "Potenza"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Potência"}}, "ru": {"stringUnit": {"state": "translated", "value": "Мощность"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "功率"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "功率"}}, "pl": {"stringUnit": {"state": "translated", "value": "Moc"}}
+    } },
     "PROVENANCE": {
       "localizations": {
         "de": {
@@ -130915,6 +131008,9 @@
         }
       }
     },
+    "Resting HR + sleep + HRV": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Ruhe-HF + Schlaf + HRV"}}, "en": {"stringUnit": {"state": "translated", "value": "Resting HR + sleep + HRV"}}, "es": {"stringUnit": {"state": "translated", "value": "FC en reposo + sueño + VFC"}}, "fr": {"stringUnit": {"state": "translated", "value": "FC au repos + sommeil + VFC"}}, "it": {"stringUnit": {"state": "translated", "value": "FC a riposo + sonno + HRV"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "FC em repouso + sono + VFC"}}, "ru": {"stringUnit": {"state": "translated", "value": "Пульс покоя + сон + ВСР"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "静息心率 + 睡眠 + HRV"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "靜息心率 + 睡眠 + HRV"}}, "pl": {"stringUnit": {"state": "translated", "value": "Tętno spoczynkowe + sen + HRV"}}
+    } },
     "RESTORATIVE SLEEP": {
       "localizations": {
         "de": {
@@ -131415,6 +131511,9 @@
         }
       }
     },
+    "Round": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Runde"}}, "en": {"stringUnit": {"state": "translated", "value": "Round"}}, "es": {"stringUnit": {"state": "translated", "value": "Ronda"}}, "fr": {"stringUnit": {"state": "translated", "value": "Cycle"}}, "it": {"stringUnit": {"state": "translated", "value": "Giro"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Ronda"}}, "ru": {"stringUnit": {"state": "translated", "value": "Раунд"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "回合"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "回合"}}, "pl": {"stringUnit": {"state": "translated", "value": "Runda"}}
+    } },
     "RSA RESPONSE BY PACE": {
       "localizations": {
         "de": {
@@ -143159,6 +143258,9 @@
         }
       }
     },
+    "Scores": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Werte"}}, "en": {"stringUnit": {"state": "translated", "value": "Scores"}}, "es": {"stringUnit": {"state": "translated", "value": "Puntuaciones"}}, "fr": {"stringUnit": {"state": "translated", "value": "Scores"}}, "it": {"stringUnit": {"state": "translated", "value": "Punteggi"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Pontuações"}}, "ru": {"stringUnit": {"state": "translated", "value": "Показатели"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "分数"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "評分"}}, "pl": {"stringUnit": {"state": "translated", "value": "Wyniki"}}
+    } },
     "SD1 · ms": {
       "localizations": {
         "de": {
@@ -143455,6 +143557,9 @@
         }
       }
     },
+    "Seconds": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Sekunden"}}, "en": {"stringUnit": {"state": "translated", "value": "Seconds"}}, "es": {"stringUnit": {"state": "translated", "value": "Segundos"}}, "fr": {"stringUnit": {"state": "translated", "value": "Secondes"}}, "it": {"stringUnit": {"state": "translated", "value": "Secondi"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Segundos"}}, "ru": {"stringUnit": {"state": "translated", "value": "Секунды"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "秒"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "秒"}}, "pl": {"stringUnit": {"state": "translated", "value": "Sekundy"}}
+    } },
     "SENSOR": {
       "localizations": {
         "de": {
@@ -143513,6 +143618,9 @@
         }
       }
     },
+    "Sensor": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Sensor"}}, "en": {"stringUnit": {"state": "translated", "value": "Sensor"}}, "es": {"stringUnit": {"state": "translated", "value": "Sensor"}}, "fr": {"stringUnit": {"state": "translated", "value": "Capteur"}}, "it": {"stringUnit": {"state": "translated", "value": "Sensore"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Sensor"}}, "ru": {"stringUnit": {"state": "translated", "value": "Датчик"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "传感器"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "感測器"}}, "pl": {"stringUnit": {"state": "translated", "value": "Czujnik"}}
+    } },
     "SESSION DONE": {
       "localizations": {
         "de": {
@@ -143693,6 +143801,9 @@
         }
       }
     },
+    "Short axis": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Kurze Achse"}}, "en": {"stringUnit": {"state": "translated", "value": "Short axis"}}, "es": {"stringUnit": {"state": "translated", "value": "Eje corto"}}, "fr": {"stringUnit": {"state": "translated", "value": "Axe court"}}, "it": {"stringUnit": {"state": "translated", "value": "Asse corto"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Eixo curto"}}, "ru": {"stringUnit": {"state": "translated", "value": "Короткая ось"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "短轴"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "短軸"}}, "pl": {"stringUnit": {"state": "translated", "value": "Krótka oś"}}
+    } },
     "SIGNIFICANT": {
       "localizations": {
         "de": {
@@ -143815,6 +143926,9 @@
         }
       }
     },
+    "Silent guardian": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Stiller Wächter"}}, "en": {"stringUnit": {"state": "translated", "value": "Silent guardian"}}, "es": {"stringUnit": {"state": "translated", "value": "Guardián silencioso"}}, "fr": {"stringUnit": {"state": "translated", "value": "Gardien silencieux"}}, "it": {"stringUnit": {"state": "translated", "value": "Guardiano silenzioso"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Guardião silencioso"}}, "ru": {"stringUnit": {"state": "translated", "value": "Тихий страж"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "静默守护"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "靜默守護"}}, "pl": {"stringUnit": {"state": "translated", "value": "Cichy strażnik"}}
+    } },
     "SLEEP": {
       "localizations": {
         "de": {
@@ -143989,6 +144103,9 @@
         }
       }
     },
+    "Speed": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Geschwindigkeit"}}, "en": {"stringUnit": {"state": "translated", "value": "Speed"}}, "es": {"stringUnit": {"state": "translated", "value": "Velocidad"}}, "fr": {"stringUnit": {"state": "translated", "value": "Vitesse"}}, "it": {"stringUnit": {"state": "translated", "value": "Velocità"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Velocidade"}}, "ru": {"stringUnit": {"state": "translated", "value": "Скорость"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "速度"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "速度"}}, "pl": {"stringUnit": {"state": "translated", "value": "Prędkość"}}
+    } },
     "SPORT": {
       "localizations": {
         "de": {
@@ -144169,6 +144286,9 @@
         }
       }
     },
+    "Strap log": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Strap-Protokoll"}}, "en": {"stringUnit": {"state": "translated", "value": "Strap log"}}, "es": {"stringUnit": {"state": "translated", "value": "Registro de la pulsera"}}, "fr": {"stringUnit": {"state": "translated", "value": "Journal du bracelet"}}, "it": {"stringUnit": {"state": "translated", "value": "Registro fascia"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Registo de correia"}}, "ru": {"stringUnit": {"state": "translated", "value": "Журнал браслета"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "手环日志"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "手環日誌"}}, "pl": {"stringUnit": {"state": "translated", "value": "Dziennik paska"}}
+    } },
     "STREAMING": {
       "localizations": {
         "de": {
@@ -144285,6 +144405,9 @@
         }
       }
     },
+    "Stronger signal": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Stärkeres Signal"}}, "en": {"stringUnit": {"state": "translated", "value": "Stronger signal"}}, "es": {"stringUnit": {"state": "translated", "value": "Señal más fuerte"}}, "fr": {"stringUnit": {"state": "translated", "value": "Signal plus fort"}}, "it": {"stringUnit": {"state": "translated", "value": "Segnale più forte"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Sinal mais forte"}}, "ru": {"stringUnit": {"state": "translated", "value": "Сигнал сильнее"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "更强信号"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "訊號更強"}}, "pl": {"stringUnit": {"state": "translated", "value": "Silniejszy sygnał"}}
+    } },
     "SYNCING %lld": {
       "localizations": {
         "de": {
@@ -163213,6 +163336,9 @@
         }
       }
     },
+    "Test modes": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Testmodi"}}, "en": {"stringUnit": {"state": "translated", "value": "Test modes"}}, "es": {"stringUnit": {"state": "translated", "value": "Modos de prueba"}}, "fr": {"stringUnit": {"state": "translated", "value": "Modes de test"}}, "it": {"stringUnit": {"state": "translated", "value": "Modalità di test"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Modos de teste"}}, "ru": {"stringUnit": {"state": "translated", "value": "Тестовые режимы"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "测试模式"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "測試模式"}}, "pl": {"stringUnit": {"state": "translated", "value": "Tryby testowe"}}
+    } },
     "THE BASICS": {
       "localizations": {
         "de": {
@@ -163271,6 +163397,9 @@
         }
       }
     },
+    "The basics": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Die Grundlagen"}}, "en": {"stringUnit": {"state": "translated", "value": "The basics"}}, "es": {"stringUnit": {"state": "translated", "value": "Lo básico"}}, "fr": {"stringUnit": {"state": "translated", "value": "Les bases"}}, "it": {"stringUnit": {"state": "translated", "value": "Le basi"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "O básico"}}, "ru": {"stringUnit": {"state": "translated", "value": "Основы"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "基础信息"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "基礎資訊"}}, "pl": {"stringUnit": {"state": "translated", "value": "Podstawy"}}
+    } },
     "THE ONE RULE": {
       "localizations": {
         "de": {
@@ -163329,6 +163458,9 @@
         }
       }
     },
+    "The one rule": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Die eine Regel"}}, "en": {"stringUnit": {"state": "translated", "value": "The one rule"}}, "es": {"stringUnit": {"state": "translated", "value": "La única regla"}}, "fr": {"stringUnit": {"state": "translated", "value": "La seule règle"}}, "it": {"stringUnit": {"state": "translated", "value": "L'unica regola"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "A única regra"}}, "ru": {"stringUnit": {"state": "translated", "value": "Главное правило"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "唯一的规则"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "唯一的規則"}}, "pl": {"stringUnit": {"state": "translated", "value": "Jedna zasada"}}
+    } },
     "THE THREE SCORES": {
       "localizations": {
         "de": {
@@ -163387,6 +163519,9 @@
         }
       }
     },
+    "The three scores": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Die drei Werte"}}, "en": {"stringUnit": {"state": "translated", "value": "The three scores"}}, "es": {"stringUnit": {"state": "translated", "value": "Las tres puntuaciones"}}, "fr": {"stringUnit": {"state": "translated", "value": "Les trois scores"}}, "it": {"stringUnit": {"state": "translated", "value": "I tre punteggi"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "As três pontuações"}}, "ru": {"stringUnit": {"state": "translated", "value": "Три показателя"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "三个评分"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "三個評分"}}, "pl": {"stringUnit": {"state": "translated", "value": "Trzy wyniki"}}
+    } },
     "TIME": {
       "localizations": {
         "de": {
@@ -163503,6 +163638,9 @@
         }
       }
     },
+    "Typical effort": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Typische Anstrengung"}}, "en": {"stringUnit": {"state": "translated", "value": "Typical effort"}}, "es": {"stringUnit": {"state": "translated", "value": "Esfuerzo típico"}}, "fr": {"stringUnit": {"state": "translated", "value": "Effort typique"}}, "it": {"stringUnit": {"state": "translated", "value": "Sforzo tipico"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Esforço típico"}}, "ru": {"stringUnit": {"state": "translated", "value": "Типичное усилие"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "典型消耗"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "典型消耗"}}, "pl": {"stringUnit": {"state": "translated", "value": "Typowy wysiłek"}}
+    } },
     "Tag a few sessions of the same activity and NOOP will learn its personal recovery cost.": {
       "localizations": {
         "de": {
@@ -176524,6 +176662,9 @@
         }
       }
     },
+    "What it's great at": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Worin sie glänzt"}}, "en": {"stringUnit": {"state": "translated", "value": "What it's great at"}}, "es": {"stringUnit": {"state": "translated", "value": "En qué destaca"}}, "fr": {"stringUnit": {"state": "translated", "value": "Ce en quoi elle excelle"}}, "it": {"stringUnit": {"state": "translated", "value": "In cosa eccelle"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "No que é óptimo"}}, "ru": {"stringUnit": {"state": "translated", "value": "В чём они хороши"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "它擅长什么"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "它擅長什麼"}}, "pl": {"stringUnit": {"state": "translated", "value": "W czym jest dobry"}}
+    } },
     "WHAT MOVES YOU ›": {
       "localizations": {
         "de": {
@@ -176640,6 +176781,9 @@
         }
       }
     },
+    "What the watch can do": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Was die Uhr kann"}}, "en": {"stringUnit": {"state": "translated", "value": "What the watch can do"}}, "es": {"stringUnit": {"state": "translated", "value": "Qué puede hacer el reloj"}}, "fr": {"stringUnit": {"state": "translated", "value": "Ce que la montre peut faire"}}, "it": {"stringUnit": {"state": "translated", "value": "Cosa può fare l'orologio"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "O que pode fazer o relógio"}}, "ru": {"stringUnit": {"state": "translated", "value": "Что могут часы"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "手表能做什么"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "手錶能做什麼"}}, "pl": {"stringUnit": {"state": "translated", "value": "Co może zrobić zegarek"}}
+    } },
     "WHAT TO EXPECT": {
       "localizations": {
         "de": {
@@ -176820,6 +176964,9 @@
         }
       }
     },
+    "Where it's lighter than a strap": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Wo sie leichter ist als ein Strap"}}, "en": {"stringUnit": {"state": "translated", "value": "Where it's lighter than a strap"}}, "es": {"stringUnit": {"state": "translated", "value": "Dónde es más limitado que una pulsera"}}, "fr": {"stringUnit": {"state": "translated", "value": "Où elle est plus légère qu'un bracelet"}}, "it": {"stringUnit": {"state": "translated", "value": "Dove è più carente di una fascia"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Onde é mais leve que uma correia"}}, "ru": {"stringUnit": {"state": "translated", "value": "Где они уступают браслету"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "在哪些方面比手环更薄弱"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "在哪些方面比手環更薄弱"}}, "pl": {"stringUnit": {"state": "translated", "value": "Gdzie jest lżejszy niż pasek"}}
+    } },
     "WHOOP 4.0 is tested and works end to end. WHOOP 5.0/MG is newer: live heart rate works today, but deeper metrics (recovery, strain, sleep) for 5/MG are still being figured out. NOOP always tells you what's live versus still building.": {
       "localizations": {
         "de": {
@@ -178155,6 +178302,9 @@
         }
       }
     },
+    "Workout in progress": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Workout läuft"}}, "en": {"stringUnit": {"state": "translated", "value": "Workout in progress"}}, "es": {"stringUnit": {"state": "translated", "value": "Entrenamiento en curso"}}, "fr": {"stringUnit": {"state": "translated", "value": "Entraînement en cours"}}, "it": {"stringUnit": {"state": "translated", "value": "Allenamento in corso"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Exercício em curso"}}, "ru": {"stringUnit": {"state": "translated", "value": "Тренировка выполняется"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "锻炼进行中"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "鍛鍊進行中"}}, "pl": {"stringUnit": {"state": "translated", "value": "Trening w toku"}}
+    } },
     "Waist (optional)": {
       "localizations": {
         "de": {
@@ -185795,6 +185945,9 @@
         }
       }
     },
+    "Your daily scores": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Deine Tageswerte"}}, "en": {"stringUnit": {"state": "translated", "value": "Your daily scores"}}, "es": {"stringUnit": {"state": "translated", "value": "Tus puntuaciones diarias"}}, "fr": {"stringUnit": {"state": "translated", "value": "Vos scores quotidiens"}}, "it": {"stringUnit": {"state": "translated", "value": "I tuoi punteggi giornalieri"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "As suas pontuações diárias"}}, "ru": {"stringUnit": {"state": "translated", "value": "Ваши ежедневные показатели"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "你的每日评分"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "你的每日評分"}}, "pl": {"stringUnit": {"state": "translated", "value": "Twoje dzienne wyniki"}}
+    } },
     "YOUR READING": {
       "localizations": {
         "de": {
@@ -185853,6 +186006,9 @@
         }
       }
     },
+    "Your reading": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Deine Messung"}}, "en": {"stringUnit": {"state": "translated", "value": "Your reading"}}, "es": {"stringUnit": {"state": "translated", "value": "Tu lectura"}}, "fr": {"stringUnit": {"state": "translated", "value": "Votre mesure"}}, "it": {"stringUnit": {"state": "translated", "value": "La tua lettura"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "A sua leitura"}}, "ru": {"stringUnit": {"state": "translated", "value": "Ваше показание"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "你的读数"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "你的讀數"}}, "pl": {"stringUnit": {"state": "translated", "value": "Twój odczyt"}}
+    } },
     "Yes": {
       "localizations": {
         "de": {
@@ -206728,6 +206884,9 @@
         }
       }
     },
+    "What NOOP reads": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Was NOOP liest"}}, "en": {"stringUnit": {"state": "translated", "value": "What NOOP reads"}}, "es": {"stringUnit": {"state": "translated", "value": "Qué lee NOOP"}}, "fr": {"stringUnit": {"state": "translated", "value": "Ce que NOOP lit"}}, "it": {"stringUnit": {"state": "translated", "value": "Cosa legge NOOP"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "O que o NOOP lê"}}, "ru": {"stringUnit": {"state": "translated", "value": "Что считывает NOOP"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "NOOP 读取的内容"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "NOOP 讀取的內容"}}, "pl": {"stringUnit": {"state": "translated", "value": "Co czyta NOOP"}}
+    } },
     "Feature": {
       "localizations": {
         "de": {
@@ -206902,6 +207061,39 @@
         }
       }
     },
+    "On": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "An"}}, "en": {"stringUnit": {"state": "translated", "value": "On"}}, "es": {"stringUnit": {"state": "translated", "value": "Activado"}}, "fr": {"stringUnit": {"state": "translated", "value": "Activé"}}, "it": {"stringUnit": {"state": "translated", "value": "Attivo"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Ativo"}}, "ru": {"stringUnit": {"state": "translated", "value": "Вкл"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "开启"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "開啟"}}, "pl": {"stringUnit": {"state": "translated", "value": "Wł."}}
+    } },
+    "New": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Neu"}}, "en": {"stringUnit": {"state": "translated", "value": "New"}}, "es": {"stringUnit": {"state": "translated", "value": "Nuevo"}}, "fr": {"stringUnit": {"state": "translated", "value": "Nouveau"}}, "it": {"stringUnit": {"state": "translated", "value": "Nuovo"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Novo"}}, "ru": {"stringUnit": {"state": "translated", "value": "Новое"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "新"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "新"}}, "pl": {"stringUnit": {"state": "translated", "value": "Nowy"}}
+    } },
+    "Earlier": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Früher"}}, "en": {"stringUnit": {"state": "translated", "value": "Earlier"}}, "es": {"stringUnit": {"state": "translated", "value": "Antes"}}, "fr": {"stringUnit": {"state": "translated", "value": "Plus tôt"}}, "it": {"stringUnit": {"state": "translated", "value": "Prima"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Anteriores"}}, "ru": {"stringUnit": {"state": "translated", "value": "Ранее"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "更早"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "更早"}}, "pl": {"stringUnit": {"state": "translated", "value": "Wcześniej"}}
+    } },
+    "Significant": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Signifikant"}}, "en": {"stringUnit": {"state": "translated", "value": "Significant"}}, "es": {"stringUnit": {"state": "translated", "value": "Significativo"}}, "fr": {"stringUnit": {"state": "translated", "value": "Significatif"}}, "it": {"stringUnit": {"state": "translated", "value": "Significativo"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Significativo"}}, "ru": {"stringUnit": {"state": "translated", "value": "Значимо"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "显著"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "顯著"}}, "pl": {"stringUnit": {"state": "translated", "value": "Istotne"}}
+    } },
+    "Local only": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Nur lokal"}}, "en": {"stringUnit": {"state": "translated", "value": "Local only"}}, "es": {"stringUnit": {"state": "translated", "value": "Solo local"}}, "fr": {"stringUnit": {"state": "translated", "value": "Local uniquement"}}, "it": {"stringUnit": {"state": "translated", "value": "Solo locale"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Somente local"}}, "ru": {"stringUnit": {"state": "translated", "value": "Только локально"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "仅本地"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "僅本地"}}, "pl": {"stringUnit": {"state": "translated", "value": "Tylko lokalne"}}
+    } },
+    "Live HR only": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Nur Live-HF"}}, "en": {"stringUnit": {"state": "translated", "value": "Live HR only"}}, "es": {"stringUnit": {"state": "translated", "value": "Solo FC en vivo"}}, "fr": {"stringUnit": {"state": "translated", "value": "FC en direct uniquement"}}, "it": {"stringUnit": {"state": "translated", "value": "Solo FC in diretta"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Apenas FC ao vivo"}}, "ru": {"stringUnit": {"state": "translated", "value": "Только пульс в реальном времени"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "仅实时心率"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "僅即時心率"}}, "pl": {"stringUnit": {"state": "translated", "value": "Tylko tętno na żywo"}}
+    } },
+    "Full bond": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Volle Kopplung"}}, "en": {"stringUnit": {"state": "translated", "value": "Full bond"}}, "es": {"stringUnit": {"state": "translated", "value": "Vínculo completo"}}, "fr": {"stringUnit": {"state": "translated", "value": "Liaison complète"}}, "it": {"stringUnit": {"state": "translated", "value": "Legame completo"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Vinculação completa"}}, "ru": {"stringUnit": {"state": "translated", "value": "Полное сопряжение"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "完全绑定"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "完全綁定"}}, "pl": {"stringUnit": {"state": "translated", "value": "Pełne powiązanie"}}
+    } },
+    "Exploratory": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Explorativ"}}, "en": {"stringUnit": {"state": "translated", "value": "Exploratory"}}, "es": {"stringUnit": {"state": "translated", "value": "Exploratorio"}}, "fr": {"stringUnit": {"state": "translated", "value": "Exploratoire"}}, "it": {"stringUnit": {"state": "translated", "value": "Esplorativo"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Exploratório"}}, "ru": {"stringUnit": {"state": "translated", "value": "Экспериментально"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "探索性"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "探索性"}}, "pl": {"stringUnit": {"state": "translated", "value": "Badawczy"}}
+    } },
+    "How your straps compare": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "So schneiden deine Bänder ab"}}, "en": {"stringUnit": {"state": "translated", "value": "How your straps compare"}}, "es": {"stringUnit": {"state": "translated", "value": "Cómo se comparan tus pulseras"}}, "fr": {"stringUnit": {"state": "translated", "value": "Comparaison de vos bracelets"}}, "it": {"stringUnit": {"state": "translated", "value": "Come si confrontano le tue fasce"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Como se comparam as tuas braceletes"}}, "ru": {"stringUnit": {"state": "translated", "value": "Сравнение ваших браслетов"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "手环对比"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "手環對比"}}, "pl": {"stringUnit": {"state": "translated", "value": "Porównanie twoich opasek"}}
+    } },
+    "Your bands": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Deine Bänder"}}, "en": {"stringUnit": {"state": "translated", "value": "Your bands"}}, "es": {"stringUnit": {"state": "translated", "value": "Tus pulseras"}}, "fr": {"stringUnit": {"state": "translated", "value": "Vos bracelets"}}, "it": {"stringUnit": {"state": "translated", "value": "Le tue fasce"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "As tuas braceletes"}}, "ru": {"stringUnit": {"state": "translated", "value": "Ваши браслеты"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "你的手环"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "你的手環"}}, "pl": {"stringUnit": {"state": "translated", "value": "Twoje paski"}}
+    } },
+    "Legend": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "Legende"}}, "en": {"stringUnit": {"state": "translated", "value": "Legend"}}, "es": {"stringUnit": {"state": "translated", "value": "Leyenda"}}, "fr": {"stringUnit": {"state": "translated", "value": "Légende"}}, "it": {"stringUnit": {"state": "translated", "value": "Legenda"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Legenda"}}, "ru": {"stringUnit": {"state": "translated", "value": "Обозначения"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "图例"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "圖例"}}, "pl": {"stringUnit": {"state": "translated", "value": "Legenda"}}
+    } },
     "What each strap can read live, and what needs an import.": {
       "localizations": {
         "de": {
@@ -218584,6 +218776,9 @@
     "WHOOP 5/MG connected.": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG verbunden."}},"es":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG conectado."}},"fr":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG connecté."}},"pt-PT":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG ligado."}},"it":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG collegato."}},"pl":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG połączony."}},"ru":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG подключён."}},"zh-Hans":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG 已连接。"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"WHOOP 5/MG 已連接。"}}}},
     "Connect your WHOOP 5/MG to start a capture.": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"Verbinde dein WHOOP 5/MG, um eine Aufnahme zu starten."}},"es":{"stringUnit":{"state":"translated","value":"Conecta tu WHOOP 5/MG para iniciar una captura."}},"fr":{"stringUnit":{"state":"translated","value":"Connectez votre WHOOP 5/MG pour lancer une capture."}},"pt-PT":{"stringUnit":{"state":"translated","value":"Ligue o WHOOP 5/MG para iniciar uma captura."}},"it":{"stringUnit":{"state":"translated","value":"Collega il tuo WHOOP 5/MG per avviare un'acquisizione."}},"pl":{"stringUnit":{"state":"translated","value":"Połącz WHOOP 5/MG, aby rozpocząć nagrywanie."}},"ru":{"stringUnit":{"state":"translated","value":"Подключите WHOOP 5/MG, чтобы начать запись."}},"zh-Hans":{"stringUnit":{"state":"translated","value":"连接你的 WHOOP 5/MG 以开始采集。"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"連接你的 WHOOP 5/MG 以開始擷取。"}}}},
     "5/MG PROTOCOL DIAGNOSTICS": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"5/MG-PROTOKOLLDIAGNOSE"}},"es":{"stringUnit":{"state":"translated","value":"DIAGNÓSTICO DEL PROTOCOLO 5/MG"}},"fr":{"stringUnit":{"state":"translated","value":"DIAGNOSTICS DU PROTOCOLE 5/MG"}},"pt-PT":{"stringUnit":{"state":"translated","value":"DIAGNÓSTICO DO PROTOCOLO 5/MG"}},"it":{"stringUnit":{"state":"translated","value":"DIAGNOSTICA PROTOCOLLO 5/MG"}},"pl":{"stringUnit":{"state":"translated","value":"DIAGNOSTYKA PROTOKOŁU 5/MG"}},"ru":{"stringUnit":{"state":"translated","value":"ДИАГНОСТИКА ПРОТОКОЛА 5/MG"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"5/MG 协议诊断"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"5/MG 協定診斷"}}}},
+    "5/MG protocol diagnostics": { "localizations": {
+      "de": {"stringUnit": {"state": "translated", "value": "5/MG-Protokolldiagnose"}}, "en": {"stringUnit": {"state": "translated", "value": "5/MG protocol diagnostics"}}, "es": {"stringUnit": {"state": "translated", "value": "Diagnóstico del protocolo 5/MG"}}, "fr": {"stringUnit": {"state": "translated", "value": "Diagnostics du protocole 5/MG"}}, "it": {"stringUnit": {"state": "translated", "value": "Diagnostica protocollo 5/MG"}}, "pt-PT": {"stringUnit": {"state": "translated", "value": "Diagnóstico do protocolo 5/MG"}}, "ru": {"stringUnit": {"state": "translated", "value": "Диагностика протокола 5/MG"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "5/MG 协议诊断"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "5/MG 協定診斷"}}, "pl": {"stringUnit": {"state": "translated", "value": "Diagnostyka protokołu 5/MG"}}
+    } },
     "Developer tools for unmapped protocol features. None of these are required for normal WHOOP 5/MG recording, history sync, or the bounded Raw Data Collector.": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"Entwicklerwerkzeuge für nicht zugeordnete Protokollfunktionen. Für normale Aufnahme, Verlauf und Rohdaten-Collector nicht erforderlich."}},"es":{"stringUnit":{"state":"translated","value":"Herramientas para funciones de protocolo sin asignar. No son necesarias para el uso normal."}},"fr":{"stringUnit":{"state":"translated","value":"Outils pour les fonctions de protocole non identifiées. Ils ne sont pas requis pour l’usage normal."}},"pt-PT":{"stringUnit":{"state":"translated","value":"Ferramentas para funções de protocolo não identificadas. Não são necessárias para o uso normal."}},"it":{"stringUnit":{"state":"translated","value":"Strumenti per sviluppatori per funzioni di protocollo non mappate. Nessuno è necessario per la normale registrazione WHOOP 5/MG, la sincronizzazione della cronologia o il Raccoglitore dati grezzi."}},"pl":{"stringUnit":{"state":"translated","value":"Narzędzia deweloperskie do niezmapowanych funkcji protokołu. Żadne z nich nie są wymagane do zwykłego nagrywania WHOOP 5/MG, synchronizacji historii ani Kolektora danych surowych."}},"ru":{"stringUnit":{"state":"translated","value":"Инструменты разработчика для неразобранных функций протокола. Ничего из этого не требуется для обычной записи WHOOP 5/MG, синхронизации истории или Сборщика сырых данных."}},"zh-Hans":{"stringUnit":{"state":"translated","value":"用于未映射协议功能的开发者工具。正常的 WHOOP 5/MG 记录、历史同步和原始数据采集器都不需要这些。"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"用於未對應協定功能的開發者工具。正常的 WHOOP 5/MG 記錄、歷史同步與原始資料收集器都不需要這些。"}}}},
     "Protocol probes": {"shouldTranslate":false,"localizations":{"de":{"stringUnit":{"state":"translated","value":"Protokolltests"}},"es":{"stringUnit":{"state":"translated","value":"Sondas de protocolo"}},"fr":{"stringUnit":{"state":"translated","value":"Sondes de protocole"}},"pt-PT":{"stringUnit":{"state":"translated","value":"Sondas de protocolo"}},"it":{"stringUnit":{"state":"translated","value":"Sonde di protocollo"}},"pl":{"stringUnit":{"state":"translated","value":"Sondy protokołu"}},"ru":{"stringUnit":{"state":"translated","value":"Пробы протокола"}},"zh-Hans":{"stringUnit":{"state":"translated","value":"协议探测"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"協定探測"}}}},
     "Sends experimental protocol queries and records replies in the strap log. Also enables the experimental 5/MG strap alarm.": {"shouldTranslate":true,"localizations":{"de":{"stringUnit":{"state":"translated","value":"Sendet experimentelle Protokollabfragen und protokolliert die Antworten im Strap-Log. Aktiviert auch den experimentellen 5/MG-Strapalarm."}},"es":{"stringUnit":{"state":"translated","value":"Envía consultas de protocolo experimentales y registra las respuestas en el registro de la pulsera. También habilita la alarma experimental de la pulsera 5/MG."}},"fr":{"stringUnit":{"state":"translated","value":"Envoie des requêtes de protocole expérimentales et consigne les réponses dans le journal du bracelet. Active aussi l’alarme expérimentale du bracelet 5/MG."}},"pt-PT":{"stringUnit":{"state":"translated","value":"Envia consultas experimentais de protocolo e regista as respostas no diário da pulseira. Também ativa o alarme experimental da pulseira 5/MG."}},"it":{"stringUnit":{"state":"translated","value":"Invia richieste di protocollo sperimentali e registra le risposte nel log della fascia. Abilita anche la sveglia sperimentale della fascia 5/MG."}},"pl":{"stringUnit":{"state":"translated","value":"Wysyła eksperymentalne zapytania protokołu i zapisuje odpowiedzi w dzienniku opaski. Włącza też eksperymentalny alarm opaski 5/MG."}},"ru":{"stringUnit":{"state":"translated","value":"Отправляет экспериментальные запросы протокола и записывает ответы в журнал браслета. Также включает экспериментальный будильник браслета 5/MG."}},"zh-Hans":{"stringUnit":{"state":"translated","value":"发送实验性协议查询并将回复记录到手环日志中。还会启用实验性的 5/MG 手环闹钟。"}},"zh-Hant":{"stringUnit":{"state":"translated","value":"傳送實驗性協定查詢並將回覆記錄到手環日誌中。也會啟用實驗性的 5/MG 手環鬧鐘。"}}}},

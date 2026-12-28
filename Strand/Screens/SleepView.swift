@@ -136,7 +136,7 @@ struct SleepView: View {
     @AppStorage(SleepLayoutPrefs.hiddenKey) private var sleepHiddenSectionsRaw = ""
     @State private var showSleepCustomize = false
     /// The hero sits on the night photo while this is on, and on the plain page when it is off (#1319).
-    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = SceneBackgroundPrefs.defaultEnabled
     @Environment(\.colorScheme) private var colorScheme
 
     /// The analytical cards to render, in saved order minus the hidden set.
@@ -158,7 +158,6 @@ struct SleepView: View {
         // Night scene is a FIXED ScrollView topBackground (Home sky pattern): edge-to-edge under the
         // status bar and stable on overscroll — pulling to the top reveals the scene, not surfaceBase.
         ScreenScaffold(title: resolved == nil ? "Sleep" : nil,
-                       subtitle: resolved == nil ? "Last night, read in two seconds." : nil,
                        // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header), builds trailing trend/ledger cards on demand. Combined
                        // with dropping the top-level LiveState observation (the sleep-mark card + the
@@ -537,7 +536,7 @@ struct SleepView: View {
         }
     }
 
-    /// Immersive Rest-world hero: compact Bevel-like hierarchy — centered "Sleep", muted circular
+    /// Immersive Rest-world hero: compact Bevel-like hierarchy — the page title, a flat circular
     /// performance ring, state word, source badge. Night scene lives on ScreenScaffold.topBackground
     /// (fixed under the status bar); this column only owns the readable content. Presentation-only.
     @ViewBuilder
@@ -546,10 +545,10 @@ struct SleepView: View {
         let score = performanceScore(for: night)
         VStack(spacing: 0) {
             Text("Sleep")
-                .font(StrandFont.rounded(24, weight: .semibold))
+                .font(StrandFont.rounded(28))
                 .foregroundStyle(StrandPalette.textPrimary)
-                .readoutShadow(opacity: 0.35, radius: 5)
-                .padding(.top, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)   // the hero bleeds by 16pt each side, the title keeps the page margin
                 .accessibilityAddTraits(.isHeader)
 
             if let score {
@@ -723,7 +722,7 @@ struct SleepView: View {
         NoopCard(padding: NoopMetrics.cardInnerPadding, tint: StrandPalette.restColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
                 HStack {
-                    SectionHeader("Naps", overline: "Daytime sleep", trailing: nil)
+                    SectionHeader("Naps", trailing: nil)
                     Spacer(minLength: 8)
                     Button { addNap = AddNapSeed(forNight: night) } label: {
                         Label("Add nap", systemImage: "plus.circle.fill")
@@ -1376,10 +1375,10 @@ struct SleepView: View {
         }
     }
 
-    // MARK: - WHOOP stage rows (swatch + UPPERCASE stage + coloured % + bar + duration)
+    // MARK: - WHOOP stage rows (swatch + stage + coloured % + bar + duration)
 
     /// The four stage rows that replace the old footer "label · value" grid, read like WHOOP's sleep
-    /// detail: a colour swatch, the UPPERCASE stage name, the share-of-night % in the stage colour, a
+    /// detail: a colour swatch, the stage name, the share-of-night % in the stage colour, a
     /// proportional bar in the stage colour over a faint track, and the right-aligned duration. Same data
     /// as the prior footer (`s.rem` / `s.deep` / `s.light` / `s.awake` over `s.total`) — no new numbers.
     @ViewBuilder
@@ -1421,9 +1420,8 @@ struct SleepView: View {
                 .fill(color)
                 .frame(width: 12, height: 12)
                 .accessibilityHidden(true)
-            Text(stage.label.uppercased())
+            Text(stage.label)
                 .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 56, alignment: .leading)
             Text("\(percent)%")
@@ -1523,9 +1521,8 @@ struct SleepView: View {
                 Text(durationText(s.asleep))
                     .font(StrandFont.number(26))
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text("HOURS OF SLEEP")
+                Text("Hours of sleep")
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let t = stageTypical(nil) {
                     Text("typically \(durationText(t.mean))")
@@ -1537,9 +1534,8 @@ struct SleepView: View {
                 Text(durationText(restorative))
                     .font(StrandFont.number(26))
                     .foregroundStyle(StrandPalette.sleepREM)
-                Text("RESTORATIVE SLEEP")
+                Text("Restorative Sleep")
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let t = restorativeTypical() {
                     Text("typically \(durationText(t))")
@@ -1641,9 +1637,8 @@ struct SleepView: View {
         let dimmed = selectedStage != nil && !isSelected
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text(stage.label.uppercased())
+                Text(stage.label)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("\(percent)%")
                     .font(StrandFont.captionNumber)
@@ -2259,7 +2254,7 @@ private struct SleepPerformanceNightScene: View {
     /// #1319: honour the Settings "Day-cycle background" toggle on the Sleep tab too. The bundled
     /// moonlit-lake scene used to draw unconditionally here, so an iOS user who turned the toggle off
     /// still saw it on Sleep — while Home/Today (and the Android Sleep screen) already went plain.
-    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = SceneBackgroundPrefs.defaultEnabled
 
     var body: some View {
         if showDayCycleBackground { nightScene } else { StrandPalette.surfaceBase }

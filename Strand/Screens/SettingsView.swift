@@ -141,9 +141,9 @@ struct SettingsView: View {
     // Chrome accent colour (mint / WHOOP blue / custom). Chrome only — never the data colour worlds.
     @AppStorage(AccentColor.storageKey) private var accentRaw = AccentColor.mint.rawValue
     @AppStorage(AccentColor.customHexKey) private var accentCustomHex = AccentColor.defaultCustomHex
-    // Day-cycle scene backdrop behind Today (#698). Default ON. Off swaps the scene for a plain dark
+    // Day-cycle scene backdrop behind Today (#698). Default OFF. Off swaps the scene for a plain dark
     // canvas. TodayView reads the same key to gate its SceneScreenBackground.
-    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = SceneBackgroundPrefs.defaultEnabled
     // "Sky behind cards" (default ON): extend the day-cycle sky behind the whole Today scroll so
     // Card transparency reveals it under every card. User-toggleable below. Mirrors Kotlin NoopPrefs.skyBehindCards.
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = true
@@ -257,7 +257,6 @@ struct SettingsView: View {
 
     var body: some View {
         ScreenScaffold(title: "Settings",
-                       subtitle: "Your numbers, your strap, and how NOOP works. All on \(Platform.deviceNounPhrase).",
                        // The day-of-sky liquid backdrop, matching Today / Health / Sleep / Trends / Devices:
                        // a fixed, full-bleed time-of-day sky behind the scroll content (it does not scroll).
                        // Settings' own frosted cards sit on the dark canvas below the sky band, unchanged.
@@ -1296,7 +1295,7 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 rowDivider
-                // MARK: Day-cycle background — the time-of-day scene behind Today (#698). On by default.
+                // MARK: Day-cycle background — the time-of-day scene behind Today (#698). Off by default.
                 // Off swaps it for the plain dark canvas for people who find the moving scene distracting.
                 Toggle(isOn: $showDayCycleBackground) {
                     Text("Day-cycle background")
@@ -1440,7 +1439,7 @@ struct SettingsView: View {
                 // MARK: Strap log — a Settings shortcut so people don't have to hunt for it on the Live
                 // screen (#507: couldn't find it on Mac; #509: same on iPhone). Same text as the Live card.
                 HStack(spacing: 12) {
-                    Text("STRAP LOG").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                    Text("Strap log").font(StrandFont.overline)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Spacer()
                     Button("Copy") { PlatformPasteboard.copy(live.exportableLogText()) }
@@ -2367,7 +2366,7 @@ struct SettingsView: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                     StatePill("v\(bundleVersionString)", tone: .neutral, showsDot: false)
                     Spacer()
-                    NoopButton("What's new", systemImage: "sparkles", kind: .secondary) {
+                    NoopButton("What's new", systemImage: "megaphone", kind: .secondary) {
                         showWhatsNew = true
                     }
                 }
@@ -2852,7 +2851,7 @@ private struct SettingsDisclosureGroup<Content: View>: View {
 
 // MARK: - Section card
 
-/// A grouped settings card: a "Settings" overline + icon + title header, an explanatory blurb,
+/// A grouped settings card: an icon + title header, an explanatory blurb,
 /// then content. The surface stays neutral; accent blue is reserved for the icon and controls.
 private struct SettingsSection<Content: View>: View {
     let icon: String
@@ -2863,16 +2862,13 @@ private struct SettingsSection<Content: View>: View {
     var body: some View {
         StrandCard(padding: NoopMetrics.space5) {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Settings").strandOverline()
-                    HStack(spacing: NoopMetrics.space2 + 2) {
-                        Image(systemName: icon)
-                            .foregroundStyle(StrandPalette.accent)
-                            .accessibilityHidden(true)
-                        Text(title)
-                            .font(StrandFont.title2)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
+                HStack(spacing: NoopMetrics.space2 + 2) {
+                    Image(systemName: icon)
+                        .foregroundStyle(StrandPalette.accent)
+                        .accessibilityHidden(true)
+                    Text(title)
+                        .font(StrandFont.title2)
+                        .foregroundStyle(StrandPalette.textPrimary)
                 }
                 Text(blurb)
                     .font(StrandFont.subhead)
@@ -3072,8 +3068,7 @@ struct StepsCalibrationSheet: View {
     private var header: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("STEPS ESTIMATE").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("Steps estimate").font(StrandFont.overline)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Calibrate your steps").font(StrandFont.rounded(26, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)

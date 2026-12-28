@@ -82,7 +82,7 @@ struct XiaomiBandView: View {
         var label: String {
             switch self {
             case .week: return String(localized: "W"); case .month: return String(localized: "M"); case .quarter: return String(localized: "3M")
-            case .half: return String(localized: "6M"); case .year: return String(localized: "1Y"); case .all: return String(localized: "ALL")
+            case .half: return String(localized: "6M"); case .year: return String(localized: "1Y"); case .all: return String(localized: "All")
             }
         }
         var days: Int? {
@@ -93,8 +93,8 @@ struct XiaomiBandView: View {
         }
         var caption: String {
             switch self {
-            case .week: return String(localized: "7 DAYS"); case .month: return String(localized: "30 DAYS"); case .quarter: return String(localized: "90 DAYS")
-            case .half: return String(localized: "180 DAYS"); case .year: return String(localized: "365 DAYS"); case .all: return String(localized: "ALL TIME")
+            case .week: return String(localized: "7 days"); case .month: return String(localized: "30 days"); case .quarter: return String(localized: "90 days")
+            case .half: return String(localized: "180 days"); case .year: return String(localized: "365 days"); case .all: return String(localized: "All time")
             }
         }
         var name: String {
@@ -269,7 +269,7 @@ struct XiaomiBandView: View {
            decoded.intervals.count >= 2 {
             let s = decoded.stages
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                SectionHeader("Last sleep", overline: "Hypnogram",
+                SectionHeader("Last sleep",
                               trailing: Self.nightFormatter.string(from: Date(timeIntervalSince1970: TimeInterval(night.startTs))))
                 ChartCard(
                     title: "Stage breakdown",

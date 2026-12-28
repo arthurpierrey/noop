@@ -26,6 +26,7 @@ struct TermsGateView: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                         .multilineTextAlignment(.center)
                 }
+                .padding(.horizontal, 24)
                 .padding(.top, 36)
                 .padding(.bottom, 22)
 

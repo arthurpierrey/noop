@@ -6,7 +6,7 @@ extension TodaySection {
         switch self {
         case .hero: return "gauge.with.dots.needle.67percent"
         case .liveSession: return "figure.run.circle"
-        case .synthesis: return "sparkles"
+        case .synthesis: return "text.alignleft"
         case .keyMetrics: return "square.grid.2x2"
         case .workouts: return "figure.run"
         case .heartRate: return "waveform.path.ecg"

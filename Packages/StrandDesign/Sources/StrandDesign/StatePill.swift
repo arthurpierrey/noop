@@ -47,7 +47,6 @@ public struct StatePill: View {
             }
             Text(title)
                 .font(StrandFont.overline)
-                .tracking(0.4)
                 .foregroundStyle(tone.color)
         }
         .padding(.horizontal, 10)
@@ -55,10 +54,6 @@ public struct StatePill: View {
         .background(
             Capsule(style: .continuous)
                 .fill(tone.color.opacity(0.12))
-        )
-        .overlay(
-            Capsule(style: .continuous)
-                .stroke(tone.color.opacity(0.28), lineWidth: 1)
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -94,7 +89,7 @@ public struct ConnectionDot: View {
         ZStack {
             // Dark-mode only (#review): AdditiveBloom used to hide this expanding ring on light
             // (content.opacity(0)); now that we drop the offscreen bloom, gate it explicitly so light
-            // mode stays ring-free (the resting dot + its shadow carry the live state there).
+            // mode stays ring-free.
             if pulsing && scheme == .dark {
                 Circle()
                     .fill(tone.color)
@@ -104,12 +99,11 @@ public struct ConnectionDot: View {
                     // No .additiveBloom(): the .plusLighter blend forced an offscreen pass every
                     // frame of the repeatForever pulse, a continuous cost while a strap is backfilling
                     // (exactly when this live dot is on screen). The expanding/fading ring reads the
-                    // same without it; the resting dot's shadow still carries the "live" glow.
+                    // same without it; the resting dot stays under it.
             }
             Circle()
                 .fill(tone.color)
                 .frame(width: size, height: size)
-                .shadow(color: tone.color.opacity(0.8), radius: pulsing ? 4 : 2)
         }
         .frame(width: size, height: size)
         // Honour the quiet-motion gate (system Reduce Motion, Low Power Mode, or the in-app

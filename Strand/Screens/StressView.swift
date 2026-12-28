@@ -231,7 +231,7 @@ struct StressView: View {
 
             // 2. Today's numbers — uniform tiles in one grid.
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                SectionHeader("Today", overline: "Markers", trailing: String(localized: "vs 30-day baseline"))
+                SectionHeader("Today", trailing: String(localized: "vs 30-day baseline"))
                 tileGrid(model)
             }
             .staggeredAppear(index: 1)
@@ -286,7 +286,7 @@ struct StressView: View {
     @ViewBuilder
     private func daytimeLoading() -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Today's Timeline", overline: "Intraday")
+            SectionHeader("Today's Timeline")
             NoopCard(tint: StressRamp.calm) {
                 Text("Reading today's heart rate…")
                     .font(StrandFont.subhead)
@@ -300,7 +300,7 @@ struct StressView: View {
     @ViewBuilder
     private func daytimeSection(_ day: DaytimeStress.Result) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Today's Timeline", overline: "Intraday",
+            SectionHeader("Today's Timeline",
                           trailing: timelineTrailing(day))
 
             NoopCard(tint: StressRamp.calm) {
@@ -440,7 +440,6 @@ struct StressView: View {
                     VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         Text(model.band.title)
                             .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StressRamp.color(model.score))
                         // One plain-English line beside the gauge.
                         Text(model.explanation)
@@ -547,7 +546,7 @@ struct StressView: View {
                 label: "Resting HR",
                 value: model.rhrToday.map { String(localized: "\($0) bpm") } ?? "—",
                 delta: model.rhrDelta,
-                accent: StrandPalette.metricRose,
+                accent: StrandPalette.textPrimary,
                 higherIsStress: true
             )
             // HRV — a DECREASE is the stressful direction.
@@ -555,7 +554,7 @@ struct StressView: View {
                 label: "HRV",
                 value: model.hrvToday.map { String(localized: "\(Int($0.rounded())) ms") } ?? "—",
                 delta: model.hrvDelta,
-                accent: StrandPalette.metricPurple,
+                accent: StrandPalette.textPrimary,
                 higherIsStress: false
             )
             // Estimated calm time — share of recent days spent in the LOW band.
@@ -606,7 +605,7 @@ struct StressView: View {
     private func trendSection(_ model: StressModel) -> some View {
         let points = windowedTrend(model)
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Stress Trend", overline: "History", trailing: range.name)
+            SectionHeader("Stress Trend", trailing: range.name)
             if points.count >= 2 {
                 let avg = points.map(\.value).reduce(0, +) / Double(points.count)
                 // Axis top = highest reading rounded up, plus a little headroom, so a peak curve and
@@ -682,9 +681,9 @@ struct StressView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Divider().overlay(StrandPalette.hairline)
                 HStack(spacing: 0) {
-                    bandLegend("0-1", String(localized: "LOW"), StressRamp.calm)
-                    bandLegend("1-2", String(localized: "MEDIUM"), StressRamp.steady)
-                    bandLegend("2-3", String(localized: "HIGH"), StressRamp.tense)
+                    bandLegend("0-1", String(localized: "Low"), StressRamp.calm)
+                    bandLegend("1-2", String(localized: "Medium"), StressRamp.steady)
+                    bandLegend("2-3", String(localized: "High"), StressRamp.tense)
                 }
             }
         }
@@ -760,9 +759,9 @@ enum StressBand {
 
     var title: String {
         switch self {
-        case .low:    return String(localized: "LOW")
-        case .medium: return String(localized: "MEDIUM")
-        case .high:   return String(localized: "HIGH")
+        case .low:    return String(localized: "Low")
+        case .medium: return String(localized: "Medium")
+        case .high:   return String(localized: "High")
         }
     }
 
@@ -1076,8 +1075,8 @@ struct DaytimeLoadLine: View {
                             .fill(
                                 LinearGradient(
                                     gradient: Gradient(colors: [
-                                        StressRamp.calm.opacity(0.22),
-                                        StressRamp.calm.opacity(0.02),
+                                        StressRamp.calm.opacity(0.10),
+                                        .clear,
                                     ]),
                                     startPoint: .top, endPoint: .bottom
                                 )
@@ -1318,7 +1317,6 @@ private struct StressPreviewHarness: View {
                             StressHeroGauge(score: score, tint: StressRamp.color(score))
                             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                                 Text(band.title).font(StrandFont.overline)
-                                    .tracking(StrandFont.overlineTracking)
                                     .foregroundStyle(StressRamp.color(score))
                                 Text(StressMath.explanation(band: band, rhrDelta: 3, hrvDelta: -8, usingStored: false))
                                     .font(StrandFont.subhead)
@@ -1344,9 +1342,9 @@ private struct StressPreviewHarness: View {
                           alignment: .leading, spacing: NoopMetrics.gap) {
                     StatTile(label: "Stress", value: StressTrace.formatLevel(score),
                              caption: "of 3 · \(band.title)", accent: StressRamp.color(score))
-                    StatTile(label: "Resting HR", value: "54 bpm", accent: StrandPalette.metricRose,
+                    StatTile(label: "Resting HR", value: "54 bpm", accent: StrandPalette.textPrimary,
                              delta: "+3 vs base", deltaColor: StrandPalette.statusWarning)
-                    StatTile(label: "HRV", value: "48 ms", accent: StrandPalette.metricPurple,
+                    StatTile(label: "HRV", value: "48 ms", accent: StrandPalette.textPrimary,
                              delta: "−8 vs base", deltaColor: StrandPalette.statusWarning)
                     StatTile(label: "Calm time", value: "58%", caption: "low-stress days · 30d",
                              accent: StressRamp.calm)

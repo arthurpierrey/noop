@@ -454,7 +454,7 @@ struct CycleTrackerView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-                    SectionHeader("Cycle tracker", overline: "Period-start history")
+                    SectionHeader("Cycle tracker")
                     statusCard
                     logCard
                     historyCard

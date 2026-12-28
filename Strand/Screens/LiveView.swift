@@ -109,7 +109,6 @@ struct LiveView: View {
 
     var body: some View {
         ScreenScaffold(title: "Live Body Console",
-                       subtitle: "Current physiology, strap trust, and session controls in one working view.",
                        topBackground: liquidScaffoldSky()) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 consoleHeader
@@ -206,7 +205,7 @@ struct LiveView: View {
         content()
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(NoopPanelSurface(cornerRadius: 22, surfaceOpacity: cardOpacity))
+            .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
 
     // MARK: - Console header
@@ -249,12 +248,12 @@ struct LiveView: View {
     }
 
     private var connectionModeBadge: LocalizedStringKey {
-        if activeConnection && live.encryptedBond { return "FULL BOND" }
-        if activeConnection { return "LIVE HR ONLY" }
-        if ringStreaming { return "STREAMING" }
-        if live.connected { return "CONNECTING" }
-        if live.encryptedBond { return "PAIRED" }
-        return "OFFLINE"
+        if activeConnection && live.encryptedBond { return "Full bond" }
+        if activeConnection { return "Live HR only" }
+        if ringStreaming { return "Streaming" }
+        if live.connected { return "Connecting…" }
+        if live.encryptedBond { return "Paired" }
+        return "Offline"
     }
 
     /// Whether to render the connection-mode SourceBadge. When fully offline the `connectionPill`
@@ -324,7 +323,7 @@ struct LiveView: View {
     /// owns LiveState so its 1 Hz value refresh doesn't re-render the parent screen.
     private var signalTrustRail: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Signal Trust", overline: "Proof that the console is current")
+            SectionHeader("Signal Trust")
             LiveSignalTrustRail(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop)
         }
     }
@@ -333,7 +332,7 @@ struct LiveView: View {
 
     @ViewBuilder private var sessionConsole: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Session", overline: "Record or inspect the current stream")
+            SectionHeader("Session")
             if let w = model.activeWorkout {
                 activeWorkoutCard(w)
             } else {
@@ -415,8 +414,7 @@ struct LiveView: View {
                     // beside it, which would leave the card asserting both at once. Reuses the "Paused"
                     // string #1533 already localized. (The Today card says "IN PROGRESS", which stays
                     // true while paused, so it keeps its label and takes the tag instead.)
-                    Text(w.isPaused ? "Paused" : "RECORDING WORKOUT").font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
+                    Text(w.isPaused ? "Paused" : "Recording workout").font(StrandFont.overline)
                         .foregroundStyle(w.isPaused ? StrandPalette.textSecondary : StrandPalette.metricRose)
                     Spacer()
                     // Re-render once a second so the elapsed clock ticks without a manual Timer.
@@ -481,8 +479,8 @@ struct LiveView: View {
             Spacer(minLength: 0)
         }
         .padding(NoopMetrics.space3)
-        .background(NoopPanelSurface(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .strokeBorder(StrandPalette.statusWarning.opacity(0.5), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Reconnect help: \(guide)")
@@ -503,8 +501,8 @@ struct LiveView: View {
             Spacer(minLength: 0)
         }
         .padding(NoopMetrics.space3)
-        .background(NoopPanelSurface(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .strokeBorder(StrandPalette.statusWarning.opacity(0.5), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Pairing help: \(hint)")
@@ -540,8 +538,8 @@ struct LiveView: View {
             Spacer(minLength: 0)
         }
         .padding(NoopMetrics.space3)
-        .background(NoopPanelSurface(tint: StrandPalette.accent, cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+        .background(NoopPanelSurface(tint: StrandPalette.accent, cornerRadius: NoopMetrics.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .strokeBorder(StrandPalette.accent.opacity(0.4), lineWidth: 1))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Standard HR mode, low bandwidth. \(detail)")
@@ -618,7 +616,7 @@ struct LiveView: View {
                 scanButton
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .strokeBorder(StrandPalette.accent.opacity(0.30), lineWidth: 1))
     }
 
@@ -652,7 +650,7 @@ struct LiveView: View {
                     .accessibilityHidden(true)
             }
             .padding(NoopMetrics.space3)
-            .background(NoopPanelSurface(cornerRadius: 18))
+            .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius))
             .contentShape(Rectangle())
         }
         .buttonStyle(LiquidPressStyle())
@@ -716,7 +714,7 @@ struct LiveView: View {
                 ringReconnectButton
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .strokeBorder(StrandPalette.accent.opacity(0.30), lineWidth: 1))
     }
 
@@ -850,7 +848,7 @@ private struct LiveHeaderStats: View {
 
     private func stat(_ title: String, _ value: String) -> some View {
         VStack(alignment: .trailing, spacing: 1) {
-            Text(title.uppercased())
+            Text(title)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
             Text(value)
@@ -904,9 +902,8 @@ private struct LiveHeartReadout: View {
     var body: some View {
         let tint = hrTint
         return VStack(alignment: .center, spacing: NoopMetrics.space2) {
-            Text("HEART RATE")
+            Text("Heart rate")
                 .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textSecondary)
             ZStack {
                 // The live BPM gauge: a liquid vessel that fills to the HR-zone fraction and sloshes.
@@ -930,7 +927,6 @@ private struct LiveHeartReadout: View {
                     if liveZone >= 1 {
                         Text("ZONE \(liveZone)")
                             .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(tint)
                             .padding(.top, NoopMetrics.space1)
                     }
@@ -988,9 +984,8 @@ private struct LivePhysiology: View {
         VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("LIVE PHYSIOLOGY")
+                    Text("Live physiology")
                         .font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.textSecondary)
                     Text(connectionModeDetail)
                         .font(StrandFont.headline)
@@ -1054,7 +1049,7 @@ private struct LivePhysiology: View {
     /// broken live readout. The callers pass a word ("Offline") instead of a bare em-dash in that case.
     private func proofMetric(_ label: String, _ value: String, _ tint: Color, offline: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label.uppercased())
+            Text(label)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
             Text(value)
@@ -1241,7 +1236,7 @@ private struct ActiveWorkoutLive: View {
 
     private func stat(_ title: String, _ value: String, tint: Color = StrandPalette.textPrimary) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased()).font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            Text(title).font(StrandFont.overline)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .lineLimit(1).minimumScaleFactor(0.8)
             Text(value).font(StrandFont.number(17))
@@ -1288,7 +1283,7 @@ private struct LiveLogCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                Text("STRAP LOG").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                Text("Strap log").font(StrandFont.overline)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer()
                 // Export the log so people can attach it to a bug report (issue #17 — macOS users
@@ -1323,7 +1318,7 @@ private struct LiveLogCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(NoopPanelSurface(cornerRadius: 22, surfaceOpacity: cardOpacity))
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
 
     /// The tail of the log, lazily.
@@ -1402,7 +1397,7 @@ private enum LiveSyncFormat {
 
 // MARK: - Signal Trust tile
 
-/// One card in the Signal Trust rail: a small liquid vessel gauge + ALL-CAPS title, a coloured value,
+/// One card in the Signal Trust rail: a small liquid vessel gauge + title, a coloured value,
 /// and a one-line detail. The whole card is combined into a single accessibility element so VoiceOver
 /// reads "Heart rate: 62 bpm. Streaming now." rather than three disjoint fragments.
 private struct SignalTrustTile: View {
@@ -1429,9 +1424,8 @@ private struct SignalTrustTile: View {
                 LiquidVessel(value: tile.frac, tint: tile.tint, animated: false)
                     .frame(width: 22, height: 22)
                     .accessibilityHidden(true)
-                Text(tile.title.uppercased())
+                Text(tile.title)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textSecondary)
                 Spacer(minLength: 0)
             }
@@ -1450,7 +1444,7 @@ private struct SignalTrustTile: View {
         .padding(14)
         .frame(minHeight: 112, alignment: .top)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(NoopPanelSurface(cornerRadius: 20, surfaceOpacity: cardOpacity))
+        .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(tile.title): \(tile.value). \(tile.detail)")
     }

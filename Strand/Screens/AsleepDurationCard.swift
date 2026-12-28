@@ -52,7 +52,7 @@ struct AsleepDurationCard: View {
         let pts = data.points
         let avg = data.typicalTotalMin.map { $0 / 60.0 }
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Asleep duration", overline: "Trend")
+            SectionHeader("Asleep duration")
             ChartCard(
                 title: "Hours asleep",
                 subtitle: String(localized: "Per night, trailing 30 days"),
@@ -129,7 +129,6 @@ struct AsleepDurationCard: View {
         }
         VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
             Text("Trend")
-                .textCase(.uppercase)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
             if let deltaText {

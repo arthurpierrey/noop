@@ -61,7 +61,7 @@ APPLE_SHELL_FILE = "StrandiOS/App/RootTabView.swift"
 # Today tab label, the sheet opened from Today's + button, and that sheet's close
 # affordance instead of treating every future RootTabView string as Home copy.
 APPLE_HOME_SHELL_CATALOG_KEYS = {
-    "Today", "Done", "QUICK ACTIONS", "Live HR", "Start workout", "Log journal", "Breathe",
+    "Today", "Done", "Quick actions", "Live HR", "Start workout", "Log journal", "Breathe",
 }
 
 # These helpers return display strings through variables, which scan_android cannot

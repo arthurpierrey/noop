@@ -200,7 +200,7 @@ struct CoachView: View {
         StrandCard(padding: 20) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 10) {
-                    Image(systemName: "sparkles")
+                    Image(systemName: "text.bubble")
                         .foregroundStyle(StrandPalette.accent)
                         .accessibilityHidden(true)
                     Text("Connect a provider")
@@ -784,14 +784,14 @@ struct CoachView: View {
             } label: {
                 Group {
                     if coach.sending {
-                        ProgressView().controlSize(.small).tint(StrandPalette.goldDeepText)
+                        ProgressView().controlSize(.small).tint(StrandPalette.onAccent)
                     } else {
                         Image(systemName: "arrow.up")
                             .font(.system(size: 15, weight: .semibold))
                     }
                 }
                 .frame(width: 44, height: 38)
-                .foregroundStyle(StrandPalette.goldDeepText)
+                .foregroundStyle(StrandPalette.onAccent)
                 .background(StrandPalette.accent,
                             in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }

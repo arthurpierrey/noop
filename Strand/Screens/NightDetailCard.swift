@@ -36,7 +36,7 @@ struct NightDetailCard: View {
         let debt  = model.sleepDebt
 
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Night detail", overline: "Metrics")
+            SectionHeader("Night detail")
 
             #if os(iOS)
             // On iOS, Sleep Debt is the actionable summary for the section, so it leads at the
@@ -94,7 +94,7 @@ struct NightDetailCard: View {
                     value: pctValue(rest.latest),
                     caption: tileCaption(latestDay: rest.latestDay, latest: rest.latest,
                                          typical: rest.typical, suffix: "%"),
-                    accent: StrandPalette.sleepREM,
+                    accent: StrandPalette.textPrimary,
                     sparkline: spark(rest.series),
                     sparkColor: StrandPalette.sleepREM)
 
@@ -103,7 +103,7 @@ struct NightDetailCard: View {
                     value: rrValue(resp.latest),
                     caption: tileCaption(latestDay: resp.latestDay, latest: resp.latest,
                                          typical: resp.typical, suffix: " rpm", decimals: 1),
-                    accent: StrandPalette.metricPurple,
+                    accent: StrandPalette.textPrimary,
                     sparkline: spark(resp.series),
                     sparkColor: StrandPalette.metricPurple)
 

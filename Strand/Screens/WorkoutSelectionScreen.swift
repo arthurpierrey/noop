@@ -124,7 +124,7 @@ struct WorkoutSelectionScreen: View {
     private var recentSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             Text("Recent")
-                .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                .font(StrandFont.overline)
                 .foregroundStyle(StrandPalette.textSecondary)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: NoopMetrics.space2) {
@@ -235,7 +235,7 @@ struct WorkoutSelectionCard: View {
 
                 Image(systemName: "play.fill")
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(StrandPalette.goldDeepText)
+                    .foregroundStyle(StrandPalette.onAccent)
                     .frame(width: 52, height: 52)
                     .background(Circle().fill(StrandPalette.accent))
                     .accessibilityHidden(true)
@@ -244,9 +244,9 @@ struct WorkoutSelectionCard: View {
             .padding(.vertical, NoopMetrics.space5)
             .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
             .background {
-                NoopPanelSurface(tint: accent, cornerRadius: 28, elevated: true)
+                NoopPanelSurface(tint: accent, cornerRadius: NoopMetrics.cardRadius, elevated: true)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
         }
         .buttonStyle(LiquidPressStyle())
         .accessibilityElement(children: .ignore)

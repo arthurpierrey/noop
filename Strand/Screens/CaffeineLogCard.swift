@@ -33,7 +33,7 @@ struct CaffeineLogCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Caffeine", overline: "Log")
+            SectionHeader("Caffeine")
             NoopCard(tint: StrandPalette.accent) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Log a coffee, tea, or energy drink and NOOP shows a rough estimate of how much may still be active. It's a guide based on a typical 5 to 6 hour half-life, not a measurement.")
@@ -52,7 +52,7 @@ struct CaffeineLogCard: View {
                     // Optional amount — leave blank if you don't know it. We never invent a number.
                     HStack {
                         TextField("Amount in mg (optional)", text: $mgDraft)
-                            .textFieldStyle(.roundedBorder)
+                            .noopTextField()
                         #if os(iOS)
                             .keyboardType(.numberPad)
                         #endif

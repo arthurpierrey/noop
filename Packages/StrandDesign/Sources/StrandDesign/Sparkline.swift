@@ -5,9 +5,9 @@ import SwiftUI
 
 // MARK: - Sparkline (§9.4 Today / Live HR tile)
 //
-// A tiny inline line for live HR (or any short numeric series). Gradient-stroked,
-// with an optional crisp leading dot at the latest sample and a faint area
-// wash (WHOOP-flat: no bloom). Designed to sit in a card/tile or the menu-bar popover.
+// A tiny inline line for live HR (or any short numeric series), with a dot at the
+// latest sample and an optional area wash (off by default: under an auto-fitted range
+// the filled height means nothing). Designed to sit in a card/tile or the menu-bar popover.
 
 public struct Sparkline: View {
 
@@ -32,7 +32,7 @@ public struct Sparkline: View {
         gradient: Gradient = StrandPalette.recoveryGradient,
         range: ClosedRange<Double>? = nil,
         lineWidth: CGFloat = 2,
-        showsArea: Bool = true,
+        showsArea: Bool = false,
         showsHead: Bool = true,
         showsHover: Bool = true,
         valueFormat: @escaping (Double) -> String = { Sparkline.defaultValueString($0) },
@@ -103,11 +103,7 @@ public struct Sparkline: View {
                             )
                     }
                     if showsHead, let head = pts.last {
-                        // Design Reset (WHOOP): a crisp solid leading dot, no blurred bloom halo.
-                        // The line colour reads as the head ring; a small core sits inside it.
                         Circle().fill(headColor).frame(width: lineWidth * 2.2, height: lineWidth * 2.2)
-                            .position(head)
-                        Circle().fill(StrandPalette.tipCore).frame(width: lineWidth * 1.0, height: lineWidth * 1.0)
                             .position(head)
                     }
                 }

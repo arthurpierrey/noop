@@ -146,7 +146,7 @@ struct LiftProgramItemSheet: View {
 
     private var exerciseSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Exercise", overline: "Movement")
+            SectionHeader("Exercise")
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     TextField("Incline dumbbell press", text: $exercise)
@@ -247,7 +247,7 @@ struct LiftProgramItemSheet: View {
 
     private var noteSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Technique note", overline: "In your words")
+            SectionHeader("Technique note")
             NoopCard {
                 TextField("Slow eccentric, pause at the bottom", text: $note, axis: .vertical)
                     // A cue read between sets, and it renders directly above the set rows — every

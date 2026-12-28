@@ -39,7 +39,6 @@ public struct ChartTooltip: View {
                 Circle()
                     .fill(accent)
                     .frame(width: 7, height: 7)
-                    .shadow(color: accent.opacity(0.8), radius: 3)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(value)
@@ -55,7 +54,10 @@ public struct ChartTooltip: View {
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 6)
-        .background(NoopPanelSurface(cornerRadius: 8, elevated: true))
+        .background(StrandPalette.surfaceOverlay, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        // It floats over a card of nearly the same fill, so it keeps a hairline edge.
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .strokeBorder(StrandPalette.hairlineStrong, lineWidth: 1))
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label != nil ? "\(value), \(label!)" : value)
@@ -183,19 +185,17 @@ public struct HighlightDot: View {
 
 // MARK: - "Now" end-cap
 
-/// The crisp "now" marker pinned to a trend line's latest point: a soft tinted outer ring, a brighter
-/// mid-ring, and a white core — flat, no bloom (WHOOP). Positioned by `TrendChart` inside its own plot
+/// The crisp "now" marker pinned to a trend line's latest point: one solid dot, no halo.
+/// Positioned by `TrendChart` inside its own plot
 /// coordinate space so it sits exactly on the curve (#458).
 struct NowCapDot: View {
     var color: Color
 
     var body: some View {
-        ZStack {
-            Circle().fill(color.opacity(0.30)).frame(width: 18, height: 18)
-            Circle().fill(color.opacity(0.65)).frame(width: 11, height: 11)
-            Circle().fill(StrandPalette.tipCore).frame(width: 5, height: 5)
-        }
-        .allowsHitTesting(false)
+        Circle()
+            .fill(color)
+            .frame(width: 7, height: 7)
+            .allowsHitTesting(false)
     }
 }
 

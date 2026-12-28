@@ -24,7 +24,7 @@ struct HoursVsNeededCard: View {
         let need = model.hoursVsNeeded
 
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Hours vs Needed", overline: "Sleep")
+            SectionHeader("Hours vs Needed")
             // Verbatim of the NightDetailCard "Hours vs Needed" tile so the hosted value matches the
             // Sleep-tab tile exactly; stretched to the card's full width as a single-metric summary.
             StatTile(

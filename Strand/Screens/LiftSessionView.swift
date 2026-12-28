@@ -323,7 +323,7 @@ struct LiftSessionView: View {
     /// Width of the set-number column, shared by the heading and every row so the number sits
     /// directly under its label.
     ///
-    /// 34, not 26. `strandOverline` renders ALL-CAPS with +1.4 tracking, and at 26 the heading wrapped
+    /// 34, not 26. At 26 the heading wrapped
     /// mid-word — a real session photographed it reading "SE / T" over two lines. The headings are
     /// also `lineLimit(1)` with a scale floor: this row is four short labels across a phone width in
     /// ten languages, and a wrapped heading breaks the column alignment for every row beneath it.

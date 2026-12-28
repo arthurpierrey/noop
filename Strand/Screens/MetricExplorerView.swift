@@ -115,7 +115,7 @@ enum ExploreRange: Int, CaseIterable, Identifiable, Hashable {
         switch self {
         case .twoWeeks: return String(localized: "2W"); case .threeWeeks: return String(localized: "3W")
         case .week: return String(localized: "W"); case .month: return String(localized: "M"); case .quarter: return String(localized: "3M")
-        case .half: return String(localized: "6M"); case .year: return String(localized: "1Y"); case .all: return String(localized: "ALL")
+        case .half: return String(localized: "6M"); case .year: return String(localized: "1Y"); case .all: return String(localized: "All")
         }
     }
     var name: String {
@@ -502,7 +502,7 @@ struct MetricExplorerView: View {
         // cards), so LazyVStack genuinely builds the off-screen category cards on demand. No
         // `staggeredAppear` here and identical column alignment/spacing (20) + per-child bottom padding,
         // so the layout is byte-identical to the eager VStack.
-        ScreenScaffold(title: "Explore", subtitle: "Every signal, one tap deep.",
+        ScreenScaffold(title: "Explore",
                        onRefresh: { await repo.refresh() }, lazy: true,
                        topBackground: liquidScaffoldSky()) {
             // A quiet, non-blocking hint while the empty-dot probe runs its first pass. The rows below
@@ -539,7 +539,7 @@ struct MetricExplorerView: View {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                         // Localized at the render site only; `category` itself stays the raw
                         // English identifier that `inCategory` filters on.
-                        SectionHeader("\(MetricCatalog.categoryDisplayName(category))", overline: "Category",
+                        SectionHeader("\(MetricCatalog.categoryDisplayName(category))",
                                       trailing: "\(metrics.count)")
                         NoopCard(padding: 0) {
                             VStack(spacing: 0) {
@@ -721,7 +721,7 @@ struct MetricDetailView: View {
     /// when the setting is on, the plain canvas when off — so a Key-Metrics tile tap doesn't jar from the
     /// liquid Today's sky to a flat page. Same keys TodayView/LiquidTodayView gate on; "Sky behind cards"
     /// extends the sky to the full viewport (softer settle) so the transparent cards reveal it throughout.
-    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = SceneBackgroundPrefs.defaultEnabled
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = true
     /// Custom background image (#custom-background): when active it overrides the sky in the backdrop.
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
@@ -1294,7 +1294,7 @@ struct MetricDetailView: View {
                 // Category + title on their OWN full-width row so a long title ("Heart Rate Variability")
                 // is never crushed into a letter-per-line column by the range pill (2026-07-02).
                 if !isStepsDetail { VStack(alignment: .leading, spacing: 2) {
-                    Text(MetricCatalog.categoryDisplayName(metric.category).uppercased()).strandOverline()
+                    Text(MetricCatalog.categoryDisplayName(metric.category)).strandOverline()
                     Text(metric.title)
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -1410,7 +1410,7 @@ struct MetricDetailView: View {
                                    windowFellBack: windowFellBack)
         return VStack(alignment: .leading, spacing: 8) {
             if !isStepsDetail { VStack(alignment: .leading, spacing: 2) {
-                Text(MetricCatalog.categoryDisplayName(metric.category).uppercased()).strandOverline()
+                Text(MetricCatalog.categoryDisplayName(metric.category)).strandOverline()
                 Text(metric.title)
                     .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.textPrimary)

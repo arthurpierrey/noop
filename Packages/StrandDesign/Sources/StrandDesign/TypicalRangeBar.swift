@@ -13,7 +13,7 @@ import SwiftUI
 //
 // Two surfaces:
 //   • `TypicalRangeBar`      — just the bar (swatch-free), for inline use under a value.
-//   • `TypicalRangeRow`      — the full WHOOP row: [swatch] UPPERCASE LABEL · coloured value · bar ·
+//   • `TypicalRangeRow`      — the full WHOOP row: [swatch] label · coloured value · bar ·
 //                              right-aligned white trailing (e.g. a duration), matching the sleep-stage list.
 //
 // Tokens only (no hardcoded hex), light/dark safe (the hatch reads on both), VoiceOver-summarised.
@@ -131,12 +131,12 @@ public struct TypicalRangeBar: View {
 
 // MARK: - TypicalRangeRow (full WHOOP detail row)
 
-/// One WHOOP-style range row: a leading colour swatch, an UPPERCASE label, the value tinted to the
+/// One WHOOP-style range row: a leading colour swatch, a label, the value tinted to the
 /// stage/domain colour, the hatched range bar, and a right-aligned WHITE trailing string (e.g. a
 /// duration like "1:24"). Mirrors WHOOP's sleep-stage breakdown rows.
 public struct TypicalRangeRow: View {
 
-    /// UPPERCASE label (e.g. "DEEP", "REM", "HRV").
+    /// Label (e.g. "DEEP", "REM", "HRV").
     public var label: String
     /// The coloured value string shown next to the label (e.g. "18%"). nil hides it.
     public var valueText: String?
@@ -175,9 +175,8 @@ public struct TypicalRangeRow: View {
 
             // Label + coloured value.
             HStack(spacing: 6) {
-                Text(label.uppercased())
+                Text(label)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
                 if let valueText {
                     Text(valueText)

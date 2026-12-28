@@ -341,6 +341,22 @@ public enum StrandPalette {
     public static let goldDeep      = Color(light: "#2A5C9E", dark: "#3A78C8")
     /// Near-black brown — text / icons placed ON gold surfaces (scheme-invariant; gold fills stay gold).
     public static let goldDeepText  = Color(hex: "#FFFFFF") // white text/icons on accent fills (WHOOP, gold killed)
+    /// Text and icons placed ON a fill of the user's accent. The dark-mode accents are light tints, where
+    /// white falls to about 1.6:1; they take a near-black ink instead. A custom accent is the same colour
+    /// in both schemes, so its ink follows that colour's own luminance.
+    public static var onAccent: Color {
+        let ink = "#101418"
+        guard accentChoice == .custom else { return Color(light: "#FFFFFF", dark: ink) }
+        return prefersDarkInk(onHex: customAccentHex) ? Color(hex: ink) : Color(hex: "#FFFFFF")
+    }
+
+    /// Whether near-black text has more contrast than white on `hex` (WCAG relative luminance above 0.179).
+    static func prefersDarkInk(onHex hex: String) -> Bool {
+        let c = Color.sRGBComponents(hex: hex)
+        func linear(_ x: Double) -> Double { x <= 0.03928 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b) > 0.179
+    }
+
     /// The bright core dot at a gauge arc tip / sparkline head. White reads as a highlight on the dark
     /// canvas; on light it would vanish into the white card, so it flips to a deep ink that reads as a
     /// crisp centre on the (deepened) coloured tip bead.

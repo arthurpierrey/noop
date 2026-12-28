@@ -29,7 +29,7 @@ struct TrendsView: View {
             case .quarter: return String(localized: "3M")
             case .half:    return String(localized: "6M")
             case .year:    return String(localized: "1Y")
-            case .all:     return String(localized: "ALL")
+            case .all:     return String(localized: "All")
             }
         }
         /// Trailing-day window, or nil for "all history".
@@ -222,7 +222,6 @@ struct TrendsView: View {
                 // Match the neighbouring ChartFooter columns so the delta is self-describing instead
                 // of appearing as an unlabeled pill at the edge of the statistics row.
                 Text("Trend")
-                    .textCase(.uppercase)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                 TrendChip(text: deltaText, color: color)
@@ -290,7 +289,7 @@ struct TrendsView: View {
     }
 
     private var scaffold: some View {
-        ScreenScaffold(title: "Trends", subtitle: "The thread of you over time.",
+        ScreenScaffold(title: "Trends",
                        // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header). The content is one inner eager VStack, so the staggered
                        // section reveal is unchanged; this only defers building that stack until it scrolls in.
@@ -525,7 +524,7 @@ struct TrendsView: View {
     }
 
     /// One pip row matching `PipBarRow`'s layout, but with the value driven by `CountUpText` so the big
-    /// number ticks up. UPPERCASE label + a small liquid vessel (the score as a fill) beside the big white
+    /// number ticks up. Label + a small liquid vessel (the score as a fill) beside the big white
     /// count-up value, over the segmented count-up bar. `frac` (0…1) is the score on the shared 0–100
     /// internal scale so the three vessels read against the same fill — a small liquid accent on a single
     /// headline metric, exactly where it reads well (not on a chart).
@@ -534,8 +533,6 @@ struct TrendsView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             Text(label)
                 .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
-                .textCase(.uppercase)
                 .foregroundStyle(StrandPalette.textSecondary)
             HStack(spacing: NoopMetrics.space3) {
                 // Static (posed) vessel — a small liquid gauge, not a live 60fps canvas, so the three
@@ -674,7 +671,7 @@ struct TrendsView: View {
 
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             // No trailing window label — the range bar's overline already states it.
-            SectionHeader("Daily signals", overline: "Trends")
+            SectionHeader("Daily signals")
             LazyVGrid(columns: cols, alignment: .leading, spacing: NoopMetrics.gap) {
                 // HRV / Resting HR are Charge sub-signals → the Charge (green) card world, each line
                 // keeping its established metric hue for legibility. Effort is the WHOOP blue strain world.
@@ -796,7 +793,7 @@ struct TrendsView: View {
         let title = (range == .all && repo.days.count > 365) ? String(localized: "Charge (all history)") : String(localized: "Charge (past year)")
         return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-                SectionHeader("\(title)", overline: "Calendar", trailing: String(localized: "\(recoveryDays.filter { $0.score != nil }.count) days"))
+                SectionHeader("\(title)", trailing: String(localized: "\(recoveryDays.filter { $0.score != nil }.count) days"))
                 if recoveryDays.isEmpty {
                     sparsePlaceholder.frame(height: 120)
                 } else {

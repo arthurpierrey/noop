@@ -121,8 +121,8 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .today: return "circle.hexagongrid.fill"
         case .intelligence: return "brain.head.profile"
-        case .insightsHub: return "wand.and.sparkles"
-        case .coach: return "sparkles"
+        case .insightsHub: return "arrow.up.arrow.down"
+        case .coach: return "text.bubble"
         case .live: return "waveform.path.ecg"
         case .breathe: return "lungs.fill"
         case .intervals: return "timer"
@@ -256,7 +256,6 @@ struct RootView: View {
                                 Text(group.title)
                                     .font(StrandFont.rounded(11, weight: .semibold))
                                     .foregroundStyle(StrandPalette.textTertiary)
-                                    .textCase(.uppercase)
                             }
                         }
                     }
@@ -415,9 +414,8 @@ struct RootView: View {
 
     private var brand: some View {
         HStack(spacing: 8) {
-            // In-app logo: the open recovery-ring mark so the wordmark reads as a true lockup
-            // (README logo system — mark + "NOOP"). Flat gold gradient, low glow per the v3 restraint.
             BrandMark(size: 22)
+                .accessibilityHidden(true)
             Text("NOOP")
                 .font(StrandFont.rounded(20, weight: .bold))
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -508,39 +506,6 @@ struct RootView: View {
     }
 }
 
-/// The NOOP logo mark — an **open recovery ring** (~80% arc, round caps, starting at 12 o'clock)
-/// with a **solid centre core dot** ("on-device core"), per the README logo system. Rendered in the
-/// gold gradient and kept deliberately flat / low-glow for the v3 Titanium & Gold restraint. Drawn
-/// purely from design tokens so it tracks the palette. Sized to optically x-height-match the wordmark.
-struct BrandMark: View {
-    var size: CGFloat = 22
-
-    var body: some View {
-        ZStack {
-            // Open ring: leave ~20% of the circumference as a gap (trim 0 → 0.8), then rotate so the
-            // gap sits at the top — the gold gradient sweeps clockwise from 12 o'clock.
-            Circle()
-                .trim(from: 0, to: 0.8)
-                .stroke(
-                    AngularGradient(gradient: StrandPalette.goldGradient,
-                                    center: .center,
-                                    angle: .degrees(-90)),
-                    style: StrokeStyle(lineWidth: size * 0.16, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-                .frame(width: size * 0.84, height: size * 0.84)
-
-            // Solid centre core dot — the "on-device core".
-            Circle()
-                .fill(LinearGradient(gradient: StrandPalette.goldGradient,
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: size * 0.26, height: size * 0.26)
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
 /// Isolated live-status pill — owns the LiveState observation so the rest of RootView (sidebar
 /// list + detail) does not re-render on the ~1 Hz HR / frame stream.
 private struct SidebarStatus: View {
@@ -550,7 +515,6 @@ private struct SidebarStatus: View {
             Circle()
                 .fill(statusColor)
                 .frame(width: 9, height: 9)
-                .shadow(color: statusColor.opacity(0.6), radius: live.connected ? 4 : 0)
             VStack(alignment: .leading, spacing: 1) {
                 Text(statusText)
                     .font(StrandFont.rounded(12, weight: .medium))

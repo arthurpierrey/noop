@@ -18,7 +18,7 @@ import SwiftUI
 //
 // Two surfaces:
 //   • `PipBar`     — just the segmented bar, for inline use under a value.
-//   • `PipBarRow`  — the card-ready WHOOP metric row: UPPERCASE label + big white value/unit on top,
+//   • `PipBarRow`  — the card-ready WHOOP metric row: label + big white value/unit on top,
 //                    the PipBar beneath.
 
 // MARK: - PipBar
@@ -164,12 +164,12 @@ public struct PipBar: View {
 
 // MARK: - PipBarRow (card-ready WHOOP metric row)
 
-/// A card-ready row: UPPERCASE label + big white value/unit on top, the `PipBar` beneath. Matches the
+/// A card-ready row: label + big white value/unit on top, the `PipBar` beneath. Matches the
 /// WHOOP metric-row type — bold white number with a smaller-weight unit suffix over a tracked overline
 /// label. Drop into a `StrandCard` for an instant metric tile.
 public struct PipBarRow: View {
 
-    /// UPPERCASE-style label (rendered with overline tracking + textCase upper).
+    /// Row label.
     public var label: LocalizedStringKey
     /// The value for the bar, in `range`.
     public var value: Double
@@ -204,11 +204,9 @@ public struct PipBarRow: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // UPPERCASE label.
+            // Label.
             Text(label)
                 .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
-                .textCase(.uppercase)
                 .foregroundStyle(StrandPalette.textSecondary)
 
             // Big white value + smaller-weight unit suffix.

@@ -137,7 +137,7 @@ struct LiftSessionDetailSheet: View {
 
     private var figuresSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("This session", overline: "Figures")
+            SectionHeader("This session")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: NoopMetrics.rowSpacing)],
                       alignment: .leading, spacing: NoopMetrics.rowSpacing) {
                 // Weight x reps, summed. Exact, but only meaningful against the SAME program run
@@ -207,7 +207,7 @@ struct LiftSessionDetailSheet: View {
 
     private var exercisesSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Exercises", overline: "As performed")
+            SectionHeader("Exercises")
             if performed.isEmpty {
                 NoopCard {
                     Text("No sets were performed. Discarded sets stay under Edit sets as zeros you can fill in.")

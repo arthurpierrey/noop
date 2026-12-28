@@ -486,7 +486,7 @@ struct AutomationsView: View {
 
     private func shortcutField(_ placeholder: String, text: Binding<String>) -> some View {
         TextField(placeholder, text: text)
-            .textFieldStyle(.roundedBorder)
+            .noopTextField()
             .font(StrandFont.body)
             .frame(maxWidth: 320)
     }
@@ -538,8 +538,7 @@ private struct Section2<Content: View>: View {
                     HStack(spacing: 8) {
                         Text("Automation").strandOverline()
                         if active {
-                            Text("ON").font(StrandFont.overline)
-                                .tracking(StrandFont.overlineTracking)
+                            Text("On").font(StrandFont.overline)
                                 .foregroundStyle(StrandPalette.accent)
                         }
                     }

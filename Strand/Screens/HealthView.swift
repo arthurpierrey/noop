@@ -25,7 +25,6 @@ struct HealthView: View {
 
     var body: some View {
         ScreenScaffold(title: "Health Monitor",
-                       subtitle: "Live vitals, streamed from the strap.",
                        // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header); builds the trailing vitals/skin-temp/age sections on
                        // demand instead of all up-front.
@@ -142,7 +141,7 @@ private struct SyncStatusSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sync", overline: "Strap history",
+            SectionHeader("Sync",
                           trailing: live.connected ? (live.bonded ? String(localized: "Connected") : String(localized: "Pairing…")) : String(localized: "Offline"))
 
             NoopCard(tint: StrandPalette.chargeColor) {
@@ -307,7 +306,7 @@ private struct HeartRateSection: View {
         let series = hrSeries(displayHR)
 
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Heart Rate", overline: "Live", trailing: hrIsDerived ? String(localized: "from R-R") : nil)
+            SectionHeader("Heart Rate", trailing: hrIsDerived ? String(localized: "from R-R") : nil)
 
             // Nothing streamed and nothing buffered: one line and the way to a strap, not an empty chart.
             if !hasLiveHR && series.count <= 1 {
@@ -340,7 +339,7 @@ private struct HeartRateSection: View {
                         ("Zone", hasLiveHR ? "Z\(zone)" : "—"),
                         ("% Max", hasLiveHR ? "\(Int((fraction * 100).rounded()))%" : "—"),
                         ("Max HR", "\(profile.hrMax)"),
-                        ("State", hasLiveHR ? String(localized: "STREAMING") : String(localized: "IDLE")),
+                        ("State", hasLiveHR ? String(localized: "Streaming") : String(localized: "Idle")),
                     ])
                 }
             }
@@ -477,7 +476,7 @@ private struct LiveTimeChart: View {
             .interpolationMethod(.catmullRom)
             .foregroundStyle(
                 LinearGradient(
-                    colors: [areaTint.opacity(0.24), Color.clear],
+                    colors: [areaTint.opacity(0.10), Color.clear],
                     startPoint: .top, endPoint: .bottom
                 )
             )
@@ -584,7 +583,7 @@ private struct RecoveryContributorsSection: View {
 
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                SectionHeader("Contributors", overline: "Recovery", trailing: nil)
+                SectionHeader("Contributors", trailing: nil)
                 if ready {
                     ScoreStatePill(.solid)
                 } else {
@@ -1250,9 +1249,9 @@ private struct VitalitySection: View {
             if let v = vitality, let ba = bodyAge {
                 hero(vitality: v, bodyAge: ba)
             } else if loaded {
-                ComingSoon(what: "A few more days and we can show your Vitality.", symbol: "sparkles")
+                ComingSoon(what: "A few more days and we can show your Vitality.", symbol: "heart.text.square")
             } else {
-                ComingSoon(what: "Reading your Vitality…", symbol: "sparkles")
+                ComingSoon(what: "Reading your Vitality…", symbol: "heart.text.square")
             }
         }
         .task(id: repo.refreshSeq) { await load() }
@@ -1443,7 +1442,7 @@ private struct LiquidVitalTile: View {
                         CountUpText(value: value,
                                     format: { "\(reading.format($0)) \(reading.unit)" },
                                     font: StrandFont.number(24),
-                                    color: reading.accent)
+                                    color: StrandPalette.textPrimary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                     } else {

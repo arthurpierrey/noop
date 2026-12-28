@@ -149,7 +149,7 @@ struct AppleHealthView: View {
             case .quarter: return String(localized: "3M")
             case .half:    return String(localized: "6M")
             case .year:    return String(localized: "1Y")
-            case .all:     return String(localized: "ALL")
+            case .all:     return String(localized: "All")
             }
         }
         /// Number of trailing days; nil = everything.
@@ -165,12 +165,12 @@ struct AppleHealthView: View {
         }
         var caption: String {
             switch self {
-            case .week:    return String(localized: "7 DAYS")
-            case .month:   return String(localized: "30 DAYS")
-            case .quarter: return String(localized: "90 DAYS")
-            case .half:    return String(localized: "180 DAYS")
-            case .year:    return String(localized: "365 DAYS")
-            case .all:     return String(localized: "ALL TIME")
+            case .week:    return String(localized: "7 days")
+            case .month:   return String(localized: "30 days")
+            case .quarter: return String(localized: "90 days")
+            case .half:    return String(localized: "180 days")
+            case .year:    return String(localized: "365 days")
+            case .all:     return String(localized: "All time")
             }
         }
         var name: String {
@@ -558,7 +558,7 @@ struct AppleHealthView: View {
 
     private var heartSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Heart & Vitals", overline: "Cardiac",
+            SectionHeader("Heart & Vitals",
                           trailing: range.caption)
             chartCard(title: "Resting heart rate", key: "resting_hr",
                       gradient: roseGradient, fallback: 40...80,
@@ -577,7 +577,7 @@ struct AppleHealthView: View {
 
     private var activitySection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Activity & Energy", overline: "Movement",
+            SectionHeader("Activity & Energy",
                           trailing: range.caption)
             chartCard(title: "Steps", key: "steps",
                       gradient: cyanGradient, fallback: 0...12000,
@@ -590,7 +590,7 @@ struct AppleHealthView: View {
 
     private var bodySection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Body Composition", overline: "Slow threads",
+            SectionHeader("Body Composition",
                           trailing: range.caption)
             chartCard(title: "Weight", key: "weight",
                       gradient: accentGradient, fallback: 50...100,
@@ -609,7 +609,7 @@ struct AppleHealthView: View {
 
     private var sleepSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sleep", overline: "Rest",
+            SectionHeader("Sleep",
                           trailing: range.caption)
             chartCard(title: "Asleep", key: "asleep_min",
                       gradient: purpleGradient, fallback: 240...600,

@@ -462,7 +462,7 @@ private struct DoseCurveChart: View {
                     p.addLine(to: CGPoint(x: xFor(points.count - 1), y: zeroY))
                     p.closeSubpath()
                 }
-                .fill(LinearGradient(colors: [accent.opacity(0.22), accent.opacity(0.03)],
+                .fill(LinearGradient(colors: [accent.opacity(0.10), .clear],
                                      startPoint: .top, endPoint: .bottom))
 
                 // The curve line.

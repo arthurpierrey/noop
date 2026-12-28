@@ -86,7 +86,6 @@ struct WeeklyDigestView: View {
 
     var body: some View {
         ScreenScaffold(title: "Week in review",
-                       subtitle: "Your Monday-to-Sunday, read in one glance.",
                        // PERF: chart-heavy column (per-score summary cards with gauges, the metric grid
                        // and the focal-points list, all inside WeeklyDigestContent). The LazyVStack path
                        // is byte-identical layout. The content is kept in its inner VStack(sectionGap=22)
@@ -411,7 +410,7 @@ struct WeeklyDigestContent: View {
 
     private func focalRow(_ line: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "sparkles")
+            Image(systemName: "text.alignleft")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityHidden(true)
@@ -661,8 +660,6 @@ private struct DigestScoreCard: View {
             if isEmbedded {
                 Text(summary.metric.localizedName)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
-                    .textCase(.uppercase)
                     .foregroundStyle(domain.color)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     .multilineTextAlignment(.center)
@@ -719,8 +716,6 @@ private struct DigestScoreCard: View {
     private var metricLabel: some View {
         Text(summary.metric.localizedName)
             .font(StrandFont.overline)
-            .tracking(StrandFont.overlineTracking)
-            .textCase(.uppercase)
             .foregroundStyle(domain.color)
     }
 

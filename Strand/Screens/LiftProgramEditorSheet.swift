@@ -96,7 +96,7 @@ struct LiftProgramEditorSheet: View {
 
     private var detailsSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Program", overline: "Details")
+            SectionHeader("Program")
             NoopCard {
                 VStack(alignment: .leading, spacing: 14) {
                     field("Name") {
@@ -129,7 +129,7 @@ struct LiftProgramEditorSheet: View {
 
     private var exercisesSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Exercises", overline: "In order")
+            SectionHeader("Exercises")
 
             if items.isEmpty {
                 NoopCard {

@@ -47,9 +47,8 @@ enum DashboardCard: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The card's display label (the UPPERCASE WHOOP metric-row label is derived from this). Localized via
-    /// the String Catalog so the dashboard rows read in the user's language (the `.uppercased()` the row
-    /// applies then uppercases the LOCALIZED word, with the current locale's casing rules).
+    /// The card's display label. Localized via
+    /// the String Catalog so the dashboard rows read in the user's language.
     var title: String {
         switch self {
         case .hrv:         return String(localized: "HRV")
@@ -106,7 +105,7 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .stress:      return "bolt.heart"
         case .fitnessAge:  return "figure.run"
         case .vo2max:      return "lungs"
-        case .vitality:    return "sparkles"
+        case .vitality:    return "heart.text.square"
         case .bloodOxygen: return "drop.fill"
         case .skinTemp:    return "thermometer.medium"
         case .sleep:       return "bed.double.fill"

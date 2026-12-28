@@ -246,24 +246,24 @@ struct WorkoutDetailView: View {
             StatTile(label: "Duration",
                      value: durationLabel(row.durationS),
                      caption: String(localized: "active"),
-                     accent: StrandPalette.effortColor)
+                     accent: StrandPalette.textPrimary)
             StatTile(label: "Avg HR",
                      value: row.avgHr.map { "\($0)" } ?? "–",
                      caption: row.avgHr != nil ? "bpm" : nil,
-                     accent: row.avgHr != nil ? StrandPalette.metricRose : StrandPalette.textTertiary)
+                     accent: row.avgHr != nil ? StrandPalette.textPrimary : StrandPalette.textTertiary)
             StatTile(label: "Max HR",
                      value: row.maxHr.map { "\($0)" } ?? "–",
                      caption: row.maxHr != nil ? "bpm" : nil,
-                     accent: row.maxHr != nil ? StrandPalette.metricRose : StrandPalette.textTertiary)
+                     accent: row.maxHr != nil ? StrandPalette.textPrimary : StrandPalette.textTertiary)
             StatTile(label: "Calories",
                      value: row.energyKcal.map { grouped($0) } ?? "–",
                      caption: row.energyKcal != nil ? "kcal" : nil,
-                     accent: row.energyKcal != nil ? StrandPalette.metricAmber : StrandPalette.textTertiary)
+                     accent: row.energyKcal != nil ? StrandPalette.textPrimary : StrandPalette.textTertiary)
             if row.distanceM != nil {
                 StatTile(label: "Distance",
                          value: distanceLabel(row.distanceM),
                          caption: String(localized: "covered"),
-                         accent: StrandPalette.metricCyan)
+                         accent: StrandPalette.textPrimary)
             }
             // Steps for an on-foot sport (#398). Shown for the on-foot set even before the value lands, so
             // the tile doesn't pop in; "–" until a source has data. Caption is honest about the source.
@@ -272,7 +272,7 @@ struct WorkoutDetailView: View {
                          value: steps.map { grouped(Double($0.count)) } ?? "–",
                          caption: steps.map { $0.fromStrap ? String(localized: "strap")
                                                           : String(localized: "phone") },
-                         accent: steps != nil ? StrandPalette.metricCyan : StrandPalette.textTertiary)
+                         accent: steps != nil ? StrandPalette.textPrimary : StrandPalette.textTertiary)
             }
         }
     }
@@ -350,7 +350,7 @@ struct WorkoutDetailView: View {
 
     private func routeStat(_ title: String, _ value: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title.uppercased()).strandOverline()
+            Text(title).strandOverline()
             Text(value)
                 .font(StrandFont.number(15))
                 .foregroundStyle(tint)
@@ -411,7 +411,7 @@ struct WorkoutDetailView: View {
             let hi = (values.max() ?? 180) + 8
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 ChartCard(
-                    title: "HEART RATE",
+                    title: "Heart rate",
                     subtitle: String(localized: "Beats per minute across the session"),
                     trailing: row.avgHr.map { String(localized: "avg \($0)") },
                     tint: StrandPalette.effortColor

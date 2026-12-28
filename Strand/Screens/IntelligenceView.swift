@@ -28,7 +28,6 @@ struct IntelligenceView: View {
         // imported history, an eager VStack built every card up-front on the main thread and froze
         // the app when ALL was tapped (#345); LazyVStack only materialises what's on screen.
         ScreenScaffold(title: "Intelligence",
-                       subtitle: "NOOP scores your charge, effort and rest itself: on-device, no cloud.",
                        lazy: true,
                        // Liquid finish: the same full-bleed day-of-sky backdrop Today + the other liquid
                        // tabs carry, so Intelligence sits in one atmosphere. Static + non-interactive; the
@@ -162,7 +161,7 @@ struct IntelligenceView: View {
                                 color: StrandPalette.textPrimary
                             )
                             .readoutShadow()
-                            Text("± \(Int(f.band.rounded())) · \(StrandPalette.recoveryState(f.charge))")
+                            Text("± \(Int(f.band.rounded())) · \(StrandPalette.recoveryState(f.charge).sentenceCased())")
                                 .font(StrandFont.captionNumber)
                                 .foregroundStyle(StrandPalette.textSecondary)
                         }
@@ -322,7 +321,7 @@ struct IntelligenceView: View {
             // Scaled rather than truncated, matching how the value directly beneath is treated: "CHARG…"
             // reads worse than a slightly smaller "CHARGE". Larger Dynamic Type is where this bites, so
             // the floor has to leave room for the longest label at the widest text size.
-            Text(label.uppercased())
+            Text(label)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1)
@@ -358,7 +357,7 @@ private enum IntelRange: Int, CaseIterable, Hashable {
         case .quarter: return String(localized: "3M")
         case .half: return String(localized: "6M")
         case .year: return String(localized: "1Y")
-        case .all: return String(localized: "ALL")
+        case .all: return String(localized: "All")
         }
     }
 }

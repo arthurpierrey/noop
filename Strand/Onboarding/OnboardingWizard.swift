@@ -7,7 +7,7 @@ import UserNotifications
 // MARK: - OnboardingWizard
 //
 // A full-screen, paged onboarding + pairing flow for NOOP. Cinematic and calm:
-// a dark surfaceBase substrate with a slow ambient glow, a bottom progress "thread"
+// a plain surfaceBase substrate, a bottom progress "thread"
 // that fills as you advance, Back always available, and a forward CTA per step.
 //
 // Steps:
@@ -45,16 +45,10 @@ public struct OnboardingWizard: View {
     }
 
     @State private var step: Step = .welcome
-    @State private var glow = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Low Power Mode / "Reduce motion in NOOP" pose these looping glows still too. Onboarding is
-    /// first-run only, but a `repeatForever` is a `repeatForever` wherever it lives.
-    @ObservedObject private var motion = NoopMotionState.shared
-    private var poseStill: Bool { motion.poseStill(reduceMotion) }
 
     public var body: some View {
         ZStack {
-            background
+            StrandPalette.surfaceBase
 
             VStack(spacing: 0) {
                 // Top chrome: a small back affordance + a step counter.
@@ -94,8 +88,6 @@ public struct OnboardingWizard: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(StrandPalette.surfaceBase.ignoresSafeArea())
-        // Reduce Motion: leave the ambient bloom at its resting frame (no breathing).
-        .onAppear { if !poseStill { glow = true } }
         // Isolated live observation — a hidden watcher slides Scan → celebration on bond
         // without subscribing the whole wizard to per-tick updates.
         .background(BondWatcher(onBonded: handleBond))
@@ -103,34 +95,6 @@ public struct OnboardingWizard: View {
 
     private func handleBond() {
         if step == .scan { withAnimation(StrandMotion.hero) { step = .bonded } }
-    }
-
-    // MARK: Backgrounds
-
-    private var background: some View {
-        ZStack {
-            StrandPalette.surfaceBase
-            // A slow ambient bloom that breathes — the substrate feels alive. Kept subtle
-            // (≈⅓ the old gold opacity) so it's a minimal gold hint, not a wash.
-            RadialGradient(
-                colors: [StrandPalette.glowAmbient.opacity(0.18), .clear],
-                center: .center,
-                startRadius: 40,
-                endRadius: glow ? 620 : 480
-            )
-            .blendMode(.plusLighter)
-            .opacity(glow ? 0.4 : 0.28)
-            .animation(StrandMotion.breathe(reduced: poseStill), value: glow)
-            .ignoresSafeArea()
-
-            // A faint indigo wash from the top — instrument-grade depth.
-            LinearGradient(
-                colors: [StrandPalette.accentMuted.opacity(0.20), .clear],
-                startPoint: .top,
-                endPoint: .center
-            )
-            .ignoresSafeArea()
-        }
     }
 
     // MARK: Top bar
@@ -278,9 +242,7 @@ private struct WelcomeStep: View {
         StepShell {
             VStack(spacing: 24) {
                 Spacer()
-                // The hero mark — the Engraved titanium BrandMark (open gold ring +
-                // core dot on a brushed-titanium tile). Clean and flat; it draws in
-                // with a calm scale + fade, no glow.
+                // The hero mark draws in with a calm scale + fade, no glow.
                 BrandMark(size: 120)
                     .scaleEffect(appear ? 1 : 0.92)
                     .opacity(appear ? 1 : 0)
@@ -451,7 +413,7 @@ private struct ExpectationsStep: View {
 private struct BluetoothStep: View {
     @State private var pulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Low Power Mode / "Reduce motion in NOOP" pose these looping glows still too. Onboarding is
+    /// Low Power Mode / "Reduce motion in NOOP" pose these looping animations still too. Onboarding is
     /// first-run only, but a `repeatForever` is a `repeatForever` wherever it lives.
     @ObservedObject private var motion = NoopMotionState.shared
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
@@ -500,10 +462,6 @@ private struct WearStep: View {
                   subtitle: String(localized: "And make sure it's charged.")) {
             VStack(spacing: 22) {
                 ZStack {
-                    Circle()
-                        .fill(StrandPalette.accent.opacity(0.16))
-                        .frame(width: 130, height: 130)
-                        .blur(radius: 24)
                     Image(systemName: "applewatch.side.right")
                         .font(.system(size: 58, weight: .regular))
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -681,12 +639,6 @@ private struct BondedStep: View {
             VStack(spacing: 26) {
                 Spacer()
                 ZStack {
-                    Circle()
-                        .fill(StrandPalette.statusPositive)
-                        .frame(width: 160, height: 160)
-                        .blur(radius: 70)
-                        .opacity(bloom ? 0.5 : 0.0)
-                        .blendMode(.plusLighter)
                     // A ring materialises — a taste of the signature component.
                     RecoveryRing(score: 100, supporting: nil, diameter: 200, lineWidth: 14, showsLabel: false)
                         .scaleEffect(bloom ? 1 : 0.7)
@@ -965,7 +917,7 @@ private struct ImportStep: View {
 private struct NotificationsStep: View {
     @State private var pulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Low Power Mode / "Reduce motion in NOOP" pose these looping glows still too. Onboarding is
+    /// Low Power Mode / "Reduce motion in NOOP" pose these looping animations still too. Onboarding is
     /// first-run only, but a `repeatForever` is a `repeatForever` wherever it lives.
     @ObservedObject private var motion = NoopMotionState.shared
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
@@ -1034,18 +986,9 @@ private struct DoneStep: View {
             VStack(spacing: 22) {
                 Spacer()
                 ZStack {
-                    Circle()
-                        .fill(StrandPalette.recovery100)
-                        .frame(width: 120, height: 120)
-                        .blur(radius: 64)
-                        .opacity(appear ? 0.5 : 0)
-                        .blendMode(.plusLighter)
                     Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
                         .font(.system(size: 52, weight: .light))
-                        .foregroundStyle(
-                            LinearGradient(gradient: StrandPalette.recoveryGradient,
-                                           startPoint: .topLeading, endPoint: .bottomTrailing)
-                        )
+                        .foregroundStyle(StrandPalette.accent)
                         .scaleEffect(appear ? 1 : 0.8)
                         .opacity(appear ? 1 : 0)
                 }
@@ -1145,9 +1088,8 @@ private struct RadarSweep: View {
     var active: Bool
     var bonded: Bool
     @State private var angle: Double = 0
-    @State private var ping = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Low Power Mode / "Reduce motion in NOOP" pose these looping glows still too. Onboarding is
+    /// Low Power Mode / "Reduce motion in NOOP" pose these looping animations still too. Onboarding is
     /// first-run only, but a `repeatForever` is a `repeatForever` wherever it lives.
     @ObservedObject private var motion = NoopMotionState.shared
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
@@ -1179,15 +1121,12 @@ private struct RadarSweep: View {
                 Circle()
                     .fill(bonded ? StrandPalette.recovery100 : StrandPalette.accent)
                     .frame(width: 14, height: 14)
-                    .shadow(color: (bonded ? StrandPalette.recovery100 : StrandPalette.accent).opacity(0.8),
-                            radius: ping ? 10 : 4)
 
                 // A discovered "blip" once bonded.
                 if bonded {
                     Circle()
                         .fill(StrandPalette.statusPositive)
                         .frame(width: 12, height: 12)
-                        .shadow(color: StrandPalette.statusPositive.opacity(0.9), radius: 8)
                         .position(x: size * 0.70, y: size * 0.36)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -1196,12 +1135,10 @@ private struct RadarSweep: View {
         }
         .onAppear {
             if active { startSweep() }
-            ping = true
         }
         .onChangeCompat(of: active) { isActive in
             if isActive { startSweep() }
         }
-        .animation(StrandMotion.breathe(reduced: poseStill), value: ping)
     }
 
     private func sweepWedge(size: CGFloat) -> some View {
@@ -1247,10 +1184,8 @@ private struct ThreadProgress: View {
                 Capsule()
                     .fill(StrandPalette.hairline)
                 Capsule()
-                    .fill(LinearGradient(gradient: StrandPalette.recoveryGradient,
-                                         startPoint: .leading, endPoint: .trailing))
+                    .fill(StrandPalette.accent)
                     .frame(width: max(6, geo.size.width * progress))
-                    .shadow(color: StrandPalette.recovery078.opacity(0.6), radius: 6)
                     .animation(StrandMotion.gentle, value: progress)
             }
         }
@@ -1390,14 +1325,13 @@ private struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .frame(maxWidth: .infinity)
-            .foregroundStyle(Color.white)
+            .foregroundStyle(StrandPalette.onAccent)
             .padding(.vertical, 14)
             .padding(.horizontal, 20)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(configuration.isPressed ? StrandPalette.accentHover : StrandPalette.accent)
             )
-            .shadow(color: StrandPalette.accent.opacity(0.4), radius: 12, y: 4)
             .scaleEffect(configuration.isPressed ? 0.985 : 1)
             .animation(StrandMotion.interactive, value: configuration.isPressed)
     }

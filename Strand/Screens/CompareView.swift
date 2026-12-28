@@ -40,7 +40,7 @@ enum CompareRange: String, CaseIterable, Identifiable {
         case .quarter: return String(localized: "3M")
         case .half:    return String(localized: "6M")
         case .year:    return String(localized: "1Y")
-        case .all:     return String(localized: "ALL")
+        case .all:     return String(localized: "All")
         }
     }
 
@@ -171,7 +171,7 @@ struct CompareView: View {
     private var loadTaskID: String { "\(selectionKey)|\(repo.refreshSeq)" }
 
     var body: some View {
-        ScreenScaffold(title: "Compare", subtitle: "Overlay signals, draw conclusions.",
+        ScreenScaffold(title: "Compare",
                        // PERF (scroll): lazy column — byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header). The content is one inner eager VStack; no staggered
                        // reveals, and the only GeometryReaders are chart-local (.chartOverlay plot rects),
@@ -933,7 +933,7 @@ private struct OverlayChart: View {
                 .foregroundStyle(by: .value("Metric", p.title))
             }
         }
-        // Bevel "now" end-caps — a soft halo + bright core on each series' latest point, drawn on top.
+        // "Now" end-caps: one solid dot on each series' latest point, drawn on top.
         .chartOverlay { proxy in
             GeometryReader { geo in
                 let plot = proxy.plotRectCompat(in: geo)
@@ -941,11 +941,7 @@ private struct OverlayChart: View {
                     if let px = proxy.position(forX: cap.date),
                        let py = proxy.position(forY: cap.norm),
                        let color = colorFor(cap.title) {
-                        ZStack {
-                            Circle().fill(color.opacity(0.30)).frame(width: 16, height: 16)
-                            Circle().fill(color.opacity(0.65)).frame(width: 10, height: 10)
-                            Circle().fill(Color.white).frame(width: 4, height: 4)
-                        }
+                        Circle().fill(color).frame(width: 7, height: 7)
                         .position(x: px + plot.minX, y: py + plot.minY)
                         .allowsHitTesting(false)
                     }

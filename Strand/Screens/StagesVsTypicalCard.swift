@@ -34,7 +34,7 @@ struct StagesVsTypicalCard: View {
         }
     }
 
-    /// One stage row, WHOOP sleep-detail style: a colour swatch + UPPERCASE stage + the share-of-night %
+    /// One stage row, WHOOP sleep-detail style: a colour swatch + stage + the share-of-night %
     /// (in the stage colour), then a bar that reads "solid = you, hatch = the context" — a diagonal-hatch
     /// track spanning the TYPICAL (the personal mean for this stage) with the user's last-night value as a
     /// solid coloured fill on top, plus a thin marker at the typical mean and the right-aligned duration.
@@ -60,9 +60,8 @@ struct StagesVsTypicalCard: View {
                     .fill(color)
                     .frame(width: 12, height: 12)
                     .accessibilityHidden(true)
-                Text(label.uppercased())
+                Text(label)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text("\(sharePct)%")
                     .font(StrandFont.captionNumber)

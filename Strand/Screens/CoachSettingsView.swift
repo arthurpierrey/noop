@@ -296,7 +296,7 @@ struct CoachSettingsView: View {
                     Text("At \(Platform.deviceNounPhrase == "Mac" ? "this time" : "or soon after"), NOOP will use your key to generate today's brief. Best-effort: \(Platform.deviceNounPhrase) decides exactly when a backgrounded app wakes.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
-                    NoopButton(briefGenerating ? "Generating…" : "Generate now", systemImage: "sparkles", kind: .secondary) {
+                    NoopButton(briefGenerating ? "Generating…" : "Generate now", systemImage: "text.bubble", kind: .secondary) {
                         generateBriefNow()
                     }
                     .disabled(briefGenerating)

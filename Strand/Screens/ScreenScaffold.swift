@@ -161,7 +161,7 @@ private struct RefreshableIfNeeded: ViewModifier {
 /// icon-anchored card so an empty screen reads as an intentional state rather than a stray text box.
 struct ComingSoon: View {
     let what: LocalizedStringKey
-    var symbol: String = "sparkles"
+    var symbol: String = "clock"
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
@@ -169,7 +169,7 @@ struct ComingSoon: View {
                 .foregroundStyle(StrandPalette.accent)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
-                Text("Coming together")
+                Text("Not enough data yet")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Text(what)
                     .font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
@@ -182,7 +182,7 @@ struct ComingSoon: View {
 }
 
 /// A reusable "what shows now vs what needs an import" note. Bold title line plus a
-/// body line, with an info/sparkles SF Symbol. Used for empty/pending data states so
+/// body line, with an SF Symbol. Used for empty/pending data states so
 /// every screen explains the live-now path and the import path with timing.
 /// Pulsing "history sync in progress" line (#77). Shown above a screen's empty state while the
 /// strap's historical offload runs, so a half-loaded screen ("No nights here yet") reads as
@@ -221,7 +221,7 @@ func relativeAgo(_ epochSeconds: TimeInterval,
 struct DataPendingNote: View {
     let title: LocalizedStringKey
     let message: LocalizedStringKey
-    var symbol: String = "sparkles"
+    var symbol: String = "clock"
 
     var body: some View {
         StrandCard(padding: 20) {

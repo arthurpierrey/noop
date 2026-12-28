@@ -108,16 +108,14 @@ private struct ActiveWorkoutIndicatorCard: View {
                         .fill(StrandPalette.metricRose)
                         .frame(width: NoopMetrics.space2, height: NoopMetrics.space2)
                         .accessibilityHidden(true)
-                    Text("WORKOUT IN PROGRESS")
+                    Text("Workout in progress")
                         .font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
                         .foregroundStyle(StrandPalette.metricRose)
                     // A frozen clock alone is ambiguous with a STALLED one, so say which it is. Reuses the
                     // "Paused" string #1533 already localized rather than minting new copy for a tag.
                     if model.isPaused {
                         Text("Paused")
                             .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                     Spacer(minLength: NoopMetrics.space2)
@@ -237,7 +235,7 @@ struct TodayView: View {
     // Day-cycle scene backdrop (#698). Default ON. When the user turns it off in Settings → Appearance,
     // Today drops the SceneScreenBackground and falls back to the plain dark surfaceBase canvas. The
     // cards already sit on an opaque canvas, so readability is unchanged either way.
-    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = true
+    @AppStorage(SceneBackgroundPrefs.enabledKey) private var showDayCycleBackground = SceneBackgroundPrefs.defaultEnabled
     // Effort display scale (#268), drives the Effort tile's value + caption. Display-only.
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
@@ -1302,7 +1300,7 @@ struct TodayView: View {
                 // they can change the day by swiping across or tapping here. fixedSize makes it claim its own
                 // width so a tight top bar never compresses it, and the trailing icon cluster keeps its room.
                 Text(dayNavHint ?? dayNavDateText)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(dayNavHint != nil ? StrandPalette.accent : StrandPalette.textPrimary)
                     .lineLimit(1)
                     .fixedSize()
@@ -1345,7 +1343,7 @@ struct TodayView: View {
                         .overlay(alignment: .topTrailing) {
                             if updateStore.unreadCount > 0 {
                                 Text("\(min(updateStore.unreadCount, 99))")
-                                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                                    .font(.system(size: 9, weight: .bold))
                                     .monospacedDigit()
                                     .foregroundStyle(StrandPalette.goldDeepText)
                                     .padding(.horizontal, 3.5).padding(.vertical, 1)
@@ -1362,7 +1360,7 @@ struct TodayView: View {
                 Button { router.requestQuickActions() } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(StrandPalette.goldDeepText)
+                        .foregroundStyle(StrandPalette.onAccent)
                         .frame(width: 36, height: 36)
                         .background(Circle().fill(StrandPalette.accent))
                         .contentShape(Circle())
@@ -1423,7 +1421,7 @@ struct TodayView: View {
                 .overlay(alignment: .topTrailing) {
                     if updateStore.unreadCount > 0 {
                         Text("\(min(updateStore.unreadCount, 99))")
-                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .font(.system(size: 9, weight: .bold))
                             .monospacedDigit()
                             .foregroundStyle(StrandPalette.goldDeepText)
                             // Fixed 14pt square + Circle() = a true CIRCLE on both platforms, kept INSIDE
@@ -1992,7 +1990,7 @@ struct TodayView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                     Spacer(minLength: NoopMetrics.space2)
-                    Text("BETA")
+                    Text("Beta")
                         .strandOverline()
                     Image(systemName: "chevron.right")
                         .font(StrandFont.caption.weight(.semibold))
@@ -2413,7 +2411,6 @@ struct TodayView: View {
         } label: {
             Text(word)
                 .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(readinessColor(readiness.level))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -2445,9 +2442,8 @@ struct TodayView: View {
                     Button {
                         customizationDestination = .yourCards
                     } label: {
-                        Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: unified "EDIT"
+                        Label(String(localized: "Edit"), systemImage: "slider.horizontal.3")   // #492/#563: unified "EDIT"
                             .font(StrandFont.overline)
-                            .tracking(StrandFont.overlineTracking)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(StrandPalette.accent)
@@ -2540,7 +2536,7 @@ struct TodayView: View {
                 NightDetailCard(model: m, night: m.night)
             } else {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                    SectionHeader("Night detail", overline: "Metrics")
+                    SectionHeader("Night detail")
                     Text("Not enough nights yet.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -2587,7 +2583,7 @@ struct TodayView: View {
                 HoursVsNeededCard(model: m)
             } else {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                    SectionHeader("Hours vs Needed", overline: "Sleep")
+                    SectionHeader("Hours vs Needed")
                     Text("Not enough nights yet.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -2603,7 +2599,7 @@ struct TodayView: View {
                 ConsistencyCard(model: m)
             } else {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                    SectionHeader("Consistency", overline: "Sleep")
+                    SectionHeader("Consistency")
                     Text("Not enough nights yet.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -2795,7 +2791,7 @@ struct TodayView: View {
         }
     }
 
-    /// One WHOOP "My Dashboard" metric row: a thin-line tinted icon, an UPPERCASE tracked label over a grey
+    /// One WHOOP "My Dashboard" metric row: a thin-line tinted icon, a label over a grey
     /// baseline caption, the big white value, and a chevron, the whole row navigates to `route`. Flat
     /// WHOOP styling (FrostedCardSurface, no glow), tokens only. Pushed by VALUE — the first hop off the
     /// Today root must ride the tab's `NavigationPath` so a re-tap of the Today tab can pop it (#198;
@@ -2830,9 +2826,8 @@ struct TodayView: View {
                 .frame(width: 34, height: 34)
                 .overlay(Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title.uppercased())
+                Text(title)
                     .font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1)
                 Text(subtitle)
@@ -3042,12 +3037,9 @@ struct TodayView: View {
                 .foregroundStyle(tint)
                 .frame(width: 22)
                 .accessibilityHidden(true)
-            // LocalizedStringKey so the vitals labels read from the catalog; `.textCase` uppercases the
-            // translated word in the current locale rather than baking an English "HRV"/"RESTING HR" in.
+            // LocalizedStringKey so the vitals labels read from the catalog.
             Text(label)
                 .font(StrandFont.footnote.weight(.semibold))
-                .textCase(.uppercase)
-                .tracking(0.6)
                 .foregroundStyle(StrandPalette.textSecondary)
             Spacer(minLength: 8)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -3232,8 +3224,7 @@ struct TodayView: View {
         }
     }
 
-    /// The localized natural-case display word for a score domain (Charge / Effort / Rest / Stress). The
-    /// hero label uppercases this via `.textCase(.uppercase)`, so the catalog only needs the title-case key.
+    /// The localized natural-case display word for a score domain (Charge / Effort / Rest / Stress). Shown as is.
     /// `domain.rawValue` stays the stable styling/lookup id; this is purely the user-facing word. Mirror in
     /// Kotlin (the Android hero already reads its label from a localized resource, not the enum name).
     private static func domainLabel(_ domain: DomainTheme) -> LocalizedStringKey {
@@ -3266,7 +3257,7 @@ struct TodayView: View {
         }
     }
 
-    /// One hero ring column: the ring centred, with a tappable UPPERCASE domain label + chevron
+    /// One hero ring column: the ring centred, with a tappable domain label + chevron
     /// beneath it (the WHOOP affordance) that opens the matching scoring-guide section. The ring is
     /// intrinsically diameter×diameter, so the column just centres it and stretches to an equal share
     /// of the row width.
@@ -3333,13 +3324,9 @@ struct TodayView: View {
                         .font(.system(size: 9, weight: .bold))
                         .opacity(0)
                         .accessibilityHidden(true)
-                    // The CHARGE/EFFORT/REST hero label is localized: the catalog key is the natural-case
-                    // domain word (Charge/Effort/Rest) and `.textCase(.uppercase)` does the uppercasing in
-                    // the current locale, so a de/es/ru build shows the translated word, not the English id.
+                    // The Charge/Effort/Rest hero label is localized, so a de/es/ru build shows the translated word, not the English id.
                     Text(Self.domainLabel(domain))
-                        .textCase(.uppercase)
                         .font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 9, weight: .bold))
                         .opacity(0.6)
@@ -3816,7 +3803,7 @@ struct TodayView: View {
                 Button {
                     customizationDestination = .keyMetrics
                 } label: {
-                    Label(String(localized: "Edit").uppercased(), systemImage: "slider.horizontal.3")   // #492/#563: uppercase to match
+                    Label(String(localized: "Edit"), systemImage: "slider.horizontal.3")
                         .font(StrandFont.footnote)
                 }
                 .buttonStyle(.plain)
@@ -4004,7 +3991,7 @@ struct TodayView: View {
                 label: "HRV",
                 value: hrv.value,
                 caption: hrv.caption,
-                accent: hrv.value == "—" ? StrandPalette.textPrimary : StrandPalette.metricPurple,
+                accent: hrv.value == "—" ? StrandPalette.textPrimary : StrandPalette.textPrimary,
                 sparkline: sparks["hrv"],
                 sparkColor: StrandPalette.metricPurple
             )
@@ -4015,7 +4002,7 @@ struct TodayView: View {
                 label: "Resting HR",
                 value: rhr.value,
                 caption: rhr.caption,
-                accent: rhr.value == "—" ? StrandPalette.textPrimary : StrandPalette.metricRose,
+                accent: rhr.value == "—" ? StrandPalette.textPrimary : StrandPalette.textPrimary,
                 sparkline: sparks["rhr"],
                 sparkColor: StrandPalette.metricRose
             )
@@ -4053,7 +4040,7 @@ struct TodayView: View {
                 label: "Blood Oxygen",
                 value: spo2Value,
                 caption: spo2Caption,
-                accent: spo2Value == "—" ? StrandPalette.textPrimary : StrandPalette.metricCyan,
+                accent: spo2Value == "—" ? StrandPalette.textPrimary : StrandPalette.textPrimary,
                 sparkline: spo2.value == "—" && candidateTail != nil ? sparks["spo2_candidate"] : sparks["spo2"],
                 sparkColor: StrandPalette.metricCyan
             )
@@ -4071,7 +4058,7 @@ struct TodayView: View {
                 // was empty), use the plain "rpm" caption, not carriedVital's empty "After tonight's sleep"
                 // state, so the caption matches the shown number (H10 mustn't mislabel a real value).
                 caption: (respValue != "—" && respCarry.value == "—") ? "rpm" : respCarry.caption,
-                accent: respValue == "—" ? StrandPalette.textPrimary : StrandPalette.accent,
+                accent: respValue == "—" ? StrandPalette.textPrimary : StrandPalette.textPrimary,
                 sparkline: sparks["resp_rate"],
                 sparkColor: StrandPalette.accent
             )
@@ -4109,7 +4096,7 @@ struct TodayView: View {
                 caption: realSteps != nil ? String(localized: "today")
                     : (estSteps != nil ? stepsEstimateCaption
                        : (needsCalibration ? stepsCalibrationCaption : String(localized: "today"))),
-                accent: (realSteps != nil || estSteps != nil) ? StrandPalette.metricCyan : StrandPalette.textPrimary,
+                accent: (realSteps != nil || estSteps != nil) ? StrandPalette.textPrimary : StrandPalette.textPrimary,
                 sparkline: sparks["steps"],
                 sparkColor: StrandPalette.metricCyan,
                 // H6, an estimated (or awaiting-calibration) steps tile carries a small ⚙︎ that opens the
@@ -4132,7 +4119,7 @@ struct TodayView: View {
                 label: "Weight",
                 value: weightTile(aLatest?.weightKg).value,
                 caption: weightTile(aLatest?.weightKg).caption,
-                accent: StrandPalette.accent,
+                accent: StrandPalette.textPrimary,
                 sparkline: sparks["weight"],
                 sparkColor: StrandPalette.accent
             )
@@ -4141,7 +4128,7 @@ struct TodayView: View {
                 label: "Calories",
                 value: caloriesValue(aLatest),
                 caption: String(localized: "active"),
-                accent: StrandPalette.metricAmber,
+                accent: StrandPalette.textPrimary,
                 sparkline: sparks["active_kcal"],
                 sparkColor: StrandPalette.metricAmber
             )
@@ -4155,7 +4142,7 @@ struct TodayView: View {
                 label: "Skin Temp",
                 value: Self.skinTempCardValue(reading: skinTempValue, fahrenheit: temperatureUnit == .fahrenheit),
                 caption: skinTempValue == nil ? Self.needsStrapCaption : "",
-                accent: skinTempValue == nil ? StrandPalette.textPrimary : StrandPalette.metricAmber,
+                accent: skinTempValue == nil ? StrandPalette.textPrimary : StrandPalette.textPrimary,
                 sparkline: sparks["skin_temp"],
                 sparkColor: StrandPalette.metricAmber
             )
@@ -4184,7 +4171,7 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 // "14 days" describes the window, like Android's today_workouts_14_days. The old
                 // "\(count) total" counted every workout ever recorded while showing at most six.
-                SectionHeader("Latest Workouts", overline: "Activity",
+                SectionHeader("Latest Workouts",
                               trailing: String(localized: "14 days"))
                 LazyVGrid(columns: grid, alignment: .leading, spacing: NoopMetrics.gap) {
                     ForEach(Array(recent.prefix(6).enumerated()), id: \.offset) { _, w in
@@ -4214,7 +4201,7 @@ struct TodayView: View {
     @ViewBuilder
     private var sourcesSection: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Data Sources", overline: "Provenance")
+            SectionHeader("Data Sources")
             // S5: collapsed to a single "Synced from: …" summary line by default; tapping expands the full
             // per-source rows + strap battery/sync inline. Nothing is removed, the detail is one tap away.
             if sourcesExpanded {

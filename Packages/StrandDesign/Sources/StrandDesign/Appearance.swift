@@ -155,7 +155,7 @@ public extension View {
     func noopAccent(_ raw: String, customHex: String) -> some View {
         StrandPalette.accentChoice = AccentColor.resolve(raw)
         StrandPalette.customAccentHex = customHex
-        return self.id("noop.accent.\(raw).\(customHex)")
+        return self.id("noop.accent.\(raw).\(customHex)").tint(StrandPalette.accent)
     }
 }
 
@@ -166,10 +166,10 @@ public extension View {
 /// control simply resolves to `.custom`. Theme MODE (System/Light/Dark) is independent and never bundled.
 /// Twin of Kotlin `ThemePreset`.
 public enum ThemePreset: String, CaseIterable, Identifiable, Sendable {
-    case mint       // brand default: mint accent, Titanium charts, backdrop on, solid cards
+    case mint       // mint accent, Titanium charts, backdrop on, solid cards
     case ocean      // WHOOP-blue accent, Titanium charts, backdrop on, solid
     case classic    // WHOOP-blue accent, Classic throwback charts, backdrop on, solid
-    case midnight   // mint accent, Titanium charts, backdrop OFF (plain canvas), solid
+    case midnight   // mint accent, Titanium charts, backdrop OFF (plain canvas), solid: the state of a fresh install
     case frosted    // mint accent, Titanium charts, backdrop on, translucent cards
     case custom     // sentinel: the live combination matches no preset
 
@@ -283,15 +283,16 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// The day-cycle scene backdrop behind the Today screen (sunrise / day / dusk / night). Default ON —
-/// the scene is the v7 atmosphere. Some people find it distracting and want a plain dark canvas (#698),
-/// so this gates whether Today passes a `SceneScreenBackground` into its scaffold. When OFF, Today drops
+/// The day-cycle scene backdrop behind the Today screen (sunrise / day / dusk / night). Default OFF: the
+/// plain canvas is the look, the scene is an option (#698 first asked for the plain one). It gates whether Today passes a `SceneScreenBackground` into its scaffold. When OFF, Today drops
 /// the scene and falls back to the opaque `surfaceBase`; the cards already sit on an opaque canvas, so
 /// they stay perfectly readable. Read in `TodayView` via `@AppStorage(SceneBackgroundPrefs.enabledKey)`
 /// and toggled from Settings → Appearance. Mirror in Kotlin via `NoopPrefs.showDayCycleBackground`.
 public enum SceneBackgroundPrefs {
-    /// The @AppStorage key shared by TodayView and the Settings toggle. Default value is `true`.
+    /// The @AppStorage key shared by TodayView and the Settings toggle.
     public static let enabledKey = "noop.showDayCycleBackground"
+    /// The value every reader falls back to, so no screen can disagree about the unset state.
+    public static let defaultEnabled = false
 }
 
 /// Card-surface opacity as a PERCENT (0 = fully see-through, 100 = solid; default 100). `FrostedCardSurface`

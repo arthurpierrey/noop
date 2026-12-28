@@ -45,8 +45,7 @@ struct UpdatesInboxView: View {
     private var header: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("INBOX").font(StrandFont.overline)
-                    .tracking(StrandFont.overlineTracking)
+                Text("Inbox").font(StrandFont.overline)
                     .foregroundStyle(StrandPalette.textTertiary)
                 Text("Updates")
                     .font(StrandFont.rounded(26, weight: .bold))
@@ -81,10 +80,10 @@ struct UpdatesInboxView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                     if !unread.isEmpty {
-                        section("NEW", items: unread)
+                        section("New", items: unread)
                     }
                     if !read.isEmpty {
-                        section("EARLIER", items: read)
+                        section("Earlier", items: read)
                     }
                 }
                 .padding(20)
@@ -99,7 +98,6 @@ struct UpdatesInboxView: View {
     private func section(_ label: LocalizedStringKey, items: [UpdateItem]) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             Text(label).font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textTertiary)
             ForEach(items) { item in
                 UpdateRow(item: item, onTap: { handleTap(item) }, onRestore: { restore(item) })
@@ -246,10 +244,10 @@ private struct UpdateRow: View {
     private var symbol: String {
         switch item.kind {
         case .dismissedCard: return "rectangle.on.rectangle"
-        case .whatsNew:      return "sparkles"
+        case .whatsNew:      return "megaphone"
         case .reading:       return "waveform.path.ecg"
         case .strapAlert:    return "exclamationmark.triangle"
-        // Distinct from `.whatsNew`'s sparkles on purpose: this is something you have NOT got yet.
+        // Distinct from `.whatsNew`'s megaphone on purpose: this is something you have NOT got yet.
         case .newVersion:    return "arrow.down.circle"
         }
     }

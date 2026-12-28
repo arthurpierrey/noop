@@ -177,7 +177,7 @@ struct WorkoutsView: View {
         let resolved = effectiveRange
         let unscopedRows = sessions(for: resolved)
         let trendRows = recoveryTrendRows(from: unscopedRows)
-        return ScreenScaffold(title: "Workouts", subtitle: "Every session, threaded together.",
+        return ScreenScaffold(title: "Workouts",
                        onRefresh: { await repo.refresh() },
                        // PERF: the column ends in the full "All Sessions" log (the breakdown grid, the
                        // zones card, and a row-per-session table). On a large imported history the eager
@@ -781,8 +781,8 @@ struct WorkoutsView: View {
         let displayValue = UnitFormatter.effortValue(avgStrain, scale: effortScale)
         let fraction = max(0, min(1, displayValue / scaleMax))
         VStack(spacing: 18) {
-            Text("TYPICAL EFFORT")
-                .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            Text("Typical effort")
+                .font(StrandFont.overline)
                 .foregroundStyle(StrandPalette.effortColor)
             if hasData {
                 ZStack {
@@ -859,8 +859,8 @@ struct WorkoutsView: View {
 
     private func heroStat(_ title: String, _ value: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased())
-                .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            Text(title)
+                .font(StrandFont.overline)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(20))
                 .foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
@@ -873,8 +873,8 @@ struct WorkoutsView: View {
     private func heroCountStat(_ title: String, value: Double,
                                format: @escaping (Double) -> String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased())
-                .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            Text(title)
+                .font(StrandFont.overline)
                 .foregroundStyle(StrandPalette.textSecondary)
             CountUpText(value: value, format: format, font: StrandFont.number(20), color: tint)
                 .lineLimit(1).minimumScaleFactor(0.6)
@@ -903,7 +903,7 @@ struct WorkoutsView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(grouped(grid.total))
                                 .font(StrandFont.number(24)).foregroundStyle(StrandPalette.textPrimary)
-                            Text(String(localized: "KCAL"))   // reuses the miniStat/colHeader unit label
+                            Text(String(localized: "kcal"))   // reuses the miniStat/colHeader unit label
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                             Spacer(minLength: 8)
                             if grid.streak > 0 {
@@ -1020,7 +1020,7 @@ struct WorkoutsView: View {
             StatTile(label: "Total Workouts",
                      value: "\(totalCount)",
                      caption: effectiveRange.caption,
-                     accent: StrandPalette.effortColor)
+                     accent: StrandPalette.textPrimary)
             StatTile(label: "Total Time",
                      value: durationLabel(totalTimeS),
                      caption: String(localized: "active"),
@@ -1028,11 +1028,11 @@ struct WorkoutsView: View {
             StatTile(label: "Total Calories",
                      value: grouped(totalKcal),
                      caption: "kcal",
-                     accent: StrandPalette.metricAmber)
+                     accent: StrandPalette.textPrimary)
             StatTile(label: "Total Distance",
                      value: distancesM.isEmpty ? "–" : UnitFormatter.distanceFromKilometers(totalKmRaw, system: distanceUnitSystem),
                      caption: String(localized: "covered"),
-                     accent: StrandPalette.metricCyan)
+                     accent: StrandPalette.textPrimary)
             StatTile(label: "Most Active",
                      value: modal.sport,
                      caption: modal.count > 0
@@ -1047,7 +1047,6 @@ struct WorkoutsView: View {
     private func breakdownSection(groups: [SportGroup], rows: [WorkoutRow]) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Activity Breakdown",
-                          overline: "By sport",
                           trailing: groups.count == 1
                               ? String(localized: "1 sport")
                               : String(localized: "\(groups.count) sports"))
@@ -1084,10 +1083,10 @@ struct WorkoutsView: View {
                 Divider().overlay(StrandPalette.hairline)
                 // Identical 4-up stat strip for every card.
                 HStack(spacing: 0) {
-                    miniStat(String(localized: "SESSIONS"), "\(g.count)")
-                    miniStat(String(localized: "TIME"), durationLabel(g.totalTimeS))
-                    miniStat(String(localized: "KCAL"), grouped(g.totalKcal), tint: StrandPalette.metricAmber)
-                    miniStat(String(localized: "AVG/SESS"), String(localized: "\(Int(g.avgTimePerSessionMin.rounded()))m"))
+                    miniStat(String(localized: "Sessions"), "\(g.count)")
+                    miniStat(String(localized: "Time"), durationLabel(g.totalTimeS))
+                    miniStat(String(localized: "kcal"), grouped(g.totalKcal))
+                    miniStat(String(localized: "Avg/sess"), String(localized: "\(Int(g.avgTimePerSessionMin.rounded()))m"))
                 }
             }
         }
@@ -1135,7 +1134,6 @@ struct WorkoutsView: View {
     private func zonesSection(_ z: WorkoutZones.Summary, totalSessions: Int) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("HR Zones",
-                          overline: "Whoop import",
                           trailing: totalSessions == 1
                               ? String(localized: "\(z.sessionsWithZones) of 1 session")
                               : String(localized: "\(z.sessionsWithZones) of \(totalSessions) sessions"))
@@ -1212,7 +1210,6 @@ struct WorkoutsView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
                 SectionHeader("All Sessions",
-                              overline: "Log",
                               trailing: String(localized: "\(rows.count) total"))
                 selectPill(rows: rows)
             }
@@ -1369,18 +1366,18 @@ struct WorkoutsView: View {
 
     private var sessionHeaderRow: some View {
         HStack(spacing: 0) {
-            colHeader(String(localized: "DATE"), width: ColWidth.date, align: .leading)
-            colHeader(String(localized: "SPORT"), width: ColWidth.sport, align: .leading)
+            colHeader(String(localized: "Date"), width: ColWidth.date, align: .leading)
+            colHeader(String(localized: "Sport"), width: ColWidth.sport, align: .leading)
             colHeader(String(localized: "DUR"), width: ColWidth.duration, align: .trailing)
-            colHeader(String(localized: "AVG HR"), width: ColWidth.hr, align: .trailing)
-            colHeader(String(localized: "KCAL"), width: ColWidth.kcal, align: .trailing)
-            colHeader(String(localized: "DIST"), width: ColWidth.dist, align: .trailing)
+            colHeader(String(localized: "Avg HR"), width: ColWidth.hr, align: .trailing)
+            colHeader(String(localized: "kcal"), width: ColWidth.kcal, align: .trailing)
+            colHeader(String(localized: "Dist"), width: ColWidth.dist, align: .trailing)
             // #796 - per-session Effort (the stored 0-100 strain this workout contributed to the day),
             // shown on the user's selected Effort scale. Same value the Effort ring and the detail's
             // Effort card read, surfaced per row so each session's effort is visible without opening it.
-            colHeader(String(localized: "EFFORT"), width: ColWidth.effort, align: .trailing)
+            colHeader(String(localized: "Effort"), width: ColWidth.effort, align: .trailing)
             Spacer(minLength: 0)
-            colHeader(String(localized: "SOURCE"), width: ColWidth.source, align: .trailing)
+            colHeader(String(localized: "Source"), width: ColWidth.source, align: .trailing)
             // Empty header over the per-row "•••" actions menu column (keeps SOURCE aligned).
             Color.clear.frame(width: ColWidth.action)
         }

@@ -17,7 +17,7 @@ import Foundation
 //
 // It renders in the LIQUID design language — the three scores are liquid vessels (recovery / strain on the
 // 0–21 axis / sleep performance), the optimal-strain band is a liquid tube, the cards are the frosted liquid
-// surface with UPPERCASE section overlines, and the day-of-sky backdrop carries behind — all routed through
+// surface with section overlines, and the day-of-sky backdrop carries behind — all routed through
 // StrandPalette so the Classic / Titanium appearance toggle carries automatically. The word "WHOOP" appears
 // in NO shipped UI string here (legal posture); the screen is called "Coupled view".
 //
@@ -182,7 +182,7 @@ struct CoupledView: View {
         } label: {
             card {
                 VStack(spacing: 14) {
-                    SectionHeader("Recovery", overline: "Coupled read")
+                    SectionHeader("Recovery")
                         .frame(maxWidth: .infinity, alignment: .leading)
                     ZStack {
                         LiquidVessel(value: recovery.map { max(0, min(1, $0 / 100)) },
@@ -230,9 +230,8 @@ struct CoupledView: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                     .readoutShadow()
             }
-            Text("RECOVERY")
+            Text("Recovery")
                 .font(StrandFont.overline)
-                .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(sampled)
             if let word = TodayView.readinessWord(readinessLevel) {
                 readinessPill(word)
@@ -270,9 +269,8 @@ struct CoupledView: View {
     /// Today hero pill chrome. Reuses TodayView's word + level colour so the read stays consistent.
     private func readinessPill(_ word: String) -> some View {
         let tint = readinessTint(readinessLevel)
-        return Text(word.uppercased())
+        return Text(word)
             .font(StrandFont.overline)
-            .tracking(StrandFont.overlineTracking)
             .foregroundStyle(tint)
             .padding(.horizontal, 12).padding(.vertical, 5)
             .background(Capsule(style: .continuous).fill(tint.opacity(0.12)))
@@ -296,7 +294,7 @@ struct CoupledView: View {
     private var strainCard: some View {
         card {
             VStack(alignment: .leading, spacing: 14) {
-                SectionHeader("Day Strain", overline: "Effort", trailing: strainBandWord)
+                SectionHeader("Day Strain", trailing: strainBandWord)
                 HStack(alignment: .center, spacing: 16) {
                     // Left: the liquid vessel filled to the 0–21 Day-Strain fraction (Effort world), with the
                     // strain value counting up over the fluid — the coupled read on the classic 0–21 axis.
@@ -323,9 +321,9 @@ struct CoupledView: View {
                     // Right: the coupled stat stack, OPTIMAL range (with a liquid tube band), calories, workouts.
                     VStack(alignment: .leading, spacing: 14) {
                         optimalStat
-                        // heroStat renders `Text(title.uppercased())`, so `title` is a plain String and
+                        // heroStat takes `title` as a plain String, so
                         // a bare literal would NOT localize — pass the resolved localized value (the
-                        // catalog already carries Calories/Workouts) so German shows KALORIEN, not CALORIES.
+                        // catalog already carries Calories/Workouts) so German shows Kalorien, not Calories.
                         heroStat(String(localized: "Calories"),
                                  caloriesText,
                                  tint: StrandPalette.metricAmber)
@@ -356,8 +354,8 @@ struct CoupledView: View {
     /// 0–21 axis (Charge world). A calibrating / unscored day shows a dash and an empty tube.
     private var optimalStat: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("OPTIMAL")
-                .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            Text("Optimal")
+                .font(StrandFont.overline)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(Self.optimalStrainRangeText(recovery: recovery))
                 .font(StrandFont.number(20))
@@ -375,12 +373,12 @@ struct CoupledView: View {
         return max(0, min(1, Double(band.upperBound) / 21))
     }
 
-    /// The heroStat idiom (WorkoutsView.swift:500–509): an UPPERCASE tracked overline over a big tinted
+    /// The heroStat idiom (WorkoutsView.swift:500–509): a overline over a big tinted
     /// number. Reproduced here so the coupled stat stack reads identically to the Workouts hero stats.
     private func heroStat(_ title: String, _ value: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased())
-                .font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+            Text(title)
+                .font(StrandFont.overline)
                 .foregroundStyle(StrandPalette.textSecondary)
             Text(value).font(StrandFont.number(20))
                 .foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
@@ -680,7 +678,7 @@ struct CoupledView: View {
         content()
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(NoopPanelSurface(cornerRadius: 22, surfaceOpacity: cardOpacity))
+            .background(NoopPanelSurface(cornerRadius: NoopMetrics.cardRadius, surfaceOpacity: cardOpacity))
     }
 
     private func clockString(_ ts: Int) -> String {

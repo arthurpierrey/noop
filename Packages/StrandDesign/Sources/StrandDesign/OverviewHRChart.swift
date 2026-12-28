@@ -272,7 +272,7 @@ public struct OverviewHRChart: View {
         // Styles depend on the chart, not the individual sample. Share them across marks so a
         // dense HR series does not recreate the same gradient for every line and area vertex.
         let areaFill = LinearGradient(
-            colors: [StrandPalette.sample(stops: gradient.toStops(), at: unit(averageValue)).opacity(0.28), .clear],
+            colors: [StrandPalette.sample(stops: gradient.toStops(), at: unit(averageValue)).opacity(0.10), .clear],
             startPoint: .top, endPoint: .bottom)
         let lineStroke = valueGradient
         // Sleep band — shaded region behind the curve (drawn first so the HR line/area sit on top).
@@ -633,7 +633,6 @@ private struct WorkoutBadge: View {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .fill(tint)
             )
-            .shadow(color: tint.opacity(0.5), radius: 4, y: 1)
             .allowsHitTesting(false)
     }
 }

@@ -152,7 +152,7 @@ struct NOOPShortcuts: AppShortcutsProvider {
                         "Ask \(.applicationName) Coach",
                     ],
                     shortTitle: "Ask Coach",
-                    systemImageName: "sparkles")
+                    systemImageName: "text.bubble")
     }
 }
 #endif

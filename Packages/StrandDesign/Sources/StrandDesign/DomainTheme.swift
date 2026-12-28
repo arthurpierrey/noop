@@ -76,11 +76,8 @@ public enum DomainTheme: String, CaseIterable, Sendable {
 
 // MARK: - Scenic Hero Background (NEW)
 //
-// A Canvas-drawn premium backdrop for detail-screen heroes: a radial deep blue-black
-// gradient (warm-lit center → near-black edge) sprinkled with a faint deterministic
-// starfield, optionally tinted toward a domain's glow. Sits behind a ScoreGauge /
-// hero number. Deterministic (no per-frame randomness) so it never flickers, and the
-// starfield is purely decorative (hidden from VoiceOver via the caller's container).
+// The plain canvas behind a detail-screen hero. It used to paint a radial gradient and a starfield;
+// `domain`, `starCount` and `fadesToBase` stay on the type for its call sites and no longer paint.
 
 public struct ScenicHeroBackground: View {
 
@@ -91,8 +88,6 @@ public struct ScenicHeroBackground: View {
     /// Whether to draw the bottom fade that lets content sit cleanly over the field.
     public var fadesToBase: Bool
 
-    @Environment(\.colorScheme) private var scheme
-
     public init(domain: DomainTheme? = nil, starCount: Int = 40, fadesToBase: Bool = true) {
         self.domain = domain
         self.starCount = starCount
@@ -100,28 +95,7 @@ public struct ScenicHeroBackground: View {
     }
 
     public var body: some View {
-        ZStack {
-            // Radial deep blue-black: lit center → near-black edge.
-            RadialGradient(
-                gradient: Gradient(colors: [StrandPalette.scenicCenter, StrandPalette.scenicEdge]),
-                center: .init(x: 0.5, y: 0.36),
-                startRadius: 0,
-                endRadius: 520
-            )
-
-            // Design Reset (2026-06-22): the domain bloom + starfield are removed for the flat
-            // WHOOP look. The hero is now a clean blue-grey radial — no glow, no stars. `domain` and
-            // `starCount` stay on the type for API stability but no longer paint.
-
-            // Bottom fade so a hero number / card reads cleanly over the field.
-            if fadesToBase {
-                LinearGradient(
-                    colors: [.clear, StrandPalette.scenicEdge.opacity(0.72), StrandPalette.scenicEdge],
-                    startPoint: .center,
-                    endPoint: .bottom
-                )
-            }
-        }
+        StrandPalette.surfaceBase
         .accessibilityHidden(true)
     }
 }
@@ -132,7 +106,7 @@ public struct ScenicHeroBackground: View {
         ScenicHeroBackground(domain: .charge)
             .frame(height: 220)
             .overlay(
-                Text("87").font(.system(size: 60, weight: .bold, design: .rounded))
+                Text("87").font(.system(size: 60, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
             )
         ScenicHeroBackground(domain: .rest)

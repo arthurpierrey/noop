@@ -17,9 +17,9 @@ import SwiftUI
 
 /// The four button roles. Colour + emphasis differ; geometry is identical across all four.
 public enum NoopButtonKind: Sendable {
-    /// Filled accent (blue), white label — the one primary action on a screen.
+    /// Filled accent, `onAccent` label — the one primary action on a screen.
     case primary
-    /// Raised-surface fill, primary-text label, hairline edge — secondary actions.
+    /// Neutral control fill, primary-text label — secondary actions.
     case secondary
     /// No fill, accent label — low-emphasis / inline actions.
     case tertiary
@@ -34,14 +34,12 @@ public enum NoopButtonKind: Sendable {
 public enum NoopButtonMetrics {
     /// Standard control height (48) — also the source for the min hit target floor.
     public static let height: CGFloat = NoopMetrics.controlHeight
-    /// Corner radius (14) — softer than a card, not a pill.
-    public static let cornerRadius: CGFloat = 14
+    /// Corner radius (12) — softer than a card, not a pill.
+    public static let cornerRadius: CGFloat = 12
     /// Horizontal label inset.
     public static let hPadding: CGFloat = 18
     /// Spacing between a leading icon and the label.
     public static let iconSpacing: CGFloat = 8
-    /// Label tracking — a hair of openness on the semibold face.
-    public static let tracking: CGFloat = 0.2
     /// Apple's minimum touch target. The button never reports a hit area below this.
     public static let minHitTarget: CGFloat = 44
     /// Pressed scale (spec: subtle 0.97). Reduce-Motion collapses this to 1 (dim only).
@@ -64,13 +62,13 @@ struct NoopButtonAppearance {
         switch kind {
         case .primary:
             fill = StrandPalette.accent
-            label = StrandPalette.goldDeepText   // designated crisp white for text on accent fills
+            label = StrandPalette.onAccent
             border = nil
             usesPanelSurface = false
         case .secondary:
             fill = nil
             label = StrandPalette.textPrimary
-            border = StrandPalette.hairline      // without it the fill vanishes on a card in light mode
+            border = nil
             usesPanelSurface = true
         case .tertiary:
             fill = nil
@@ -97,7 +95,7 @@ private struct NoopButtonBackground: View {
         let shape = RoundedRectangle(cornerRadius: NoopButtonMetrics.cornerRadius, style: .continuous)
         ZStack {
             if appearance.usesPanelSurface {
-                NoopPanelSurface(cornerRadius: NoopButtonMetrics.cornerRadius)
+                shape.fill(NoopVisualStyle.control)
             }
             if let fill = appearance.fill {
                 shape.fill(fill)
@@ -135,7 +133,6 @@ public struct NoopButtonStyle: ButtonStyle {
         configuration.label
             .labelStyle(.titleAndIcon)
             .font(StrandFont.headline.weight(.semibold))
-            .tracking(NoopButtonMetrics.tracking)
             .lineLimit(1)
             .minimumScaleFactor(0.9)
             .foregroundStyle(appearance.label)

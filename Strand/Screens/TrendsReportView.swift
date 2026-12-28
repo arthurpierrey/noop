@@ -228,7 +228,7 @@ struct TrendsReportPage: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                 HStack(alignment: .firstTextBaseline) {
                     BrandMark(size: 22)
-                    Text("NOOP").font(StrandFont.overline).tracking(StrandFont.overlineTracking)
+                    Text("NOOP").font(StrandFont.overline)
                         .foregroundStyle(StrandPalette.accent)
                     Spacer()
                     Text(range.longName).strandOverline()
@@ -256,10 +256,10 @@ struct TrendsReportPage: View {
     private var headlines: some View {
         NoopCard(tint: StrandPalette.chargeColor) {
             VStack(alignment: .leading, spacing: NoopMetrics.rowSpacing) {
-                SectionHeader("What changed", overline: "Summary")
+                SectionHeader("What changed")
                 ForEach(Array(report.headlines.enumerated()), id: \.offset) { _, line in
                     HStack(alignment: .top, spacing: NoopMetrics.space2) {
-                        Image(systemName: "sparkles")
+                        Image(systemName: "text.alignleft")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.accent)
                         Text(line)
@@ -276,7 +276,7 @@ struct TrendsReportPage: View {
 
     private var metricCards: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Metrics", overline: "By the numbers")
+            SectionHeader("Metrics")
             ForEach(report.metrics, id: \.metric) { stat in
                 metricCard(stat)
             }
@@ -562,7 +562,7 @@ struct TrendsReportSheet: View {
     private func export(_ report: RangeReport) {
         guard !exporting else { return }
         exporting = true
-        let name = "NOOP-trends-\(report.start)_to_\(report.end).pdf"
+        let name = "Snoop-trends-\(report.start)_to_\(report.end).pdf"
         TrendsReportRenderer.exportPDF(page: page(for: report), suggestedName: name)
         exporting = false
         #if os(macOS)

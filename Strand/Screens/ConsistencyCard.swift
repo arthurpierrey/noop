@@ -25,7 +25,7 @@ struct ConsistencyCard: View {
         let cons = model.consistency
 
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Consistency", overline: "Sleep")
+            SectionHeader("Consistency")
             // Verbatim of the NightDetailCard "Consistency" tile so the hosted value matches the Sleep-tab
             // tile exactly; stretched to the card's full width as a single-metric summary.
             StatTile(
