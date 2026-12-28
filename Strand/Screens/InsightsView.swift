@@ -220,8 +220,26 @@ struct InsightsView: View {
     /// prior answers move to their real date. Local CALENDAR day (matches the journal's `localDayKey`).
     @State private var currentDayKey = Repository.localDayKey(Date())
 
+    /// iPhone lists one entry, "What Moves You", for the journal and everything read from it. The macOS
+    /// sidebar still has Insights and What Moves You as two rows, so the title follows the row there.
+    private var screenTitle: LocalizedStringKey {
+        #if os(iOS)
+        "What Moves You"
+        #else
+        "Insights"
+        #endif
+    }
+
+    private var rankingTitle: LocalizedStringKey {
+        #if os(iOS)
+        "Detailed ranking"
+        #else
+        "What Moves You"
+        #endif
+    }
+
     var body: some View {
-        ScreenScaffold(title: "Insights",
+        ScreenScaffold(title: screenTitle,
                        // PERF (scroll): lazy column, byte-identical layout (LazyVStack == eager VStack
                        // alignment/spacing/header). The content is one inner eager VStack, so any nested
                        // staggered reveals are unchanged; this only defers building that stack on scroll-in.
@@ -237,7 +255,9 @@ struct InsightsView: View {
                     // v5: a single row into the "What moves you" hub, the lag-aware ranked-effect feed
                     // + alcohol/caffeine dose-response. Reachable as its own destination too; this is the
                     // honest in-Insights entry point.
+                    #if os(macOS)
                     whatMovesYouLink
+                    #endif
                     // Native logging, always reachable: the account-free way into Insights.
                     JournalLogCard(importedQuestions: importedQuestions,
                                    answers: dayAnswers,
@@ -265,6 +285,9 @@ struct InsightsView: View {
                     } else {
                         behaviourSection
                     }
+                    #if os(iOS)
+                    whatMovesYouLink
+                    #endif
                     activityCostSection
                     relationshipsSection
                 }
@@ -316,7 +339,7 @@ struct InsightsView: View {
                         .background(StrandPalette.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("What Moves You")
+                        Text(rankingTitle)
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                         Text("Ranked, lag-aware: which of your habits actually move your Charge, plus your personal alcohol/caffeine dose-response.")

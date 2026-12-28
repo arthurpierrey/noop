@@ -25,6 +25,10 @@ private struct WorkoutRecoveryTrendPoint: Identifiable, Equatable {
 // No custom card heights, paddings, colours or surfaces — uniformity is the bar.
 
 struct WorkoutsView: View {
+    /// True on the iPhone Training tab, where this screen also carries the way in to the Lift Log and the
+    /// interval timer. Everywhere else (a push, a sheet, the macOS sidebar) it is the workouts list alone.
+    let isTabRoot: Bool
+
     @EnvironmentObject var repo: Repository
     /// PERF (chart-invalidation): `AppModel` publishes `bpm` at ~1 Hz (AppModel.swift:202) via
     /// `@Published`, and `@EnvironmentObject` subscribes to the WHOLE object's `objectWillChange` —
@@ -160,12 +164,41 @@ struct WorkoutsView: View {
         let id = UUID()
     }
 
-    init(previewRows: [WorkoutRow]? = nil) {
+    init(previewRows: [WorkoutRow]? = nil, isTabRoot: Bool = false) {
+        self.isTabRoot = isTabRoot
         _allRows = State(initialValue: previewRows ?? [])
         _loaded = State(initialValue: previewRows != nil)
         // Preview-seeded rows are treated as the full history (nil window) so the preview path never pages.
         _loadedWindowDays = State(initialValue: previewRows != nil ? nil : Self.firstPaintWindowDays)
         usesPreviewRows = previewRows != nil
+    }
+
+    /// Lift Log and Intervals side by side. They push `TabRoute` VALUES, as every first hop from a tab root
+    /// must, so re-tapping the tab pops them.
+    private var trainingToolsRow: some View {
+        HStack(spacing: NoopMetrics.gap) {
+            trainingToolLink("Lift Log", icon: "dumbbell.fill", route: .liftLog)
+            trainingToolLink("Intervals", icon: "timer", route: .intervals)
+        }
+    }
+
+    private func trainingToolLink(_ title: LocalizedStringKey, icon: String, route: TabRoute) -> some View {
+        NavigationLink(value: route) {
+            NoopCard(padding: 14) {
+                HStack(spacing: 10) {
+                    Image(systemName: icon)
+                        .foregroundStyle(StrandPalette.accent)
+                        .accessibilityHidden(true)
+                    Text(title)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 0)
+                }
+                .font(StrandFont.subhead)
+            }
+        }
+        .buttonStyle(LiquidPressStyle())
     }
 
     var body: some View {
@@ -177,7 +210,7 @@ struct WorkoutsView: View {
         let resolved = effectiveRange
         let unscopedRows = sessions(for: resolved)
         let trendRows = recoveryTrendRows(from: unscopedRows)
-        return ScreenScaffold(title: "Workouts",
+        return ScreenScaffold(title: isTabRoot ? "Training" : "Workouts",
                        onRefresh: { await repo.refresh() },
                        // PERF: the column ends in the full "All Sessions" log (the breakdown grid, the
                        // zones card, and a row-per-session table). On a large imported history the eager
@@ -187,6 +220,7 @@ struct WorkoutsView: View {
                        // The day-of-sky liquid backdrop, matching Today / Health / Sleep / Trends: a fixed,
                        // full-bleed time-of-day sky behind the scroll content (it does not scroll).
                        topBackground: liquidScaffoldSky()) {
+            if isTabRoot { trainingToolsRow }
             if allRows.isEmpty {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                     ComingSoon(what: loaded

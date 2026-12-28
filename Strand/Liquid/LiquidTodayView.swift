@@ -397,7 +397,10 @@ struct LiquidTodayView: View {
                     // Self-gates on the toggle AND on the detector finding an unsaved, un-dismissed window,
                     // so it renders nothing by default.
                     AutoWorkoutCard()
+                    #if os(macOS)
+                    // iPhone: the battery is in the header and Data Sources is in More, under Advanced.
                     dataSourcesSection
+                    #endif
                     Color.clear.frame(height: 90) // floating tab-bar clearance
                 }
                 .padding(.horizontal, NoopMetrics.screenHPadding)

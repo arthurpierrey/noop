@@ -14,6 +14,35 @@ import WhoopStore
 // the hardcoded "15" outlived the sequence growing to 16 and declared success a flag early.
 import WhoopProtocol
 
+/// The pages Settings is split into on iPhone. macOS shows every card on one screen and ignores them.
+enum SettingsPage: String, CaseIterable, Identifiable {
+    case profile, appearance, strap, notifications, features, advanced
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .profile: return "Profile & units"
+        case .appearance: return "Appearance"
+        case .strap: return "Strap & sync"
+        case .notifications: return "Notifications"
+        case .features: return "Features"
+        case .advanced: return "Advanced"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .profile: return "person.fill"
+        case .appearance: return "circle.lefthalf.filled"
+        case .strap: return "antenna.radiowaves.left.and.right"
+        case .notifications: return "bell.badge"
+        case .features: return "square.grid.2x2"
+        case .advanced: return "slider.horizontal.3"
+        }
+    }
+}
+
 /// Settings — profile (powers zones / calories / recovery), strap connection, and about.
 /// Grouped cards on surface.raised with a two-column form feel.
 struct SettingsView: View {
@@ -255,26 +284,105 @@ struct SettingsView: View {
     /// Persisted so it remembers the user's choice; mirrors the Android `noop.settingsAdvancedOpen` key.
     @AppStorage(SettingsDisclosureDefaults.advancedOpenKey) private var advancedOpen = SettingsDisclosureDefaults.advancedOpenDefault
 
+    /// The page this instance shows. nil is the iPhone index, and the whole single screen on macOS.
+    private let page: SettingsPage?
+
+    init(page: SettingsPage? = nil) {
+        self.page = page
+    }
+
+    #if os(iOS)
+    /// The iPhone index: one row per page.
+    private var pageIndex: some View {
+        NoopCard(padding: 0) {
+            VStack(spacing: 0) {
+                ForEach(SettingsPage.allCases) { item in
+                    NavigationLink {
+                        SettingsView(page: item)
+                            .background(StrandPalette.surfaceBase.ignoresSafeArea())
+                            .navigationBarTitleDisplayMode(.inline)
+                            .toolbarBackground(.hidden, for: .navigationBar)
+                    } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: item.icon)
+                                .font(.system(size: 17, weight: .regular))
+                                .foregroundStyle(StrandPalette.accent)
+                                .frame(width: 26, alignment: .center)
+                                .accessibilityHidden(true)
+                            Text(item.title)
+                                .font(StrandFont.body)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(StrandPalette.textTertiary)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 48)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if item != SettingsPage.allCases.last {
+                        Rectangle()
+                            .fill(StrandPalette.hairline)
+                            .frame(height: 1)
+                            .padding(.leading, 16)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func pageCards(_ page: SettingsPage) -> some View {
+        switch page {
+        case .profile:
+            profileCard
+            unitsCard
+            streakCard
+        case .appearance:
+            appearanceCard
+        case .strap:
+            strapCard
+            syncCard
+        case .notifications:
+            liveNotificationsCard
+        case .features:
+            featuresCard
+            coachCard
+        case .advanced:
+            recoveryCard
+            hrvCard
+            testCentreCard
+            experimentalCard
+            backupCard
+        }
+    }
+    #endif
+
     var body: some View {
-        ScreenScaffold(title: "Settings",
+        ScreenScaffold(title: page?.title ?? "Settings",
                        // The day-of-sky liquid backdrop, matching Today / Health / Sleep / Trends / Devices:
                        // a fixed, full-bleed time-of-day sky behind the scroll content (it does not scroll).
                        // Settings' own frosted cards sit on the dark canvas below the sky band, unchanged.
                        topBackground: liquidScaffoldSky()) {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+                #if os(iOS)
+                if let page {
+                    pageCards(page)
+                } else {
+                    pageIndex
+                    aboutCard
+                }
+                #else
                 // Everyday sections stay expanded (S3): the ones a first-run user actually needs.
                 profileCard.staggeredAppear(index: 0)
                 unitsCard.staggeredAppear(index: 1)
                 appearanceCard.staggeredAppear(index: 2)
                 strapCard.staggeredAppear(index: 3)
-                #if os(iOS)
-                liveNotificationsCard.staggeredAppear(index: 3)
-                #endif
                 streakCard.staggeredAppear(index: 4)
                 featuresCard.staggeredAppear(index: 5)
-                #if os(iOS)
-                syncCard.staggeredAppear(index: 6)
-                #endif
+                coachCard.staggeredAppear(index: 5)
 
                 // Lower-frequency sections collapse behind a single default-closed disclosure so the
                 // screen opens at ~6 sections instead of 11. Nothing is removed; every section here
@@ -295,6 +403,7 @@ struct SettingsView: View {
 
                 // About stays expanded at the foot (version, links and the help sheets people return to).
                 aboutCard.staggeredAppear(index: 7)
+                #endif
             }
         }
         .alert(backupAlertTitle, isPresented: $showBackupAlert) {
@@ -1136,25 +1245,6 @@ struct SettingsView: View {
                     // picker would appear to do nothing until the app restarted.
                     .onChangeCompat(of: clockFormatRaw) { _ in AppClock.invalidate() }
                 }
-                rowDivider
-                // The Coach master switch. Offered on BOTH platforms, not only where the bottom bar is: it
-                // does not hide chrome, it turns the AI off, and macOS reaches the same Coach from its
-                // sidebar. With this off the tab (or sidebar row) goes, the Today launcher card goes, and
-                // the daily brief is cancelled -- the brief being the surface that would otherwise keep
-                // calling a provider from the background with no UI to reveal it. The saved provider key is
-                // kept, so this is a flip rather than a re-setup.
-                FormRow(label: "AI Coach") {
-                    Toggle("", isOn: $coachEnabled)
-                        .labelsHidden()
-                        .tint(StrandPalette.accent)
-                        .accessibilityLabel("AI Coach")
-                }
-                .onChangeCompat(of: coachEnabled) { on in
-                    // Switching the AI off has to TAKE DOWN what the brief already published, not just stop the
-                    // next one: the widget renders the last brief it was given, so without this a wearer would
-                    // still be looking at AI output on their home screen after turning the AI off.
-                    CoachBriefScheduler.applyMasterSwitch(on)
-                }
                 #if os(iOS)
                 rowDivider
                 // #1841: the same preference Android drives its own bar with, by name and meaning. Here
@@ -1663,6 +1753,32 @@ struct SettingsView: View {
             }
             .buttonStyle(LiquidPressStyle())
             .accessibilityLabel("Open Test Centre")
+        }
+    }
+
+    /// The Coach master switch. Offered on BOTH platforms, not only where the bottom bar is: it
+    /// does not hide chrome, it turns the AI off, and macOS reaches the same Coach from its
+    /// sidebar. With this off the tab (or sidebar row) goes, the Today launcher card goes, and
+    /// the daily brief is cancelled -- the brief being the surface that would otherwise keep
+    /// calling a provider from the background with no UI to reveal it. The saved provider key is
+    /// kept, so this is a flip rather than a re-setup.
+    ///
+    /// Its own card rather than a row in Features: that card promises everything stays on the device, and a
+    /// question to the Coach does not.
+    private var coachCard: some View {
+        NoopCard {
+            FormRow(label: "AI Coach") {
+                Toggle("", isOn: $coachEnabled)
+                    .labelsHidden()
+                    .tint(StrandPalette.accent)
+                    .accessibilityLabel("AI Coach")
+            }
+            .onChangeCompat(of: coachEnabled) { on in
+                // Switching the AI off has to TAKE DOWN what the brief already published, not just stop the
+                // next one: the widget renders the last brief it was given, so without this a wearer would
+                // still be looking at AI output on their home screen after turning the AI off.
+                CoachBriefScheduler.applyMasterSwitch(on)
+            }
         }
     }
 

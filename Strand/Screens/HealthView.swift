@@ -805,7 +805,11 @@ private struct FitnessAgeSection: View {
                 case .trend:
                     if let m = fitnessAgeMetric { MetricDetailView(metric: m) }
                 case .settings:
+                    #if os(iOS)
+                    SettingsView(page: .profile)
+                    #else
                     SettingsView()
+                    #endif
                 }
             }
             #if os(macOS)

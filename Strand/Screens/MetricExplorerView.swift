@@ -533,6 +533,21 @@ struct MetricExplorerView: View {
             #endif
             .padding(.bottom, NoopMetrics.sectionGap - 20)
 
+            #if os(iOS)
+            // Compare has no row of its own on iPhone; macOS keeps it in the sidebar.
+            NavigationLink {
+                CompareView()
+                    .background(StrandPalette.surfaceBase.ignoresSafeArea())
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbarBackground(.hidden, for: .navigationBar)
+            } label: {
+                compareRow
+            }
+            .buttonStyle(LiquidPressStyle())
+            .simultaneousGesture(TapGesture().onEnded { StrandHaptic.selection.play() })
+            .padding(.bottom, NoopMetrics.sectionGap - 20)
+            #endif
+
             ForEach(MetricCatalog.categories, id: \.self) { category in
                 let metrics = MetricCatalog.inCategory(category)
                 if !metrics.isEmpty {
@@ -580,6 +595,39 @@ struct MetricExplorerView: View {
         // Rows push MetricDetailView directly (closure-based NavigationLink above) — no value/destination
         // pairing, which is what double-pushed (#38). Nothing else registers a MetricDescriptor destination.
     }
+
+    #if os(iOS)
+    private var compareRow: some View {
+        NoopCard {
+            HStack(spacing: 14) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(StrandPalette.accent.opacity(0.16))
+                    Image(systemName: "rectangle.split.2x1.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                }
+                .frame(width: 42, height: 42)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Compare")
+                        .font(StrandFont.body)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Text("Several metrics on one chart.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textTertiary)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+    #endif
 
     /// The hero entry that opens the Deep Timeline (#575). A full-bleed card, not a list row, so it reads
     /// as the headline above the per-metric catalog.

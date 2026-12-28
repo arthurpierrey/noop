@@ -74,6 +74,48 @@ final class AIProviderModelListTests: XCTestCase {
         XCTAssertEqual(AnthropicClient().parseModels(body), ["claude-sonnet-4-6", "claude-opus-4-8"])
     }
 
+    // MARK: - Anthropic request and reply shape
+
+    private func anthropicBody(model: String, stream: Bool = false) throws -> (URLRequest, [String: Any]) {
+        let req = try AnthropicClient.messagesRequest(key: "k", model: model, systemPrompt: "s",
+                                                      messages: [(.user, "hi")], stream: stream)
+        let data = try XCTUnwrap(req.httpBody)
+        return (req, try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any]))
+    }
+
+    func testAnthropicDefaultModelIsOfferedAndLeavesRoomForThinking() throws {
+        let model = AIProvider.anthropic.defaultModel
+        XCTAssertEqual(model, "claude-sonnet-5-6")
+        XCTAssertTrue(AIProvider.anthropic.modelOptions.contains(model))
+        let (req, body) = try anthropicBody(model: model, stream: true)
+        XCTAssertEqual(body["max_tokens"] as? Int, 16_000)
+        XCTAssertEqual((body["output_config"] as? [String: String])?["effort"], "medium")
+        XCTAssertEqual(body["fallbacks"] as? String, "default")
+        XCTAssertEqual(body["stream"] as? Bool, true)
+        XCTAssertNotNil(req.value(forHTTPHeaderField: "anthropic-beta"))
+    }
+
+    /// Haiku 4.5 rejects `effort`, so an older id must go out without the newer fields.
+    func testAnthropicOlderModelsKeepThePlainRequest() throws {
+        let (req, body) = try anthropicBody(model: "claude-haiku-4-5-20251001")
+        XCTAssertEqual(body["max_tokens"] as? Int, 4096)
+        XCTAssertNil(body["output_config"])
+        XCTAssertNil(body["fallbacks"])
+        XCTAssertNil(body["stream"])
+        XCTAssertNil(req.value(forHTTPHeaderField: "anthropic-beta"))
+    }
+
+    func testAnthropicReplySkipsTheThinkingBlock() {
+        let body: [String: Any] = ["content": [
+            ["type": "thinking", "thinking": "", "signature": "x"],
+            ["type": "text", "text": "Easy day. "],
+            ["type": "text", "text": "Walk."]
+        ]]
+        XCTAssertEqual(AnthropicClient.replyText(body), "Easy day. Walk.")
+        XCTAssertNil(AnthropicClient.replyText(["content": [["type": "thinking", "thinking": ""]]]))
+        XCTAssertNil(AnthropicClient.replyText(["content": [[String: Any]](), "stop_reason": "refusal"]))
+    }
+
     // MARK: - Custom (OpenAI-compatible / local LLM)
 
     func testCustomKeepsAllNonEmptyIdsUnfiltered() {

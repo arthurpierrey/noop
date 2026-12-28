@@ -29,6 +29,8 @@ enum TabRoute: Hashable {
     case metricSourced(key: String, source: String)
     case metricExplorer
     case workouts
+    case liftLog
+    case intervals
     case dataSources
     case stress
     case sleep
@@ -65,6 +67,8 @@ extension View {
                 }
             case .metricExplorer: MetricExplorerView()
             case .workouts: WorkoutsView()
+            case .liftLog: LiftLogView()
+            case .intervals: IntervalTimerView()
             case .dataSources: DataSourcesView()
             case .stress: StressView()
             case .sleep: SleepView()

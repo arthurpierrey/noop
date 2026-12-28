@@ -57,14 +57,6 @@ struct RootTabView: View {
     /// a no-op). Threaded into each tab's root via `\.scrollToTopSignal`; ScreenScaffold / LiquidTodayView
     /// scroll to their top anchor when their tab's token changes.
     @State private var scrollTop: [Int] = Array(repeating: 0, count: 5)
-    /// Which More-tab groups are expanded (S2). Body stays open at rest; the others collapse to
-    /// just their header until tapped. Persisted (#860 item 2): the user's open/closed choice must SURVIVE
-    /// leaving and re-entering the More tab (and relaunch), not reset to the seed every visit. Backed by an
-    /// `@AppStorage` CSV string (keyed identically to the Android `MoreSectionPrefs`), bridged to a
-    /// `Set<String>` through `MoreSectionPrefs` so the section logic below is unchanged.
-    @AppStorage(MoreSectionPrefs.storageKey) private var expandedMoreSectionsCSV = MoreSectionPrefs.defaultCSV
-    private var expandedMoreSections: Set<String> { MoreSectionPrefs.decode(expandedMoreSectionsCSV) }
-
     /// V8 liquid redesign is the default Today; the Settings toggle lets a user fall back to the classic
     /// Today if they prefer it (keyed identically to the SettingsView toggle). Default ON.
     @AppStorage("noop.liquidTodayEnabled") private var liquidTodayEnabled = true
@@ -129,24 +121,10 @@ struct RootTabView: View {
             tab(todayTabRoot, "Today", "square.grid.2x2", path: $tabPaths[0], scrollSignal: scrollTop[0]).tag(0)
             tab(TrendsView(), "Trends", "chart.line.uptrend.xyaxis", path: $tabPaths[1], scrollSignal: scrollTop[1]).tag(1)
             tab(SleepView(), "Sleep", "bed.double", path: $tabPaths[2], scrollSignal: scrollTop[2]).tag(2)
-            // K3: Coach promoted to a top-level tab (was behind the More list). The icon
-            // matches the More-tab row and the macOS sidebar entry.
-            // Conditional on the master switch. The tags stay LITERAL rather than being renumbered when
-            // Coach is absent: `tabPaths` and `scrollTop` are indexed by tag, and More stays tag 4 in both
-            // shapes, so a wearer's More tab keeps its identity, its navigation path and its scroll
-            // position across a flip instead of inheriting Coach's.
-            if coachEnabled {
-                tab(CoachView(), "Coach", "text.bubble", path: $tabPaths[3], scrollSignal: scrollTop[3]).tag(3)
-            }
+            tab(WorkoutsView(isTabRoot: true), "Training", "figure.run", path: $tabPaths[3], scrollSignal: scrollTop[3]).tag(3)
             moreTab(path: $tabPaths[4], scrollSignal: scrollTop[4]).tag(4)
         }
         .tint(StrandPalette.accent)
-        // Switching Coach off while STANDING on it leaves `selectedTab` pointing at a tag no tab claims
-        // any more, which renders as an empty tab rather than as an error. Send that wearer to Today, and
-        // only in that case, so a flip made from anywhere else does not move them.
-        .onChangeCompat(of: coachEnabled) { enabled in
-            if !enabled && selectedTab == 3 { selectedTab = 0 }
-        }
         // #1841: the same "Hide bar when scrolling" preference Android drives its own bar with. Here the
         // system owns the behaviour — iOS 26's tab bar MINIMISES to a pill on scroll down rather than
         // sliding away entirely, so this is the platform's read of the same intent, not a copy of ours.
@@ -211,19 +189,18 @@ struct RootTabView: View {
                 routedPillar = dest
                 router.requestedDestination = nil
             case .coach:
-                // K3: Coach is now a top-level tab (tag 3) — switch to it directly instead of
-                // presenting it as a pillar sheet.
+                // Coach lives in the More tab: select it with Coach pushed, rather than presenting a sheet,
+                // because the #1862 launcher that raises this is itself a sheet on its way out.
                 //
                 // Guarded on the master switch, because this route is reachable with Coach OFF. A brief
                 // notification already sitting in Notification Centre still calls `openCoach()` when it is
-                // tapped (StrandApp wires `onCoachBriefTapped` to it), and with no tab claiming tag 3 the
-                // wearer would land on a BLANK tab. Dropping the request leaves them where they were, which
-                // is the honest answer for a feature that is switched off.
+                // tapped (StrandApp wires `onCoachBriefTapped` to it). Dropping the request leaves the
+                // wearer where they were, which is the honest answer for a feature that is switched off.
                 guard coachEnabled else {
                     router.requestedDestination = nil
                     break
                 }
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = 3 }
+                open(tab: 4, pushing: MoreDestination.coach)
                 router.requestedDestination = nil
             case .trends:
                 // Trends is a primary tab on iPhone (not a pillar sheet) — switch to it.
@@ -289,6 +266,14 @@ struct RootTabView: View {
         }
     }
 
+    /// Select a tab with one screen pushed on it, replacing whatever that tab's stack held.
+    private func open<Route: Hashable>(tab: Int, pushing route: Route) {
+        var path = NavigationPath()
+        path.append(route)
+        tabPaths[tab] = path
+        withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) { selectedTab = tab }
+    }
+
     /// Mandatory launch gates defer an external action. Once the shell is available, an explicit Home
     /// Screen choice supersedes any ordinary shell sheet; choosing the already-open destination simply
     /// consumes the request and leaves that screen in place.
@@ -334,7 +319,7 @@ struct RootTabView: View {
                 // .journal opens through the quick-action Journal sheet (handled above); this keeps the
                 // switch exhaustive and falls back to the journal's Insights host if it ever reaches here.
                 case .journal: InsightsView()
-                // .coach switches to the Coach tab (handled above — the morning-brief tap-through and the
+                // .coach opens in the More tab (handled above — the morning-brief tap-through and the
                 // #1862 launcher both arrive that way, the launcher's question riding on
                 // `AICoachEngine.pendingPrompt`); this keeps the switch exhaustive and falls back to Coach if
                 // it ever reaches the host.
@@ -370,6 +355,13 @@ struct RootTabView: View {
         switch action {
         case .menu:
             QuickActionSheet { picked in
+                // The Lift Log opens in its tab, not in this sheet: a session started from it is presented
+                // by the shell, which cannot present over a sheet it is already showing.
+                if picked == .liftLog {
+                    quickAction = nil
+                    open(tab: 3, pushing: TabRoute.liftLog)
+                    return
+                }
                 // Swap the menu for the chosen destination on the next runloop so the sheet
                 // re-presents cleanly (avoids dismiss/re-present races). Calm easing on re-present.
                 quickAction = nil
@@ -387,6 +379,8 @@ struct RootTabView: View {
             quickScreen(InsightsView())
         case .breathe:
             quickScreen(BreathingView())
+        case .liftLog:
+            quickScreen(LiftLogView())
         }
     }
 
@@ -463,59 +457,28 @@ struct RootTabView: View {
             ScreenScaffold(title: "More",
                            onRefresh: { await repo.refresh() },
                            topBackground: liquidScaffoldSky()) {
-                moreSection("Body") {
-                    MoreRow("Live", "waveform.path.ecg", .live)
-                    MoreRow("Workouts", "figure.run", .workouts)
-                    MoreRow("Lift Log", "dumbbell.fill", .liftLog)
+                MoreSection("Body") {
                     MoreRow("Health", "heart.text.square.fill", .health)
-                    MoreRow("Lab Book", "books.vertical.fill", .labBook)
                     MoreRow("Stress", "bolt.heart.fill", .stress)
                     MoreRow("Breathe", "wind", .breathe)
-                    MoreRow("Intervals", "timer", .intervals)
-                    // Experimental beat-to-beat regularity visualization — self-gates on its own consent.
-                    MoreRow("Rhythm", "waveform.path", .rhythm)
                 }
-                moreSection("Insights") {
-                    MoreRow("What Moves You", "arrow.up.arrow.down", .insightsHub)
-                    MoreRow("Intelligence", "brain.head.profile", .intelligence)
-                    // K3: Coach promoted to a top-level tab — no longer listed under More.
-                    MoreRow("Insights", "lightbulb.fill", .insights)
+                MoreSection("Analysis") {
+                    // Holds the journal too: InsightsView is where answers are logged and read back.
+                    MoreRow("What Moves You", "arrow.up.arrow.down", .insights)
                     MoreRow("Explore", "square.grid.2x2.fill", .explore)
-                    MoreRow("Compare", "rectangle.split.2x1.fill", .compare)
+                    if coachEnabled {
+                        MoreRow("Coach", "text.bubble", .coach)
+                    }
                 }
-                moreSection("Data") {
-                    MoreRow("Your Data, Fused", "square.stack.3d.up.fill", .fusedRecord)
-                    MoreRow("Apple Health", "heart.fill", .appleHealth)
-                    MoreRow("Mi Band", "figure.walk.motion", .miBand)
-                    MoreRow("Data Sources", "externaldrive.fill", .dataSources)
-                    MoreRow("Backup & Sync", "externaldrive.fill.badge.icloud", .backupSync)
-                    // #155: HealthKit-free Apple Health path for sideloaded installs (Siri Shortcut
-                    // reads the opt-in Documents/noop_sync.txt drop file).
-                    MoreRow("Shortcuts Export", "square.and.arrow.up.fill", .shortcutsExport)
-                    // The plain 4.0 vs 5.0/MG capability grid — what NOOP reads live off each strap.
-                    MoreRow("NOOP Limitations", "list.bullet.rectangle", .noopLimitations)
-                }
-                moreSection("App") {
-                    // #805/#811: the v7.3.1 #766 alarm consolidation moved Smart Alarm under a single
-                    // "Alarms" sidebar entry (RootView .smartAlarm) but the regression dropped the row
-                    // from the iPhone More list, leaving Alarms unreachable on iPhone. Restore it here
-                    // (route to SmartAlarmView, the cross-platform iOS/macOS surface).
-                    //
-                    // Notifications (RootView .notifications) is deliberately NOT added: that screen is
-                    // macOS-only (it picks which Mac apps tap your wrist via NSWorkspace, imports AppKit,
-                    // and project.yml excludes Screens/NotificationSettingsView.swift from the iOS target),
-                    // so it can't compile or apply on iPhone. iPhone's wrist-alert controls live on the
-                    // Automations screen instead. Its absence from the iPhone More list is correct.
+                MoreSection("App") {
+                    MoreRow("Strap", "antenna.radiowaves.left.and.right", .devices)
                     MoreRow("Alarms", "alarm.fill", .alarms)
-                    MoreRow("Automations", "wand.and.stars", .automations)
-                    // The Test Centre (the diagnostics + bug-report hub) gets a first-class home here, not
-                    // just buried in Settings, so the feedback loop is one tap from the More tab.
-                    MoreRow("Test Centre", "stethoscope", .testCentre)
-                    MoreRow("Siri & Shortcuts", "mic.fill", .siriShortcuts)
-                    // #477 lives here rather than inside Settings: the strap-battery levers are the
-                    // ones people reach for when a strap is running down, so they get their own row.
-                    MoreRow("Power saving", "battery.25", .powerSaving)
+                    // Notifications (RootView .notifications) is macOS-only: it picks which Mac apps tap
+                    // your wrist. The iPhone's wrist-alert controls are on the Automations screen.
+                    MoreRow("Automations", "switch.2", .automations)
+                    MoreRow("Backup & Sync", "externaldrive.fill.badge.icloud", .backupSync)
                     MoreRow("Settings", "gearshape.fill", .settings)
+                    MoreRow("Advanced", "ellipsis.circle", .advanced)
                 }
             }
             // The rows push MoreDestination VALUES so a re-tap of the More tab can pop them off the
@@ -536,58 +499,75 @@ struct RootTabView: View {
         .environment(\.scrollToTopSignal, scrollSignal)
         .tabItem { Label("More", systemImage: "ellipsis") }
     }
+}
 
-    /// One titled, COLLAPSIBLE group in the More index (S2): the app's overline becomes a
-    /// tappable header with a disclosure chevron; tapping it expands/collapses the grouped rows card.
-    /// Body defaults open and the rest collapsed (the `expandedMoreSections` seed) so the
-    /// list is shorter at rest without dropping a single row. The grouped card is unchanged: a single
-    /// `NoopCard` holding a `VStack(spacing: 0)` whose `MoreRow`s draw their own hairlines, clipped to the
-    /// card's rounded shape so the last divider is trimmed inside the corners. Same idiom Settings/Health use.
-    @ViewBuilder
-    private func moreSection<Rows: View>(_ title: String,
-                                         @ViewBuilder rows: @escaping () -> Rows) -> some View {
-        let isOpen = expandedMoreSections.contains(title)
+/// One titled group in the More index: a label over a single card holding the rows. The rows draw their own
+/// hairlines, and the clip trims the last one inside the card's corners.
+private struct MoreSection<Rows: View>: View {
+    let title: LocalizedStringKey?
+    @ViewBuilder let rows: () -> Rows
+
+    init(_ title: LocalizedStringKey? = nil, @ViewBuilder rows: @escaping () -> Rows) {
+        self.title = title
+        self.rows = rows
+    }
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Tappable overline header: the same label as before, now with a trailing
-            // chevron that rotates open. A plain Button (not a SwiftUI DisclosureGroup) so the header keeps
-            // the exact strandOverline styling and the card layout below stays identical to before.
-            Button {
-                withAnimation(.timingCurve(0.22, 1, 0.36, 1, duration: 0.24)) {
-                    // Persist the toggle via the CSV-backed @AppStorage so the choice survives leaving and
-                    // re-entering the More tab and relaunch (#860 item 2). MoreSectionPrefs owns encode/decode.
-                    var open = expandedMoreSections
-                    if isOpen { open.remove(title) } else { open.insert(title) }
-                    expandedMoreSectionsCSV = MoreSectionPrefs.encode(open)
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Text(LocalizedStringKey(title)).strandOverline()
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .rotationEffect(.degrees(isOpen ? 0 : -90))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+            if let title {
+                Text(title)
+                    .strandOverline()
+                    .accessibilityAddTraits(.isHeader)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(LocalizedStringKey(title)))
-            .accessibilityValue(Text(isOpen ? String(localized: "Expanded") : String(localized: "Collapsed")))
-            .accessibilityHint(Text(isOpen ? String(localized: "Double tap to collapse") : String(localized: "Double tap to expand")))
+            NoopCard(padding: 0) {
+                VStack(spacing: 0) { rows() }
+                    .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+            }
+        }
+    }
+}
 
-            if isOpen {
-                // Zero internal padding so each MoreRow owns its own comfortable insets + height; the rows
-                // supply their own hairline separators (drawn at the bottom of every row but the last via the
-                // divider overlay) so the group reads as one continuous grouped list, matching Settings/Health.
-                NoopCard(padding: 0) {
-                    VStack(spacing: 0) { rows() }
-                        // Clip the rows column to the card's rounded shape so the last row's bottom hairline is
-                        // trimmed inside the corners (the card draws its surface in the BACKGROUND and doesn't
-                        // clip content itself, so without this the final divider would run past the rounded edge).
-                        .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+/// The screens that are useful now and then rather than daily: data plumbing, diagnostics and the
+/// experimental readouts.
+private struct AdvancedIndexView: View {
+    @EnvironmentObject private var repo: Repository
+    @State private var hasMiBandData = false
+    @State private var hasSecondSource = false
+
+    var body: some View {
+        ScreenScaffold(title: "Advanced", topBackground: liquidScaffoldSky()) {
+            MoreSection("Analysis") {
+                MoreRow("Intelligence", "brain.head.profile", .intelligence)
+                // Experimental beat-to-beat regularity visualization — self-gates on its own consent.
+                MoreRow("Rhythm", "waveform.path", .rhythm)
+                MoreRow("Lab Book", "books.vertical.fill", .labBook)
+            }
+            MoreSection("Data") {
+                MoreRow("Data Sources", "externaldrive.fill", .dataSources)
+                MoreRow("Apple Health", "heart.fill", .appleHealth)
+                // Both are empty screens until a second source has brought something in.
+                if hasSecondSource {
+                    MoreRow("Your Data, Fused", "square.stack.3d.up.fill", .fusedRecord)
+                }
+                if hasMiBandData {
+                    MoreRow("Mi Band", "figure.walk.motion", .miBand)
+                }
+                // #155: the way into Apple Health for a sideloaded install that cannot write to it.
+                if !HealthKitBridge.hasHealthKitEntitlement {
+                    MoreRow("Shortcuts Export", "square.and.arrow.up.fill", .shortcutsExport)
                 }
             }
+            MoreSection("App") {
+                MoreRow("Power saving", "battery.25", .powerSaving)
+                MoreRow("Siri & Shortcuts", "mic.fill", .siriShortcuts)
+                MoreRow("Test Centre", "stethoscope", .testCentre)
+                MoreRow("NOOP Limitations", "list.bullet.rectangle", .noopLimitations)
+            }
+        }
+        .task(id: repo.refreshSeq) {
+            hasMiBandData = await !repo.availableKeys(source: "xiaomi-band").isEmpty
+            let hasAppleHealth = await !repo.availableKeys(source: "apple-health").isEmpty
+            hasSecondSource = hasMiBandData || hasAppleHealth
         }
     }
 }
@@ -597,27 +577,22 @@ struct RootTabView: View {
 /// per-screen chrome the old inline links applied lives at the single `navigationDestination(for:)`
 /// registration in `moreTab`.
 private enum MoreDestination: Hashable {
-    case insightsHub, intelligence, coach, insights, explore, compare
-    case live, workouts, liftLog, health, labBook, stress, breathe, intervals, rhythm
+    case intelligence, coach, insights, explore
+    case health, labBook, stress, breathe, rhythm
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
+    case devices, advanced
 
     @ViewBuilder var destination: some View {
         switch self {
-        case .insightsHub:     InsightsHubView()
         case .intelligence:    IntelligenceView()
         case .coach:           CoachView()
         case .insights:        InsightsView()
         case .explore:         MetricExplorerView()
-        case .compare:         CompareView()
-        case .live:            LiveView()
-        case .workouts:        WorkoutsView()
-        case .liftLog:         LiftLogView()
         case .health:          HealthView()
         case .labBook:         LabBookView()
         case .stress:          StressView()
         case .breathe:         BreathingView()
-        case .intervals:       IntervalTimerView()
         case .rhythm:          RhythmHost()
         case .fusedRecord:     FusedRecordHost()
         case .appleHealth:     AppleHealthView()
@@ -632,6 +607,8 @@ private enum MoreDestination: Hashable {
         case .siriShortcuts:   SiriShortcutsSettingsView()
         case .powerSaving:     PowerSavingView()
         case .settings:        SettingsView()
+        case .devices:         DevicesView()
+        case .advanced:        AdvancedIndexView()
         }
     }
 }
@@ -690,7 +667,7 @@ private struct MoreRow: View {
 /// The destinations the centre FAB can present. `.menu` is the action sheet itself; the rest
 /// route to existing screens. `Identifiable` so it drives `.sheet(item:)`.
 private enum QuickAction: Int, Identifiable {
-    case menu, live, workout, journal, breathe
+    case menu, live, workout, journal, breathe, liftLog
     var id: Int { rawValue }
 }
 
@@ -720,7 +697,7 @@ private struct QuickActionSheet: View {
                 row("Live HR", icon: "waveform.path.ecg", tint: StrandPalette.metricRose) { onPick(.live) }
                 row("Start workout", icon: "figure.run", tint: StrandPalette.effortColor) { onPick(.workout) }
                 row("Log journal", icon: "square.and.pencil", tint: StrandPalette.accent) { onPick(.journal) }
-                row("Breathe", icon: "wind", tint: StrandPalette.restColor) { onPick(.breathe) }
+                row("Strength session", icon: "dumbbell.fill", tint: StrandPalette.effortColor) { onPick(.liftLog) }
             }
             .padding(.horizontal, 16)
 
