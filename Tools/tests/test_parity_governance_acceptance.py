@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date, timedelta
 from fnmatch import fnmatchcase
 from pathlib import Path
 from unittest import mock
@@ -20,6 +21,10 @@ sys.path.insert(0, str(TOOLS))
 import issue_ref  # noqa: E402
 import parity_ledger  # noqa: E402
 import parity_ratchet  # noqa: E402
+
+# A disposition that has not expired, whenever the suite runs. A fixed date here turned the suite red on
+# the day it passed, with no change to the code.
+UNEXPIRED = (date.today() + timedelta(days=30)).isoformat()
 
 
 class IssueReferenceTests(unittest.TestCase):
@@ -362,7 +367,7 @@ class GovernanceRatchetTests(unittest.TestCase):
             "identity": identity, "platform": identity.split("\0", 1)[0],
             "identity_sha256": parity_ledger._canonical_sha256(identity),
             "issue": issue, "reason": "Time-boxed synthetic experiment awaiting its parity implementation.",
-            "expires_on": "2026-12-31",
+            "expires_on": UNEXPIRED,
         }]}
 
     def stale_base_repair_fixture(self) -> tuple[Path, str]:
@@ -402,7 +407,7 @@ class GovernanceRatchetTests(unittest.TestCase):
                 "identity": "swift\0Engine.swift::trial/0#1", "platform": "swift",
                 "identity_sha256": parity_ledger._canonical_sha256("swift\0Engine.swift::trial/0#1"),
                 "issue": "bhelm/noop#78", "reason": "Time-boxed experiment awaiting parity decision.",
-                "expires_on": "2026-12-31",
+                "expires_on": UNEXPIRED,
             }],
         }
         parity_ratchet._validate_dispositions(experimental, "fixture")
