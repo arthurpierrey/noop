@@ -24,6 +24,7 @@ enum DashboardCard: String, CaseIterable, Identifiable {
     case steps
     case stepsAverage30
     case stress
+    /// The Biological Age on Apple platforms. The id keeps its first name: it is stored in saved layouts.
     case fitnessAge
     case vo2max
     case vitality
@@ -57,7 +58,7 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .steps:       return String(localized: "Steps")
         case .stepsAverage30: return String(localized: "30-day step average")
         case .stress:      return String(localized: "Stress")
-        case .fitnessAge:  return String(localized: "Fitness Age")
+        case .fitnessAge:  return String(localized: "Biological Age")
         case .vo2max:      return String(localized: "VO₂ Max")
         case .vitality:    return String(localized: "Vitality")
         case .bloodOxygen: return String(localized: "Blood Oxygen")
@@ -80,7 +81,7 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .steps:       return String(localized: "Today")
         case .stepsAverage30: return String(localized: "Rolling average over the last 30 days")
         case .stress:      return String(localized: "Autonomic load")
-        case .fitnessAge:  return String(localized: "Updated weekly")
+        case .fitnessAge:  return String(localized: "Last 90 days")
         case .vo2max:      return String(localized: "Estimated, updated weekly")
         case .vitality:    return String(localized: "Wellness score")
         case .bloodOxygen: return String(localized: "Blood oxygen")
@@ -103,7 +104,7 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .respiratory: return "lungs.fill"
         case .steps, .stepsAverage30: return "figure.walk"
         case .stress:      return "bolt.heart"
-        case .fitnessAge:  return "figure.run"
+        case .fitnessAge:  return "hourglass"
         case .vo2max:      return "lungs"
         case .vitality:    return "heart.text.square"
         case .bloodOxygen: return "drop.fill"
@@ -137,11 +138,11 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The default set when the user hasn't customised the dashboard: the Stress / Fitness age / Vitality
-    /// trio. HRV and Resting HR are left to the Key Metrics tiles, so Today names each once. Cards with no
-    /// value yet simply render "—", so the default set is safe on a fresh install.
+    /// The default set when the user hasn't customised the dashboard: Stress and the Biological Age. HRV and
+    /// Resting HR are left to the Key Metrics tiles, and Vitality is the age's own gap on another scale, so
+    /// Today names each once. Cards with no value yet simply render "—", so this is safe on a fresh install.
     static let defaultSelection: [DashboardCard] = [
-        .stress, .fitnessAge, .vitality,
+        .stress, .fitnessAge,
     ]
 
     /// Canonical order used to list the disabled remainder in the editor.

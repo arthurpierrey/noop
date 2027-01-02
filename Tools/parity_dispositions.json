@@ -472,6 +472,342 @@
       "platform": "kotlin",
       "rationale": "The Swift self-heal is Repository.selfHealEditedStages in the app target; this records the new Android orchestration signature carrying the strap sleep onset opt-in (#271).",
       "twin_path": "Strand/Data/Repository.swift"
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-file",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift",
+      "identity_sha256": "325d257256ac2f4a0d2ec7ebbb6598c046f29ac0d7a336afa173c8de314ed32d",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-file",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift",
+      "identity_sha256": "56cf72beb00d49d247d77f8ebc8376c46ee8247686ba560b39b88a03bc2b1a94",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::compute/1#1",
+      "identity_sha256": "89bf83e904ab0651fd9d23c7e206c0553dec6a2e92159b1749da18016c1ffd09",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::hrvReference/2#1",
+      "identity_sha256": "e390d462ef062abc03de131bdb2e8084a72c182343e69ef9b14cc7512f5e5e71",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::interpolate/2#1",
+      "identity_sha256": "5604f3bce88d3d4f9f26b026a9a7870cc25698e5725adc88682ed3bb7cf93786",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::jointWeights/1#1",
+      "identity_sha256": "2e039a8fac17799a11e16f0e002507c3d8d0710061a2e7c29a7fafaaf3b7597e",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::logHazard/4#1",
+      "identity_sha256": "eaf59e4c30f4fb20300f91251aac9056832d23650eefe20da17d55287d9a2c00",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::overlap/2#1",
+      "identity_sha256": "4b65dc2c67459ed09c8c132b31de72c30d0006e0ab49276730631113b18d89eb",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::reference/1#1",
+      "identity_sha256": "457e6b90727771fa5624778e476ce579dfd1b5bbff1d6733ff08758ed3cc0308",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::sleepingHeartRateReference/1#1",
+      "identity_sha256": "1ce5ab5281afaa604e913156aeb78a13021c10edd98d2bb7c21ecf87d05f8f9f",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::uncertainty/1#1",
+      "identity_sha256": "b9c94c43423db1d8b4976fb8187eb89f49fa1137eca1757c6ecc6e05887c0d7b",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::value/1#1",
+      "identity_sha256": "73b69050d3f1f2198e38c16bb141dc596c705f3d7d9b9c937ee7a2365428a3f5",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::compute/3#1",
+      "identity_sha256": "45d14cbca246ce6364273f686b557af7262d8d50057afcf5bb54aefac3f28720",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::has/1#1",
+      "identity_sha256": "2837d2772942ec140b244a84fd193e8e39eb62154d0e4ad3cef8b926958499e9",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::inputs/6#1",
+      "identity_sha256": "1ba484920ca4d1036c0f78a7d6773c42747910eeee3b0e5e622aedfcf0f90a8f",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::kind/3#1",
+      "identity_sha256": "8698d8cc742e89937ee9e96f93dd7490ac326c7110d72be01f2fe3fbfeeff68b",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::mean/1#1",
+      "identity_sha256": "cd3812278d996c3292b1d274b86bb8eacfe2852bbb4ab6c1ae9259ff71207104",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::nights/2#1",
+      "identity_sha256": "5837b6af66a58402014f5c2d54c3f12a4712ff3cf53425c3c25c12ae5e238552",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::plausible/2#1",
+      "identity_sha256": "0b57f902e814d455ea5e54f57b5642276fe70621d0308847f863ed0a47926dc2",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::values/3#1",
+      "identity_sha256": "0c0e24b12996b9190fe17f9cf78c24a4ea68f08754fc3b6103ba9ceccd0e6560",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::window/2#1",
+      "identity_sha256": "fd1b4de347fb111bb894051d6597d5441d3bda7d1c7b220099dc24e6a1dcd1e8",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-property",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::biologicalAge@property#1",
+      "identity_sha256": "2175df2a57550c4de86fd4cda5b8ca28c89c3a0a388ad76a6eb0fe0b39bf1248",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-property",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::delta@property#1",
+      "identity_sha256": "049b6cddc81f6ab094971ad4b2a0da765c3ceddc151f1cc59f3577d092f1e498",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-property",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::vitality@property#1",
+      "identity_sha256": "cef6f10e9d06ac932466bb391863ce5babe2a053ee9a240e28885fb9f0c75e4a",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::ageRange",
+      "identity_sha256": "e23729cc90ced0b997983325122673199a75d9dd7447f2bfb09a5469624d9f4c",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::exerciseCurve",
+      "identity_sha256": "472248d1d3ac0f644669237c3d57fa6f9a76426252d871dc8f293cd1c4f19598",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::hazardPerYear",
+      "identity_sha256": "890ab6f964c5dcae9c0efc26199b44698c3541e6248f7a3eb1c58fc03a1ed389",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::hrvMen",
+      "identity_sha256": "9a897515747a123cf7630881b11e8803f2335d4e6d41f428c0d197c6d221cc4b",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::hrvWomen",
+      "identity_sha256": "0ecb12bad64e97ce2d36bbdee641eea4253bfd232b03b7a26aef03a1b1b3ca59",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::minFactors",
+      "identity_sha256": "2dcf74308c64962c3d9a0158f6756f94320ef19cd0884777ff532d0e5e0e53db",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::sleepDurationCurve",
+      "identity_sha256": "9cc79a5e051e8b82239bafca3f0c660ab92ae9eefbc84eb2159ff6c81325b7ae",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::sleepRegularityCurve",
+      "identity_sha256": "df095e5d78be9bc48b7dce17472c579a505a13d28e5f0d9c60fefd6473311cd6",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::stepsCurve",
+      "identity_sha256": "c557f5f5381a395e49ec60474867796af4c5c773722336c38c19c8f74579905a",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeEngine.swift::strengthCurve",
+      "identity_sha256": "7232e6749415c890ed6a88dac447a4d02182bdafbac0a45076094e1f3445852b",
+      "platform": "swift",
+      "rationale": "Biological Age (docs/BIOLOGICAL_AGE.md) replaces Fitness Age and Body Age on Apple platforms only, by the fork owner's decision; Android keeps the two older engines and their Swift twins."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::costs",
+      "identity_sha256": "9f81d17b517c22ebe18c46459eac4cdf75d6e5705e2936482556389905fbc9d3",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::epoch",
+      "identity_sha256": "dbe54cfdf6ab3a90c92c277d79ee8c2b9e6c7d02765b7879f9d7100b6b6e510c",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::minNights",
+      "identity_sha256": "7f9e732864e814b43df623659984f64420a12d4630af7e8f27b46110f612d381",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::minPairs",
+      "identity_sha256": "807a845eeef349b4deebb5a2f63f36be7b93542459ef41b78abc569f57c91d19",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::minStepDays",
+      "identity_sha256": "6948cad6bc3475789b541477b6f555f5c95e221fff9f909ff2b1eb869e20d5ad",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::minWorkoutWeeks",
+      "identity_sha256": "eb46ba21bde903374181f809bbd033762e908553dea48d5bbb05aac5560cf042",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::perDay",
+      "identity_sha256": "cab7696581cb826710a9addd971c6e34d3d996d6052d9c74ca919d6b46158f20",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/BiologicalAgeHistory.swift::averagedDays",
+      "identity_sha256": "b1dfeeaebedeb077491b20f483e4ed046f7f237b3d5ab0a1773059080779816c",
+      "platform": "swift",
+      "rationale": "Builds the 90-day inputs of the Apple-only Biological Age (docs/BIOLOGICAL_AGE.md); Android does not compute it, by the fork owner's decision."
     }
   ]
 }

@@ -1,6 +1,7 @@
 # Fitness Age
 
-**Status:** shipped. A weekly number you can read at a glance.
+**Status:** Android only. On Apple platforms [Biological Age](BIOLOGICAL_AGE.md) replaces it, and this model
+only supplies the VO₂max estimate.
 
 ## What it is
 

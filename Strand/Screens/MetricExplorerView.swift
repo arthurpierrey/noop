@@ -773,13 +773,11 @@ struct MetricDetailView: View {
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = true
     /// Custom background image (#custom-background): when active it overrides the sky in the backdrop.
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
-    // Profile basics for the Fitness Age not-ready countdown (age/sex gate its readiness lead). Injected
-    // app-wide at the root; previews supply their own. Only read on the fitness_age empty-state path.
+    // Both only read for the Biological Age, and injected app-wide at the root.
     @EnvironmentObject var profile: ProfileStore
-    // Drives the fitness_age not-ready "refresh" button (force an immediate recompute). App-wide injected.
     @EnvironmentObject var intelligence: IntelligenceEngine
-    /// True while a manual Fitness Age refresh runs (spinner on the not-ready empty state).
-    @State private var refreshing = false
+    /// What the Biological Age is made of, nil on every other metric and until it is read.
+    @State private var biologicalAge: IntelligenceEngine.BiologicalAgeReading?
 
     // Imperial/Metric display preference (D#103). Display-only: weight (kg) and skin temp (°C) re-label
     // here; everything else is unit-agnostic and renders unchanged.
@@ -991,6 +989,10 @@ struct MetricDetailView: View {
     private func valueRange(_ windowValues: [Double]) -> ClosedRange<Double> {
         let v = windowValues
         guard let lo = v.min(), let hi = v.max() else { return 0...1 }
+        if metric.key == IntelligenceEngine.biologicalAgeKey, hi - lo < 4 {
+            // The model's own margin is a year or more: fitted tight, a week's tenth of a year looks like a leap.
+            return ((lo + hi) / 2 - 2)...((lo + hi) / 2 + 2)
+        }
         if hi <= lo { return (lo - 1)...(hi + 1) }
         let span = hi - lo
         return (lo - span * 0.12)...(hi + span * 0.12)
@@ -1019,35 +1021,10 @@ struct MetricDetailView: View {
                     // the ranges to misrepresent, and hiding the bar here would regress this
                     // "for context" intent.
                     rangeBar(effectiveRange: effRange, windowed: win, windowFellBack: fellBack)
-                    if metric.key == "fitness_age" {
-                        // Fitness Age is COMPUTED on-device from resting HR + activity — not imported — so
-                        // the generic "import your history" copy was wrong (and a dead end) here. Lead with
-                        // the same "N more nights of wear" countdown the Health hub shows, from the shared
-                        // engine + `fitnessReadyLeadCopy` (parity with Android's VitalDetailScreen fix).
-                        // `what` is a LocalizedStringKey; the lead is an already-resolved String, so wrap
-                        // it in an interpolation (renders verbatim) rather than passing it as a lookup key.
-                        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                            ComingSoon(what: "\(fitnessReadyLeadCopy(rhrDays: repo.days.suffix(7).compactMap { $0.restingHr }.count, hasAge: profile.age > 0, hasSex: !profile.sex.isEmpty))", symbol: "figure.run")
-                            // Force the weekly recompute NOW from stored data (works offline), then re-read.
-                            if refreshing {
-                                ProgressView().controlSize(.small).tint(StrandPalette.accent)
-                            } else {
-                                Button {
-                                    guard !refreshing else { return }
-                                    refreshing = true
-                                    Task {
-                                        _ = await intelligence.recomputeFitnessAgeOnly()
-                                        await load()
-                                        refreshing = false
-                                    }
-                                } label: {
-                                    Label("Refresh Fitness Age", systemImage: "arrow.clockwise")
-                                        .font(StrandFont.subhead)
-                                        .foregroundStyle(StrandPalette.accent)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
+                    if metric.key == IntelligenceEngine.biologicalAgeKey {
+                        // Calculated on-device, not imported: say how many nights are left, as Health does.
+                        ComingSoon(what: "\(biologicalAgeNotReadyCopy(nights: biologicalAge?.nights ?? 0, age: profile.age))",
+                                   symbol: metric.icon)
                     } else {
                         ComingSoon(what: "Import your history first. A WHOOP export in Data Sources fills every metric you can explore here in about a minute.")
                     }
@@ -1077,6 +1054,7 @@ struct MetricDetailView: View {
                             }
                         }
                     }
+                    if let biologicalAge { BiologicalAgeBreakdownCard(reading: biologicalAge) }
                     statRow(effectiveRange: effRange, windowed: win)
                     // Steps chart summaries are bucketed, but the provenance table deliberately remains
                     // one row per underlying observed day.
@@ -1116,7 +1094,13 @@ struct MetricDetailView: View {
             .ignoresSafeArea()
         }
         .navigationTitle(metric.title)
-        .task(id: loadTaskID) { await load() }
+        .task(id: loadTaskID) {
+            // Before the series, so the headline and the reasons under it come from the same calculation.
+            if metric.key == IntelligenceEngine.biologicalAgeKey {
+                biologicalAge = await intelligence.refreshBiologicalAge()
+            }
+            await load()
+        }
         // Range changes the window, hence the correlation inputs — recompute the
         // cached scan rather than letting `correlationCard` run it inside body.
         .onChangeCompat(of: range) { _ in recomputeCorrelations() }

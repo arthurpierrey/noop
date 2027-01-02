@@ -214,9 +214,9 @@ struct HowNoopWorksView: View {
 
     /// The four scores, each named with the PUBLISHED method family it follows. Honest about the
     /// approach without faking precision: it cites the method, not a proprietary-identical claim. Order
-    /// mirrors the app's score order (Charge, Effort, Rest, Fitness Age); the tint matches each domain.
+    /// mirrors the app's score order (Charge, Effort, Rest, Biological Age); the tint matches each domain.
     private enum ScoreMethod: CaseIterable, Identifiable {
-        case charge, effort, rest, fitnessAge
+        case charge, effort, rest, biologicalAge
         var id: Self { self }
 
         var name: String {
@@ -224,7 +224,7 @@ struct HowNoopWorksView: View {
             case .charge:     return String(localized: "Charge")
             case .effort:     return String(localized: "Effort")
             case .rest:       return String(localized: "Rest")
-            case .fitnessAge: return String(localized: "Fitness Age")
+            case .biologicalAge: return String(localized: "Biological Age")
             }
         }
 
@@ -237,8 +237,8 @@ struct HowNoopWorksView: View {
                 return String(localized: "A cardiovascular load from time in heart-rate zones (Edwards TRIMP): each zone is weighted so harder ones count for more, summed into one daily figure. Settings offers an exponential alternative (Banister) that credits short, hard efforts more.")
             case .rest:
                 return String(localized: "Sleep scored from how long you slept versus how much you needed, how efficient the night was, and the restorative (deep and REM) share of it.")
-            case .fitnessAge:
-                return String(localized: "An estimated VO2max from the Nes / HUNT Fitness Study model (resting heart rate, age and activity), read against population norms to express it as a fitness age.")
+            case .biologicalAge:
+                return String(localized: "Your last 90 days of sleeping heart rate, HRV, steps, workouts and sleep, compared with the average adult and turned into years using large mortality studies.")
             }
         }
 
@@ -248,7 +248,7 @@ struct HowNoopWorksView: View {
             case .charge:     return String(localized: "Resting HR + sleep + HRV")
             case .effort:     return String(localized: "Banister TRIMP / HR zones")
             case .rest:       return String(localized: "Duration + efficiency + stages")
-            case .fitnessAge: return String(localized: "NES / HUNT VO2max")
+            case .biologicalAge: return String(localized: "Cohort mortality risk")
             }
         }
 
@@ -257,7 +257,7 @@ struct HowNoopWorksView: View {
             case .charge:     return DomainTheme.charge.color
             case .effort:     return DomainTheme.effort.color
             case .rest:       return DomainTheme.rest.color
-            case .fitnessAge: return StrandPalette.accent
+            case .biologicalAge: return StrandPalette.accent
             }
         }
     }

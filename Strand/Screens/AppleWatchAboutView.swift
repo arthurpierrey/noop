@@ -81,7 +81,7 @@ struct AppleWatchAboutView: View {
         WatchMetric(icon: "figure.walk", metric: String(localized: "Steps & workouts"),
                     confidence: .great,
                     detail: String(localized: "Steps, active energy and logged workouts feed Effort. Dense and reliable.")),
-        WatchMetric(icon: "lungs.fill", metric: String(localized: "Fitness Age"),
+        WatchMetric(icon: "lungs.fill", metric: String(localized: "VO₂ Max"),
                     confidence: .great,
                     detail: String(localized: "Built from Apple's cardio-fitness VO₂ max estimate, the same number the Fitness app shows.")),
         WatchMetric(icon: "flame.fill", metric: String(localized: "Effort"),
@@ -133,7 +133,7 @@ struct AppleWatchAboutView: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                     Spacer(minLength: 0)
                 }
-                Text("NOOP can run off only an Apple Watch, no chest strap needed. The watch is the sensor; NOOP does the thinking on your phone, computing Charge, Rest, Effort and your Fitness Age from your Health data, all on-device.")
+                Text("NOOP can run off only an Apple Watch, no chest strap needed. The watch is the sensor; NOOP does the thinking on your phone, computing Charge, Rest, Effort and your Biological Age from your Health data, all on-device.")
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

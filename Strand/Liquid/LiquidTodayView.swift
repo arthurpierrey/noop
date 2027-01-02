@@ -56,7 +56,7 @@ struct LiquidTodayView: View {
     /// Input providers for the three scores, keyed by recovery / strain / sleep_performance.
     @State private var heroProviderByMetric: [String: ScoreInputProvider] = [:]
     @State private var stress: Double?             // StressModel(...).score, 0–3
-    @State private var fitnessAge: Double?         // exploreSeries("fitness_age").last
+    @State private var fitnessAge: Double?         // Biological Age, latest week
     @State private var vo2max: Double?             // exploreSeries("vo2max_est").last (#1391)
     @State private var vitality: Double?           // exploreSeries("vitality").last
     // Queue 11a: day-keyed "spo2_candidate" metricSeries (WHOOP `spo2_candidate_82` or Oura
@@ -992,12 +992,12 @@ struct LiquidTodayView: View {
             cardLink(.stress, title: card.title, sub: card.subtitle,
                      value: stressText, tint: StrandPalette.accent, frac: fracOver(stress, 3))
         case .fitnessAge:
-            cardLink(.metric("fitness_age"), title: card.title, sub: card.subtitle,
-                     // Bound symbol as on the Health hero (#2173), so a floored reading does not read
-                     // exact here and bounded there.
-                     value: fitnessAge.map { "\(fitnessAgeBoundSymbol($0))" + unitText($0, card.unit) }
-                         ?? unitText(fitnessAge, card.unit),
-                     tint: StrandPalette.chargeColor, frac: 0.5)
+            cardLink(.metric(IntelligenceEngine.biologicalAgeKey), title: card.title, sub: card.subtitle,
+                     value: fitnessAge.map {
+                         "\($0.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale))) \(card.unit)"
+                     } ?? unitText(fitnessAge, card.unit),
+                     // The same ring as on Health: Vitality is the age's gap on a 0-100 scale.
+                     tint: StrandPalette.chargeColor, frac: frac(vitality))
         case .vo2max:
             cardLink(.metric("vo2max_est"), title: card.title, sub: card.subtitle,
                      value: unitText(vo2max, card.unit), tint: StrandPalette.chargeColor, frac: 0.5)
@@ -1717,7 +1717,7 @@ struct LiquidTodayView: View {
 
         async let restA = repo.exploreSeries(key: "sleep_performance", source: "my-whoop")
         async let stressA = repo.series(key: "stress", source: "my-whoop")
-        async let fitA = repo.exploreSeries(key: "fitness_age", source: "my-whoop")
+        async let fitA = repo.exploreSeries(key: IntelligenceEngine.biologicalAgeKey, source: "my-whoop")
         async let vo2A = repo.exploreSeries(key: "vo2max_est", source: "my-whoop")
         async let vitA = repo.exploreSeries(key: "vitality", source: "my-whoop")
         async let stepsA = repo.exploreSeries(key: "steps_est", source: "my-whoop")

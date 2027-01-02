@@ -357,7 +357,7 @@ struct TodayView: View {
     // On-device steps ESTIMATE per day (key "steps_est", computed "-noop" source). The Steps tile
     // prefers a REAL step count (strap @57 counter / Apple Health); only when a day has neither does it
     // fall back to this estimate, shown with an "est." caption so it's never read as a measured count.
-    // Loaded once via exploreSeries (same merged read fitness_age/vitality use), keyed by day. (#150)
+    // Loaded once via exploreSeries (same merged read the vitality points use), keyed by day. (#150)
     @State private var stepsEstByDay: [String: Int] = [:]
 
     // The SELECTED day's representative activity class (#316 / @63): the most-recent non-nil step-sample
@@ -2769,8 +2769,7 @@ struct TodayView: View {
             // copy and the owner's reply on #706.
             return stressToday.map { "\(Int($0.rounded()))" } ?? Self.calibratingPlaceholder
         case .fitnessAge:
-            // Bound symbol as on the Health hero (#2173).
-            return withUnit(fitnessAgeToday.map { "\(fitnessAgeBoundSymbol($0))\(Int($0.rounded()))" } ?? "—")
+            return withUnit(fitnessAgeToday.map { $0.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)) } ?? "—")
         case .vo2max:
             return vo2maxToday.map { "\(Int($0.rounded()))" } ?? "—"
         case .vitality:
@@ -4718,7 +4717,7 @@ struct TodayView: View {
         // the SAME StressModel below, ties the pinned card to today's score; both then refresh on the shared
         // `repo.refreshSeq` task key (loadAll's TodayLoadKey) and stay in sync.
         async let stressStoredA      = repo.series(key: "stress", source: "my-whoop")
-        async let fitnessAgeSeriesA  = repo.exploreSeries(key: "fitness_age", source: "my-whoop")
+        async let fitnessAgeSeriesA  = repo.exploreSeries(key: IntelligenceEngine.biologicalAgeKey, source: "my-whoop")
         async let vo2maxSeriesA      = repo.exploreSeries(key: "vo2max_est", source: "my-whoop")
         async let vitalitySeriesA    = repo.exploreSeries(key: "vitality", source: "my-whoop")
 

@@ -123,10 +123,9 @@ enum MetricCatalog {
         d("max_hr", String(localized: "Max Heart Rate"), "Heart", "bpm", "my-whoop", "bolt.heart", 0, nil),
         d("energy_kcal", String(localized: "Calories"), "Heart", "kcal", "my-whoop", "flame", 0, nil),
         d("vo2max", String(localized: "VO₂ Max"), "Heart", "", "apple-health", "lungs.fill", 1, true),
-        d("fitness_age", String(localized: "Fitness Age"), "Heart", String(localized: "yrs"), "my-whoop", "figure.run", 0, false),
+        d("bio_age", String(localized: "Biological Age"), "Heart", String(localized: "yrs"), "my-whoop", "hourglass", 1, false),
         d("vo2max_est", String(localized: "VO₂ Max (estimated)"), "Heart", "", "my-whoop", "lungs", 1, true),
         d("vitality", String(localized: "Vitality"), "Heart", "", "my-whoop", "heart.text.square", 0, true),
-        d("body_age", String(localized: "Body Age"), "Heart", String(localized: "yrs"), "my-whoop", "figure.stand", 0, false),
 
         // ── Charge (was Recovery)
         d("recovery", String(localized: "Charge"), "Charge", "%", "my-whoop", "heart.circle", 0, true,
@@ -165,7 +164,7 @@ enum MetricCatalog {
         d("steps", String(localized: "Steps"), "Effort", "steps", "my-whoop", "figure.walk", 0, true),
         // On-device steps ESTIMATE for a WHOOP 4.0 (no real step count over BLE): the strap's daily
         // motion volume scaled by a personal calibration. Stored under the computed "-noop" source, so
-        // it reads through the same exploreSeries fallback fitness_age/vitality use. Distinct from the
+        // it reads through the same exploreSeries fallback the vitality points use. Distinct from the
         // real "steps" above — labelled "(estimated)" so it's never mistaken for a measured count.
         d("steps_est", String(localized: "Steps (estimated)"), "Effort", "steps", "my-whoop", "figure.walk.motion", 0, true,
           String(localized: "Estimated from your WHOOP's motion, calibrated to your phone. Not a measured step count.")),

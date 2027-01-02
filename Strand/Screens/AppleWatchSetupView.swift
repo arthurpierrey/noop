@@ -157,7 +157,7 @@ struct AppleWatchSetupView: View {
                             .foregroundStyle(StrandPalette.textPrimary)
                         Spacer(minLength: 0)
                     }
-                    Text("No chest strap? No problem. NOOP can run off only your Apple Watch. It reads your watch's data through Apple Health and works out your Charge, Rest, Effort and Fitness Age right here on your phone. Everything stays on the device.")
+                    Text("No chest strap? No problem. NOOP can run off only your Apple Watch. It reads your watch's data through Apple Health and works out your Charge, Rest, Effort and Biological Age right here on your phone. Everything stays on the device.")
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -185,7 +185,7 @@ struct AppleWatchSetupView: View {
                        String(localized: "Apple's sleep stages are strong, and they drive your Rest score directly."))
                 bullet("figure.walk", String(localized: "Steps & workouts"),
                        String(localized: "Steps, active energy and logged workouts feed your Effort. Dense and reliable."))
-                bullet("bolt.heart.fill", String(localized: "Fitness Age"),
+                bullet("bolt.heart.fill", String(localized: "VO₂ Max"),
                        String(localized: "Built from the watch's cardio-fitness VO₂ max, the same number the Fitness app shows."))
             }
             .frame(maxWidth: .infinity, alignment: .leading)

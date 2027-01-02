@@ -23,8 +23,8 @@ final class IntelligenceEngine: ObservableObject {
     static let minHrSamples = 200
 
     private let dayCycleCache = DayCycleIntelligenceIntegration.Cache()
-    private let repo: Repository
-    private let profile: ProfileStore
+    let repo: Repository
+    let profile: ProfileStore
     /// The CANONICAL id under whose `-noop` sibling this engine WRITES the computed daily rows, and from
     /// which it reads the imported-only baseline (`hist`). STABLE on "my-whoop", it must NOT follow the
     /// active strap, or a remove+re-add would orphan the computed history banked under the canonical id
@@ -33,7 +33,7 @@ final class IntelligenceEngine: ObservableObject {
     /// below) and pulls each day's raw under the resolved owner, then persists the result to this STABLE
     /// canonical `-noop` sibling. The Repository's union read then surfaces both the canonical computed
     /// history and the active strap's live data together. So this never moves after construction.
-    private let deviceId: String
+    let deviceId: String
 
     @Published var results: [Computed] = []      // newest first
     @Published var computing = false
@@ -568,9 +568,8 @@ final class IntelligenceEngine: ObservableObject {
     }
 
     /// Assess Fitness Age readiness from `gateDays` (the merged last-7 the readiness card counts) and, when
-    /// ready, build the fitness_age (+ optional vo2max) points for `satKey`. Empty when not ready. The
-    /// SINGLE source of the gate + compute , shared by the recompute pass and the manual "refresh Fitness
-    /// Age" button so the two can never drift. Profile passed as primitives (no cross-actor object read).
+    /// ready, build the fitness_age (+ optional vo2max) points for `satKey`. Empty when not ready. Apple
+    /// platforms keep only the VO₂max from it. Profile passed as primitives (no cross-actor object read).
     /// Mirrors the Android `IntelligenceEngine.fitnessAgeRows`.
     static func fitnessAgeRows(
         gateDays: [DailyMetric], age: Int, sex: String, waistCm: Double, heightCm: Double, weightKg: Double,
@@ -616,35 +615,6 @@ final class IntelligenceEngine: ObservableObject {
             key: point.key,
             sourceId: Vo2MaxEstimator.forWaistCm(waistCm).rawValue
         )]
-    }
-
-    /// Manual "refresh Fitness Age" (the button on the not-ready card): recompute the weekly Fitness Age NOW
-    /// from the PERSISTED merged daily history , NO raw-HR rescoring , and upsert it. Same gate
-    /// (`fitnessAgeRows`) + date/window logic as the recompute pass, so it reads exactly what the readiness
-    /// card shows. Light + works offline (stored data only). Returns true if a value was written. Mirrors
-    /// the Android `recomputeFitnessAgeOnly`.
-    func recomputeFitnessAgeOnly(maxDays: Int = 21) async -> Bool {
-        guard let store = await repo.storeHandle() else { return false }
-        let computedId = deviceId + "-noop"
-        let now = Int(Date().timeIntervalSince1970)
-        let tzOffset = TimeZone.current.secondsFromGMT()
-        let nowLocalMidnight = Self.midnightLocal(now, offsetSec: tzOffset)
-        let newestDay = AnalyticsEngine.dayString(nowLocalMidnight, offsetSec: tzOffset)
-        let oldestDay = AnalyticsEngine.dayString(nowLocalMidnight - (maxDays - 1) * 86_400, offsetSec: tzOffset)
-        let gate7 = Array((await repo.dailyMetrics(fromDay: oldestDay, toDay: newestDay))
-            .sorted { $0.day < $1.day }.suffix(7))
-        let rows = Self.fitnessAgeRows(
-            gateDays: gate7, age: profile.age, sex: profile.sex, waistCm: profile.waistCm,
-            heightCm: profile.heightCm, weightKg: profile.weightKg, computedId: computedId,
-            satKey: Self.saturdayKey(onOrBefore: newestDay))
-        if !rows.isEmpty {
-            try? await store.persistMetricSeriesWithProvenance(
-                points: rows,
-                provenance: Self.vo2MaxProvenance(points: rows, waistCm: profile.waistCm),
-                deviceId: computedId
-            )
-        }
-        return !rows.isEmpty
     }
 
     /// Completion flag for the shared full-history Effort and sleep-wear repair pass.
@@ -2608,23 +2578,13 @@ final class IntelligenceEngine: ObservableObject {
             }
         }
         markPostLoopPhase("persist")
-        // ── Fitness Age (Phase 2) , weekly, keyed to the week's Saturday ────────────────────────────
-        // Roll the last 7 computed days into the Nes/HUNT inputs and upsert a weekly Fitness Age (+ an
-        // optional VO₂max when a waist is set) under the same "-noop" source. Idempotent on the Saturday
-        // key, so the number refines through the week and finalises on Saturday. Engine = FitnessAgeEngine
-        // (StrandAnalytics), fully unit-tested; the body term cancels so the headline needs no body metric.
-        let fa7 = dailies.sorted { $0.day < $1.day }.suffix(7)
-        let faRHRs = fa7.compactMap { $0.restingHr }.map(Double.init)
-        // The Fitness Age gate + compute read the PERSISTED/MERGED last-7 days , the SAME history the
-        // readiness card + dashboard show , NOT this pass's freshly scored `dailies`. A recompute only
-        // re-scores nights whose raw HR still lives in the store, so a nightly wearer whose card reads
-        // "7 of 7 nights" could still leave the engine seeing <4 RHR nights on `dailies`, and Fitness Age
-        // never computed (Vitality did , it needs only 3 of ANY input, which is why Body Age showed but
-        // Fitness Age did not). Kept SEPARATE from `fa7` so Vitality (below), which already computes, is
-        // untouched. Gate on the UNION of the pre-rewrite persisted history and THIS pass's fresh scores
-        // (by day, fresh wins), so an RHR night counts whether it survives in the store, was just scored,
-        // or came from an import. The gate + compute live in `fitnessAgeRows`, shared with the manual
-        // "refresh Fitness Age" button so the two can never drift.
+        // ── VO₂max , weekly, keyed to the week's Saturday ───────────────────────────────────────────
+        // Nes/HUNT when a waist is set, the heart-rate ratio otherwise. `fitnessAgeRows` still returns the
+        // Nes fitness age with it, as its Android twin does; only the VO₂max is kept here, because the age
+        // on Apple platforms is the Biological Age below.
+        // The gate reads the persisted, merged last 7 days, not only this pass's `dailies`: a pass re-scores
+        // just the nights whose raw heart rate is still stored, so a nightly wearer could otherwise fall
+        // under the 4-night gate. By day, fresh scores win.
         var faGateByDay: [String: DailyMetric] = [:]
         for d in faPriorDaily { faGateByDay[d.day] = d }
         for d in dailies { faGateByDay[d.day] = d }
@@ -2633,6 +2593,7 @@ final class IntelligenceEngine: ObservableObject {
             gateDays: faGate7, age: profile.age, sex: profile.sex, waistCm: profile.waistCm,
             heightCm: profile.heightCm, weightKg: profile.weightKg, computedId: computedId,
             satKey: IntelligenceEngine.saturdayKey(onOrBefore: newestDay))
+            .filter { $0.key == "vo2max_est" }
         if !faPts.isEmpty {
             try? await store.persistMetricSeriesWithProvenance(
                 points: faPts,
@@ -2641,29 +2602,8 @@ final class IntelligenceEngine: ObservableObject {
             )
         }
 
-        // ── Vitality / Body Age (Phase 7) , weekly, keyed to the week's Saturday ────────────────────
-        // Roll the last 7 days' wearable signals into the mortality-hazard model and upsert a weekly
-        // Vitality (0–100) + Body Age. VitalityEngine gates on ≥3 inputs, so a sparse week writes nothing.
-        // (VO₂max is omitted here , fitness is already its own Fitness Age headline; Vitality leans on
-        // resting HR, sleep duration + regularity, HRV-vs-age-norm, and steps.)
-        let vNights = fa7.compactMap { $0.totalSleepMin }.map { Double($0) / 60.0 }.filter { $0 > 0 }
-        let vHRVs = fa7.compactMap { $0.avgHrv }
-        let vSteps = fa7.compactMap { $0.steps }.map(Double.init)
-        let vInputs = VitalityEngine.Inputs(
-            chronoAge: Double(profile.age),
-            restingHR: faRHRs.isEmpty ? nil : IntelligenceEngine.medianOf(faRHRs),
-            sleepHours: vNights.isEmpty ? nil : vNights.reduce(0, +) / Double(vNights.count),
-            sleepConsistency: VitalityEngine.sleepConsistency(nightlyHours: vNights),
-            rmssd: vHRVs.isEmpty ? nil : IntelligenceEngine.medianOf(vHRVs),
-            rmssdNorm: VitalityEngine.rmssdNorm(forAge: Double(profile.age)),
-            steps: vSteps.isEmpty ? nil : vSteps.reduce(0, +) / Double(vSteps.count))
-        if let vRes = VitalityEngine.compute(vInputs) {
-            let satKey = IntelligenceEngine.saturdayKey(onOrBefore: newestDay)
-            _ = try? await store.upsertMetricSeries([
-                MetricPoint(day: satKey, key: "vitality", value: vRes.vitality),
-                MetricPoint(day: satKey, key: "body_age", value: vRes.bodyAge),
-            ], deviceId: computedId)
-        }
+        // ── Biological Age , weekly, over the last 90 days ─────────────────────────────────────────
+        await refreshBiologicalAge()
 
         markPostLoopPhase("weekly")
         // ── Steps ESTIMATE (WHOOP 4.0) , DAILY, keyed to each strap-only day ────────────────────────
